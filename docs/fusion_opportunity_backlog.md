@@ -1,10 +1,12 @@
 # Controller Fusion - Opportunity Backlog
 
+> **FROZEN 2026-12-16** - track frozen by owner decision. Kept for reference; the code (ex135-ex140) still builds and runs under `run.py`. No further work planned here. Live project status: [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md).
+
 Authored 2026-07-26 against a codebase with 51 `IController` subclasses, 135 C++ examples
 (`ex01`-`ex135`) and 22 complete case studies. Updated 2026-08-02: **A1, B1, B2, B3 and B4 are
 built** (`ex135`-`ex139`), taking the C++ example count to 139. Tier B is complete.
-Updated 2026-09-03: **A2 is built** (`ex140`), taking the count to 140. **A3 is the only item
-left** - and see section 2d, which argues part of it is already spoken for by roadmap `DT3`.
+Updated 2026-09-03: **A2 is built** (`ex140`), taking the count to 140. **A3 was the only item
+left and was dropped on 2026-12-16 when this track was frozen** - and see section 2d, which argues part of it is already spoken for by roadmap `DT3`.
 
 Companion to [`docs/server_plc_fusion_plan.md`](server_plc_fusion_plan.md), which covers the
 server/PLC master-slave series specifically. **This document is the wider backlog**: fusions of
@@ -52,7 +54,7 @@ These were Tier 2 in the original fusion proposal and were blocked on a transpor
 |---|---|---|---|---|
 | A1 | **PLC-adaptive online retuning** | `AutoTuner` + `RecursiveLeastSquares` + `MismatchDetector` + `AtomicParamBuffer` + `NetworkChannel` | M | **Built and passing - `ex135`** (post-drift IAE -75.8%). See the server/PLC plan, Stage 5, for the two-model detection split it forced. |
 | A2 | **Fault-tolerant sensor voting** | `UnscentedKalmanFilter` + `FTCSupervisor` + 3x `NetworkChannel` | M | **Built and passing - `ex140`.** The premise below was **wrong on two counts**: the UKF cannot drop a channel (p and R are fixed at construction) and `FTCSupervisor` switches controllers, not sensors. Rebuilt around two residuals instead of one. See section 2d. |
-| A3 | **Distributed MPC coordination** | 2x `DiscreteMPC` or `ScenarioMPC` + `NetworkChannel` + `ControllerStack` (Supervisory) | L | Two subsystems exchanging predicted trajectories, degrading to decentralised control on link loss. Heaviest of the three - needs a coupling model and a prediction-exchange protocol. |
+| A3 | **Distributed MPC coordination** | 2x `DiscreteMPC` or `ScenarioMPC` + `NetworkChannel` + `ControllerStack` (Supervisory) | L | **Dropped 2026-12-16 (track frozen).** Networked/distributed control survives only as roadmap item `DT3` in `ALGORITHM_ROADMAP_PHASE3.md`. Original idea: two subsystems exchanging predicted trajectories, degrading to decentralised control on link loss. Heaviest of the three - needs a coupling model and a prediction-exchange protocol. |
 
 ### Tier B - compositions with no PLC dependency
 

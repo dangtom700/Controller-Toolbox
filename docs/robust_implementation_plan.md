@@ -1,5 +1,7 @@
 # Robustness Analysis - C++ Implementation Plan
 
+> **ARCHIVED 2026-12-16 (complete)** - every item in this document is shipped or superseded; kept as design rationale only. Live project status: [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md).
+
 Generated 2026-06-17. Authored against codebase state at Part 60.
 
 **Status update (Part 66, 2026-06-20): Phases 1-3 are done** (built shortly after this plan

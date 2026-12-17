@@ -1,5 +1,7 @@
 # Controller Toolbox - Algorithm Roadmap: Phase 2
 
+> **ARCHIVED 2026-12-16 (complete)** - 12 of 13 items shipped; the 13th, D2 Digital Twin Lite, was dropped on 2026-12-16 (out of the active tracks); kept as design rationale only. Live project status: [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md).
+
 **Created:** 2026-06-11 (Part 50 planning)
 **Status (updated Part 66, 2026-06-20):** 12 of 13 items shipped. Only **D2 (Digital Twin
 Lite)** remains open (LOW priority, no implementation yet) - see `CLAUDE.md`'s Open Items

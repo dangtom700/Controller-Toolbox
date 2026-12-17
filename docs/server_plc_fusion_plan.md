@@ -1,5 +1,7 @@
 # Server/PLC Master-Slave Controller Fusions - Implementation Plan
 
+> **FROZEN 2026-12-16** - track frozen by owner decision. Kept for reference; the code (`lib/NetworkChannel.h`, ex131-ex135, ex140) still builds and runs under `run.py`. No further work planned here. Live project status: [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md).
+
 Authored 2026-07-25. Codebase state: 51 `IController` subclasses, 131 C++ examples
 (highest `ex130_fuzzy_smc`), 22 complete case studies.
 

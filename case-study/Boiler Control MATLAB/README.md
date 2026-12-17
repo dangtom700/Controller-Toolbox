@@ -1,5 +1,7 @@
 # Boiler Control - MATLAB-native case study
 
+> **FROZEN 2026-12-16** - track frozen by owner decision. Kept for reference; the code (this study, via `run_all.m`) still runs by hand via `run_all.m` (MATLAB R2026a; not part of `run.py`). No further work planned here. Live project status: [docs/PROJECT_MASTER_STATE.md](../../docs/PROJECT_MASTER_STATE.md).
+
 A **MATLAB-only** re-implementation of the [Boiler Control](../Boiler%20Control/) case
 study, built directly on the MATLAB R2026a toolboxes instead of the C++ `lib/`
 core. It is a *separate, parallel* study: it reads its own `config/`, writes its

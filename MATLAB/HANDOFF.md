@@ -1,5 +1,7 @@
 # MATLAB Conversion - Handoff & Future Plan
 
+> **FROZEN 2026-12-16** - track frozen by owner decision. Kept for reference; the code (`+ctrlanalysis/`, `case-study/Boiler Control MATLAB/`) still runs by hand via `run_all.m` (MATLAB R2026a; not part of `run.py`). No further work planned here. Live project status: [docs/PROJECT_MASTER_STATE.md](../docs/PROJECT_MASTER_STATE.md).
+
 > Status: **proposal / handoff**, written 2026-07-12. Nothing here changes `lib/`, `tools/`,
 > `run.py`, or the existing case studies - it is the roadmap for the MATLAB port plus a small
 > working starter kit (see [Section 9](#9-starter-kit-whats-already-here)). The roadmap is a proposal for

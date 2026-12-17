@@ -1,5 +1,7 @@
 # Scope Triage & Feature Gap Analysis
 
+> **ARCHIVED 2026-12-16 (complete)** - every item in this document is shipped or superseded; kept as design rationale only. Live project status: [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md).
+
 Written 2026-06-26. Source: a full-repo sweep for out-of-scope/stubbed/deferred items (comment
 archaeology across `lib/`, `bindings/`, `tools/`, `case-study/`, `tests/`; cross-check against
 `docs/algorithm_backlog.md`, `docs/ALGORITHM_ROADMAP_PHASE2.md`/`PHASE3.md`,
