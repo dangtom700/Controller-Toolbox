@@ -1786,4 +1786,7 @@ Windows Defender (ML heuristic `Trojan:Win32/Bearfoos.A!ml`) once quarantined th
 static `ex32_sopdt_identification.exe`; Defender settings were not changed. The next relink ran
 normally.
 
-**Full `run.py` after LEAN:** pending (recorded in `PROJECT_MASTER_STATE.md` section 1 when done).
+**Full `run.py` after LEAN:** green 2026-12-16 (`run_20261216_210935.log`, 21:09 -> 23:53): 194/194
+compile targets, smoke test passed, 193/193 executables, 154/154 Python examples, 10/10 Python case
+studies, 574 TEST_CASE names balanced, exit 0. The 76 `bug_report.txt` indicators are keyword false
+positives (details in `PROJECT_MASTER_STATE.md` section 1). LEAN is closed.

@@ -40,19 +40,23 @@ Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
 | `[FUTURE]`/`[PLANNED]` tags in `control_strategies_deep_dive.md` re-tagged against `lib/` | **Done 2026-12-16** (only IDA-PBC [deferred] and dynamic inversion [planned] remain) |
 | Event-triggered wrapper, `MuAnalysis` RealScalar G-scaling, `monte_carlo.py` parallel workers, `DiscreteH2` D11 | **Done** (verified in source 2026-12-16) |
 | Full `run.py` re-verification on the new toolchain (also closes fusion-plan Stage 4) | **Done 2026-12-16** - all 8 phases green (Section 1) |
-| **LEAN `lib/`** - shared `Numerics.h` (golden-section, log frequency grid, condensed MPC prediction, optimizer population init) + 5 family files (`Optimizers.h`, `ProcessModelIdentifier`, `NonlinearControllers`, `SignalConditioning`, `ControllerWrappers.h`); -16 files, no public-name changes | **Code complete 2026-12-16** (steps 1-8, each bit-exact vs a seeded snapshot + targeted tests; Part 75) - closes with the final full `run.py` |
+| **LEAN `lib/`** - shared `Numerics.h` (golden-section, log frequency grid, condensed MPC prediction, optimizer population init) + 5 family files (`Optimizers.h`, `ProcessModelIdentifier`, `NonlinearControllers`, `SignalConditioning`, `ControllerWrappers.h`); -16 files, no public-name changes | **Done 2026-12-16** (steps 1-8, each bit-exact vs a seeded snapshot + targeted tests; Part 75); final full `run.py` green (Section 1) |
 | **Dynamic-inversion feedforward wrapper** (`control_strategies_deep_dive.md:443-456`) | **Open** - spec first under `superpowers/specs/`, then the `add-controller` checklist. Lifts the roadmap pause when it lands |
 
 ---
 
 ## 1. Baseline Health
 
-**Last full green `run.py`: 2026-12-16** (`run_20261216_182740.log`, 18:27 -> 20:21, ~1 h 54 min,
-fresh `build/`), all 8 phases passed, `run.py` exit code 0:
+**Last full green `run.py`: 2026-12-16, after LEAN** (`run_20261216_210935.log`, 21:09 -> 23:53,
+~2 h 44 min, existing `build/` after the LEAN header moves), all 8 phases passed, `run.py` exit
+code 0. `bug_report.txt` listed 13 blocks / 76 indicators - all keyword false positives in passing
+output (`nan` in the Phase 2 banner and OpenLoop `Ks = nan`; `alarms`/`failover`/`coeff error`
+column text; the MATLAB study skip). Defender blocked nothing in this run. The pre-LEAN baseline
+(`run_20261216_182740.log`, fresh `build/`, 572 TEST_CASE names) was green with the same counts.
 
 | Phase | Result |
 |-------|--------|
-| 1 ASCII / 2 NaN-guard / 2b TEST_CASE-name scans | PASSED (0 files modified; every `compute()` override guarded; 572 names balanced) |
+| 1 ASCII / 2 NaN-guard / 2b TEST_CASE-name scans | PASSED (0 files modified; every `compute()` override guarded; 574 names balanced) |
 | 3 Compile | **194 / 194** targets |
 | 4 Bindings + smoke | `ctrl_toolbox` rebuilt; `All smoke tests passed.` |
 | 5 C++ executables | **193 / 193** (incl. frozen-track `ex131`-`ex140`, closing fusion-plan Stage 4) |
@@ -458,8 +462,8 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 
 | ID | Track | Description | Priority |
 |----|-------|-------------|----------|
-| **LEAN** | Algorithms | Behaviour-preserving `lib/` consolidation per the 2026-12-16 spec; old per-class headers removed (owner call). Code complete (Part 75); only the final full `run.py` remains | LOW |
-| **MPC-PHI** | Algorithms | **Pre-existing modeling bug, found 2026-12-16 (LEAN step 2).** `DiscreteMPC` documents a cumulative incremental form (`u[k+j] = u[k+j-1] + du[k+j]`; its u-bounds use cumulative sums), but its `Phi` holds one-step *pulse* responses `C*A^(i-j)*B`. Direct simulation: prediction error 2.2e-16 for per-step pulses vs 0.24 for cumulative increments. For cumulative moves `Phi(i,j)` should be the step response `sum_{k<=i-j} C*A^k*B`. `LPMPC` copies the same construction. Closed-loop tracking still works (receding horizon applies only move 0), but predictions and the u-constraint tightening are inconsistent for `Nc > 1`. Fixing changes every MPC result - needs an owner decision, not part of LEAN. Guard test: `[mpc_prediction]` | HIGH |
+| **LEAN** | Algorithms | Behaviour-preserving `lib/` consolidation per the 2026-12-16 spec; old per-class headers removed (owner call). **Closed 2026-12-16** - final full `run.py` green (Section 1, Part 75) | - |
+| **MPC-PHI** | Algorithms | **Pre-existing modeling bug, found 2026-12-16 (LEAN step 2).** `DiscreteMPC` documents a cumulative incremental form (`u[k+j] = u[k+j-1] + du[k+j]`; its u-bounds use cumulative sums), but its `Phi` holds one-step *pulse* responses `C*A^(i-j)*B`. Direct simulation: prediction error 2.2e-16 for per-step pulses vs 0.24 for cumulative increments. For cumulative moves `Phi(i,j)` should be the step response `sum_{k<=i-j} C*A^k*B`. `LPMPC` copies the same construction. Closed-loop tracking still works (receding horizon applies only move 0), but predictions and the u-constraint tightening are inconsistent for `Nc > 1`. Fixing changes every MPC result - needs an owner decision, not part of LEAN. Guard test: `[mpc_prediction]`. **Owner decided 2026-12-16: fix to match the docs** - in progress on branch `fix/mpc-phi` (Part 76) | HIGH |
 | **DEBT-DI** | Algorithms | Dynamic-inversion feedforward wrapper - last tech-debt item; lifts the roadmap pause (0.3) | MED |
 | **ALG-P4/P5** | Algorithms | 6 roadmap designs open: `DT2`, `DT3`, `RC2` (Phase 4, `RC2` last), `NC5`, `OC3`, `ML4` (Phase 5). Each needs its own spec under `superpowers/specs/` first (Part 70 decision). **Paused** until DEBT-DI lands | MED |
 | **C2** | Case studies | 3 Open placeholder (Dual-Arm IAUV Motion Planning, Residential Building Comfort SMPC, Underwater Glider Trajectory Tracking) + 6 Not started - implement or record as deferred. Live list: `case_study_status.md`. Hybrid-Driven Soft Manipulator's `HANDOFF_PROMPT.md` was local-only (gitignored) and is lost; its README is the surviving plan | MED |
@@ -558,8 +562,10 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 
 ## 8. Next Immediate Steps
 
-1. **LEAN** - code complete (Part 75); run the final full `run.py`, record it in section 1, close
-   the item. Owner decision pending on **MPC-PHI** (section 6.1).
+1. **MPC-PHI** - fix in progress on `fix/mpc-phi` (owner decision 2026-12-16): step-response
+   `Phi`, LPMPC slack bounds, FISTA adaptive restart, `MPCParams::qpMaxIter` 200 -> 500, Active
+   Suspension MPC redone; then a full `run.py`, Part 76, merge. LEAN is closed (Part 75). Then
+   LEAN-2 (approved plan: 11 family merges, FOPDT IMC rule, binary-size experiment).
 2. **DEBT-DI** - write the dynamic-inversion feedforward spec under `superpowers/specs/`, get owner
    approval, implement via the `add-controller` checklist, full `run.py`. Then delete the pause
    note at `ALGORITHM_ROADMAP_PHASE3.md:65`.
