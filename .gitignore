@@ -27,3 +27,6 @@ case-study/**/HANDOFF_PROMPT.md
 build_debug/
 # run.py keyword-scan output: regenerated every run, false-positive prone (see docs/handoff.md)
 bug_report.txt
+
+# ex120_code_generation output: rewritten on every run (was committed by mistake until 2026-12-17)
+generated/

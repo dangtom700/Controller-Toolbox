@@ -330,7 +330,7 @@ Controller Toolbox/
 |   |-- embedded/             examples for the no-Eigen lib/embedded/ subset
 |-- scripts/                  tune_all.cpp / simulate_all.cpp / realtime_all.cpp (generic example-plant
 |   |                          benchmarking, NOT case studies) + create_controller.py, deploy.py,
-|   |                          fix_examples_bindings.py, generate_test_data.py, visualize.py
+|   |                          generate_test_data.py, visualize.py
 |-- benchmark/                bench_controllers.cpp -- per-step latency microbenchmark for every
 |   |                          controller; opt-in via -DCTRL_BUILD_BENCHMARKS=ON, off by default
 |-- cheatsheet/                Reference notes: controller_list.md, controller_categories.md,

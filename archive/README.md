@@ -36,3 +36,4 @@ changes the build and the `run.py` counts, so it needs its own decision and a gr
 | `docs/robust_implementation_plan.md` | Robustness-analysis plan, all 5 phases shipped | 2026-12-17 |
 | `docs/scope_triage_report.md` | 2026-06-26 scope triage; its Rejected/Deferred registries are the rationale record | 2026-12-17 |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Design specs and implementation plans for features that have shipped | 2026-12-17 |
+| `scripts/fix_examples_bindings.py` | One-off migration: replaced the inline MinGW DLL import block in Python examples with `import _setup_bindings` (already applied everywhere) | 2026-12-17 |
