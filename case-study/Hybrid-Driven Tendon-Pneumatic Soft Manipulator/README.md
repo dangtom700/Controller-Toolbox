@@ -1,5 +1,7 @@
 # Adaptive Kinematic and Stiffness Control of a Hybrid-Driven Soft Manipulator
 
+> **Note (2026-12-16):** `HANDOFF_PROMPT.md`, cited below, was a local planning file that is gitignored by design (`.gitignore`: `case-study/**/HANDOFF_PROMPT.md`) and is no longer present on the working machine. Treat this README as the surviving record; re-derive anything else from the source paper.
+
 ## Reference
 
 Xin Fu, Daohui Zhang, Naijia Xu, Shuheng Ren, Yaqi Chu, Dezhen Xiong, Xingang Zhao (2025).

@@ -4,7 +4,7 @@ A discrete-time C++20 control library with PID, LQR, LQG, MPC, GPC, ADRC, SMC, H
 
 ~125 controller and estimation implementations, nine tuning families, frequency- and time-domain analysis, corrector-pattern composition (Cascade / Additive / Observer+SF / Supervisory), a lock-free parameter buffer for RT updates, flat-C code generation for step-based controllers, an analysis pipeline (Monte Carlo, fault injection, ANOVA, WCET, mu-analysis, HTML reports), and a hardware abstraction layer for simulation.
 
-Full pybind11 Python bindings expose every class to NumPy-aware Python scripts. 126 C++ and 149 Python example scripts cover every controller, tuning method, identification approach, corrector pattern, and algorithm extension. Twenty-two end-to-end physics case studies (twelve C++: boiler-turbine, tug boat, solar cooling, porous-plate humidification, active suspension 2-DOF, buck-boost converter, solar cooker, solar OTEC, hydraulic SMISMO, 6-DOF Stewart platform, bouyancy-driven airship, differential-drive robot tracking; ten Python-only: drill string, wind-wave platform, electro-hydraulic force servo, aerial firefighting bag drop, battery thermal management, surface ship manoeuvring, active suspension 40-state 6x6 EV, aircraft engine thermal management, PCM thermal energy storage, satellite launch vehicle) exercise the full controller stack on nonlinear plants, plus one MATLAB-native study (Boiler Control MATLAB) built on the R2026a toolboxes.
+Full pybind11 Python bindings expose every class to NumPy-aware Python scripts. 140+ C++ and 150+ Python example scripts cover every controller, tuning method, identification approach, corrector pattern, and algorithm extension. Twenty-two end-to-end physics case studies (twelve C++: boiler-turbine, tug boat, solar cooling, porous-plate humidification, active suspension 2-DOF, buck-boost converter, solar cooker, solar OTEC, hydraulic SMISMO, 6-DOF Stewart platform, bouyancy-driven airship, differential-drive robot tracking; ten Python-only: drill string, wind-wave platform, electro-hydraulic force servo, aerial firefighting bag drop, battery thermal management, surface ship manoeuvring, active suspension 40-state 6x6 EV, aircraft engine thermal management, PCM thermal energy storage, satellite launch vehicle) exercise the full controller stack on nonlinear plants, plus one MATLAB-native study (Boiler Control MATLAB) built on the R2026a toolboxes.
 
 Current status, verified counts, and open work: [docs/PROJECT_MASTER_STATE.md](docs/PROJECT_MASTER_STATE.md). Live case-study status: [docs/case_study_status.md](docs/case_study_status.md) (auto-generated).
 
@@ -96,7 +96,7 @@ for (int k = 0; k < 500; ++k) {
 |-- lib/             # Library sources -> target: controller_toolbox (119 .h + 89 .cpp, ~125 modules)
 |-- lib/embedded/    # Header-only embedded subset (BasicPID, BasicSMC, DiscreteIntegrator, ...)
 |-- examples/        # 126 single-file C++ demos
-|-- examples/python/ # 149 Python companion scripts and binding demos
+|-- examples/python/ # 150+ Python companion scripts and binding demos
 |-- case-study/      # 21 complete physics studies (11 C++ + 10 Python-only)
 |                    #   + Boiler Control MATLAB (MATLAB-native) + 10 spec-only/placeholder stubs
 |-- tests/           # CTest-driven unit + integration tests (Catch2 v3)
@@ -218,14 +218,7 @@ scaffolded by `tools/new_case_study.py` still contain only placeholder dynamics 
 
 ## Project Status
 
-**Baseline (Part 63 - 2026-06-18, UNVERIFIED until next clean `run.py`):**
-C++ case studies: Boiler 216/216 . Tug 72/72 . Solar 70/70 . Humidification 75/75 .
-ActiveSuspension 90/90 (18 ctrl) . BuckBoost 60/60 . SolarCooker 60/60 . SOTEC 60/60 . SMISMO 65/65 (13 ctrl) .
-Stewart 720/720 (12 ctrl x 60 sea-state configs).
-Python-only (Phase 7): DrillString 85/85 . WindWave 80/80 . EHFS 70/70 (14 ctrl) .
-Firefighting 60/60 . BTMS 60/60 . SurfaceShip 60/60 . EV6x6 90/90 (18 ctrl) .
-AircraftEngine 60/60 (12 ctrl).
-`bug_report.txt`: 0 blocks expected after a clean run.
+**Current status lives in [docs/PROJECT_MASTER_STATE.md](docs/PROJECT_MASTER_STATE.md)** (last verified `run.py`, pass counts, active vs frozen tracks). The entries below are a historical change log through Part 63 (later Parts: [docs/cumulative_bug_report.md](docs/cumulative_bug_report.md)); their counts are point-in-time.
 
 **Part 63 (2026-06-18) - Aircraft Engine Thermal Management promoted into the official roster:**
 - `case-study/Aircraft Engine Thermal Management/` was already fully implemented (12
