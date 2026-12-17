@@ -1,27 +1,12 @@
 #include "GapMetric.h"
 #include "PlantModel.h"
+#include "Numerics.h"
 #include <cmath>
 #include <stdexcept>
 #include <Eigen/Dense>
 #include <Eigen/SVD>
 
 namespace ctrl {
-
-namespace {
-
-// Log-spaced frequency grid from omega_min to pi/Ts.
-std::vector<double> logFreqGrid(double Ts, int N, double omega_min)
-{
-    const double omega_max = 3.14159265358979323846 / Ts;
-    const double log_min   = std::log(omega_min);
-    const double log_max   = std::log(omega_max);
-    std::vector<double> grid(N);
-    for (int i = 0; i < N; ++i)
-        grid[i] = std::exp(log_min + (log_max - log_min) * i / (N - 1));
-    return grid;
-}
-
-} // anonymous namespace
 
 std::vector<Eigen::MatrixXcd> freqResponseGrid(const StateSpace& sys,
                                                 const std::vector<double>& omega_grid)
@@ -108,7 +93,7 @@ double nuGap(const StateSpace& P1, const StateSpace& P2,
     if (freq_points < 2) freq_points = 2;
 
     const bool siso = (P1.inputSize() == 1 && P1.outputSize() == 1);
-    auto grid = logFreqGrid(P1.Ts, freq_points, omega_min);
+    auto grid = numerics::logFreqGrid(P1.Ts, freq_points, omega_min);
     auto H1   = freqResponseGrid(P1, grid);
     auto H2   = freqResponseGrid(P2, grid);
 

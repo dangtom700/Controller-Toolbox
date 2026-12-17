@@ -1,4 +1,5 @@
 #include "FOPDTIdentifier.h"
+#include "Numerics.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -168,14 +169,14 @@ FOPDTModel FOPDTIdentifier::identifyOptimization() const
     auto best_tau_sse = [&](double theta) -> std::pair<double, double> {
         const double tau_lo  = Ts_data_;
         const double tau_hi  = std::max(T - theta, 2.0 * Ts_data_);
-        const double opt_tau = goldenSection(
+        const double opt_tau = numerics::goldenSection(
             [&](double tau) { return modelSSE(K, tau, theta); },
             tau_lo, tau_hi);
         return {opt_tau, modelSSE(K, opt_tau, theta)};
     };
 
     // Outer golden-section on theta
-    const double opt_theta = goldenSection(
+    const double opt_theta = numerics::goldenSection(
         [&](double theta) { return best_tau_sse(theta).second; },
         theta_lo, theta_hi);
 
@@ -198,26 +199,6 @@ double FOPDTIdentifier::modelSSE(double K_norm, double tau, double theta) const
         sse += e * e;
     }
     return sse;
-}
-
-// =============================================================================
-// Private: golden-section minimum search on [a, b]
-// =============================================================================
-
-double FOPDTIdentifier::goldenSection(std::function<double(double)> f,
-                                      double a, double b, double tol)
-{
-    // Golden ratio conjugate: (sqrt(5)-1)/2
-    constexpr double gr = 0.6180339887498949;
-    double c = b - gr * (b - a);
-    double d = a + gr * (b - a);
-    while (std::abs(b - a) > tol) {
-        if (f(c) < f(d)) { b = d; }
-        else              { a = c; }
-        c = b - gr * (b - a);
-        d = a + gr * (b - a);
-    }
-    return 0.5 * (a + b);
 }
 
 } // namespace ctrl

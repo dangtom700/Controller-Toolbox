@@ -148,9 +148,6 @@ private:
     // SSE of FOPDT model (K_norm=1) given (theta, tau) over data
     double modelSSE(double K_norm, double tau, double theta) const;
 
-    // 1-D golden-section search minimising f(x) over [a,b]
-    static double goldenSection(std::function<double(double)> f,
-                                double a, double b, double tol = 1e-5);
 };
 
 } // namespace ctrl

@@ -22,7 +22,7 @@ Measured with a normalized duplicate-window scan (comments stripped, 4- and 6-li
 
 | Helper | Replaces | Notes |
 |---|---|---|
-| `goldenSection(f, a, b, tol, max_iter)` | `FOPDTIdentifier::goldenSection`, `SOPDTIdentifier::goldenSection` (identical), `goldenSectionMinimize` in `MuAnalysis.cpp` | Keep the static member names as private one-line forwards only if a test calls them; otherwise delete |
+| `goldenSection(f, a, b, tol)` | `FOPDTIdentifier::goldenSection`, `SOPDTIdentifier::goldenSection` (identical private statics, deleted) | **Correction (step 1):** `goldenSectionMinimize` in `MuAnalysis.cpp` is a *different* variant (fixed iteration count, one `f` call per step, reuses interior points) whose iterates differ in the last bits - merging it would break bit-equality, so it stays file-local |
 | `logFreqGrid(Ts, N, omega_min)` | file-local copies in `GapMetric.cpp`, `LFTSystem.cpp`, `MuAnalysis.cpp` | Includes the `N < 2 -> 2` guard (union of current behaviour) |
 | `condensedPrediction(A, B, C, Np, Nc, hold_last)` -> `{F, Phi}` | `buildCondensedMatrices` prediction part in `ScenarioMPC`, `TubeMPC` (hold-last), and `buildPredictionMatrices` / `LPMPC` (no hold-last) | Cost/constraint assembly stays in each class - only `F`/`Phi` (and `Gu` step-response for the Delta-u form) move |
 | `uniformPopulation(N, lower, upper, rng)` | population init in `GeneticAlgorithm`, `DifferentialEvolution`, `ParticleSwarmOptimizer` | Same RNG call order, so seeded results stay bit-identical |

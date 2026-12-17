@@ -1,4 +1,5 @@
 #include "SOPDTIdentifier.h"
+#include "Numerics.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -223,7 +224,7 @@ SOPDTModel SOPDTIdentifier::identifyOptimization() const
     auto best_tau2_sse = [&](double theta, double tau1) -> std::pair<double, double> {
         const double tau2_lo = Ts_data_;
         const double tau2_hi = std::max(tau1, tau2_lo + 1e-9);
-        const double opt_tau2 = goldenSection(
+        const double opt_tau2 = numerics::goldenSection(
             [&](double tau2) { return modelSSE(K, tau1, tau2, theta); },
             tau2_lo, tau2_hi);
         return {opt_tau2, modelSSE(K, tau1, opt_tau2, theta)};
@@ -233,7 +234,7 @@ SOPDTModel SOPDTIdentifier::identifyOptimization() const
     auto best_tau1_sse = [&](double theta) -> std::tuple<double, double, double> {
         const double tau1_lo = Ts_data_;
         const double tau1_hi = std::max(T - theta, 2.0 * Ts_data_);
-        const double opt_tau1 = goldenSection(
+        const double opt_tau1 = numerics::goldenSection(
             [&](double tau1) { return best_tau2_sse(theta, tau1).second; },
             tau1_lo, tau1_hi);
         auto [opt_tau2, sse] = best_tau2_sse(theta, opt_tau1);
@@ -241,7 +242,7 @@ SOPDTModel SOPDTIdentifier::identifyOptimization() const
     };
 
     // Outer: optimise theta
-    const double opt_theta = goldenSection(
+    const double opt_theta = numerics::goldenSection(
         [&](double theta) { return std::get<2>(best_tau1_sse(theta)); },
         0.0, 0.5 * T);
 
@@ -268,25 +269,6 @@ double SOPDTIdentifier::modelSSE(double K_norm, double tau1, double tau2,
         sse += e * e;
     }
     return sse;
-}
-
-// =============================================================================
-// Private: golden-section search on [a, b]
-// =============================================================================
-
-double SOPDTIdentifier::goldenSection(std::function<double(double)> f,
-                                      double a, double b, double tol)
-{
-    constexpr double gr = 0.6180339887498949; // (sqrt(5)-1)/2
-    double c = b - gr * (b - a);
-    double d = a + gr * (b - a);
-    while (std::abs(b - a) > tol) {
-        if (f(c) < f(d)) { b = d; }
-        else              { a = c; }
-        c = b - gr * (b - a);
-        d = a + gr * (b - a);
-    }
-    return 0.5 * (a + b);
 }
 
 } // namespace ctrl

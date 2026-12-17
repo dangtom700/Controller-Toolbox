@@ -159,9 +159,6 @@ private:
     /// SSE of SOPDT model over data.
     double modelSSE(double K_norm, double tau1, double tau2, double theta) const;
 
-    /// 1-D golden-section minimum search on [a, b].
-    static double goldenSection(std::function<double(double)> f,
-                                double a, double b, double tol = 1e-5);
 };
 
 } // namespace ctrl
