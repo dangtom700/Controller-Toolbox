@@ -32,9 +32,12 @@ struct Prediction
 /**
  * @brief Delta-u (velocity-form) prediction, as used by DiscreteMPC and LPMPC.
  *
- * Phi block (i, j) = C*A^(i-j)*B for j <= min(i, Nc-1); Gu block i = sum_{k=0..i} C*A^k*B.
- * Operation order matches the original DiscreteMPC::buildPredictionMatrices exactly
- * (A^k built as A*A^(k-1) from I; products evaluated as (C*A^k)*B).
+ * Incremental input model: u[k+t] = u[k-1] + sum_{j <= min(t, Nc-1)} du[k+j], i.e. each move
+ * persists and the input is held after the control horizon. With the step-response blocks
+ * S_k = sum_{l=0..k} C*A^l*B:
+ *   Gu block i       = S_i            (effect of holding u[k-1])
+ *   Phi block (i, j) = S_{i-j}        for j <= min(i, Nc-1), else 0.
+ * (Before 2026-12-16 Phi held the one-step pulse C*A^(i-j)*B - open item MPC-PHI.)
  */
 inline Prediction predictionDeltaU(const Eigen::MatrixXd &A, const Eigen::MatrixXd &B,
                                    const Eigen::MatrixXd &C, int Np, int Nc)
@@ -53,16 +56,17 @@ inline Prediction predictionDeltaU(const Eigen::MatrixXd &A, const Eigen::Matrix
     for (int i = 0; i < Np; ++i)
         out.F.block(i * p, 0, p, n) = C * Apow[i + 1];
 
-    out.Phi.resize(Np * p, Nc * m);
-    out.Phi.setZero();
-    for (int i = 0; i < Np; ++i)
-        for (int j = 0; j <= std::min(i, Nc - 1); ++j)
-            out.Phi.block(i * p, j * m, p, m) = C * Apow[i - j] * B;
-
+    // Step-response blocks S_i, stored as Gu.
     out.Gu.resize(Np * p, m);
     out.Gu.block(0, 0, p, m) = C * B;
     for (int i = 1; i < Np; ++i)
         out.Gu.block(i * p, 0, p, m) = out.Gu.block((i - 1) * p, 0, p, m) + C * Apow[i] * B;
+
+    out.Phi.resize(Np * p, Nc * m);
+    out.Phi.setZero();
+    for (int i = 0; i < Np; ++i)
+        for (int j = 0; j <= std::min(i, Nc - 1); ++j)
+            out.Phi.block(i * p, j * m, p, m) = out.Gu.block((i - j) * p, 0, p, m);
     return out;
 }
 

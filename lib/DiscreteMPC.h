@@ -16,7 +16,8 @@
  * @code
  *   Ŷ = F.x[k] + Gu.u[k-1] + Phi.DeltaU
  * @endcode
- * where Phi(i,j) = C.A^(i-j).B (j <= i, else 0) and Gu(i) = Sigma_j=0ⁱ C.Aʲ.B.
+ * where Gu(i) = Sigma_j=0..i C.A^j.B (step response) and Phi(i,j) = Gu(i-j) for j <= min(i, Nc-1),
+ * else 0: each move persists, u[k+t] = u[k-1] + Sigma_j<=t Deltau[k+j], held after Nc.
  *
  * **Unconstrained optimum:**
  * @code
@@ -64,7 +65,8 @@ struct MPCParams
     double uMax     =  1e9;  ///< Hard upper limit on u.
     double duMin    = -1e9;  ///< Hard lower limit on Deltau.
     double duMax    =  1e9;  ///< Hard upper limit on Deltau.
-    int    qpMaxIter = 200;  ///< Gradient-projection iteration limit.
+    int    qpMaxIter = 500;  ///< Gradient-projection iteration limit (200 before MPC-PHI: the
+                             ///< step-response Phi Hessian is ~40x worse conditioned).
     double qpTol     = 1e-8; ///< Convergence tolerance (||Deltax||inf).
 };
 

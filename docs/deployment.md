@@ -76,6 +76,7 @@ if (!lqr.dareConverged()) {
 | `rho_u` | `> 0` | Must be strictly positive to keep Hessian `H = Phi'Qy Phi + Ru` positive definite |
 | `uMin / uMax` | `uMin < uMax` | Box constraint on absolute output |
 | `duMin / duMax` | `duMin < duMax` | Box constraint on move |
+| `qpMaxIter` | default 500 | Restarted-FISTA iteration cap; WCET scales linearly with it. The incremental (step-response) Hessian needs a few hundred iterations at tol 1e-8 on typical plants - check `lastQPConverged()` before lowering it |
 
 **Hessian conditioning:**  If `rho_u` is very small (< 1e-6), the Hessian becomes ill-conditioned.
 `computeRef()` checks `ldlt.info() != Eigen::Success` and returns the last safe output on failure.

@@ -172,7 +172,7 @@ namespace ctrl
 
         // Non-convergence is queryable via lastQPConverged() / isHealthy().
         // The clog print is debug-only: it produces ~50 k lines per boiler run at
-        // default qpMaxIter=200 and corrupts stdout.  Use lastQPConverged() in
+        // default qpMaxIter (then 200) and corrupts stdout.  Use lastQPConverged() in
         // application code to detect and handle non-convergence.
 #ifndef NDEBUG
         if (!last_qp_converged_)

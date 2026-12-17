@@ -624,7 +624,7 @@ SISO TF -> controllable canonical SS conversion.
 - **Parameters (`MPCParams`):** `Np` (prediction horizon), `Nc` (control horizon, `Nc <= Np`), `rho_y` (output weight), `rho_u` (move-suppression weight), `uMin/uMax`, `duMin/duMax`.
 - **Inputs:** `computeRef(x_current, r_ref)` - current state and stacked reference.
 - **Returns:** Optimal Deltau vector (first move of the receding horizon).
-- **Prediction formula:** `Y = F.x + G_u.u_prev + Phi.DeltaU`, where `F(i) = C.A^(i+1)`, `G_u(i) = Sigma_{j=0}^{i} C.A^j.B` (cumulative step response, accounts for u_prev baseline), and `Phi(i,j) = C.A^(i-j).B`. All three matrices are pre-built in the constructor.
+- **Prediction formula:** `Y = F.x + G_u.u_prev + Phi.DeltaU`, where `F(i) = C.A^(i+1)`, `G_u(i) = Sigma_{j=0}^{i} C.A^j.B` (cumulative step response, accounts for u_prev baseline), and `Phi(i,j) = G_u(i-j)` for `j <= min(i, Nc-1)` (each move persists: `u[k+t] = u_prev + sum_{j<=t} DeltaU_j`, held after `Nc`). All three matrices are pre-built in the constructor. (Before 2026-12-16 `Phi` held the one-step pulse `C.A^(i-j).B` - Part 76.)
 - **Methods:** `computeRef(...)`, `setPlant(plant)` (online re-linearisation), `setState(x)`, `setParams(p)`, `compute(error)` (SISO convenience).
 - **Performance:** Condensed matrices F, G_u, Phi, H are pre-built in the constructor; per-step cost is one LDLT solve.
 

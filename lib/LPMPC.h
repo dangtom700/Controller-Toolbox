@@ -138,6 +138,7 @@ private:
 
     Eigen::MatrixXd F_;   ///< Np x n prediction matrix.
     Eigen::MatrixXd Phi_; ///< Np x Nc step-response matrix.
+    Eigen::VectorXd duAbsMax_; ///< Nc work vector: max(|lb|,|ub|) of each DeltaU (slack bounds).
     Eigen::VectorXd Gu_;  ///< Np x 1 cumulative step-response offset for u_prev.
 
     // LP structure: variables = [DeltaU (Nc); t_y (Np); t_u (Nc)]. A_ineq_/c_ and the static

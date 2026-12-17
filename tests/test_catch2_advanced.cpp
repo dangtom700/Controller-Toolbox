@@ -149,6 +149,38 @@ TEST_CASE("GradientProjectionQP respects active box constraint", "[qp]")
     REQUIRE_THAT(x(0), WithinAbs(-1.0, 1e-8));
 }
 
+TEST_CASE("GradientProjectionQP converges on an ill-conditioned incremental-MPC QP", "[qp]")
+{
+    // The step-response Phi of the incremental MPC model (MPC-PHI) makes H = Phi'Phi + rho_u*I
+    // badly conditioned (cond ~ 337 here, vs ~ 8 for the old pulse Phi). Plain FISTA needed
+    // ~2300 iterations on this first-step QP of bindings/smoke_test.py; with adaptive restart
+    // it needs a few hundred. Same plant: x' = [[0,1],[-1,-1.5]]x + [0;1]u, Ts = 0.1.
+    Eigen::MatrixXd Ac(2, 2), Bc(2, 1), Cc(1, 2), Dc(1, 1);
+    Ac << 0.0, 1.0, -1.0, -1.5; Bc << 0.0, 1.0; Cc << 1.0, 0.0; Dc << 0.0;
+    const ctrl::StateSpace s = ctrl::c2d(ctrl::StateSpace(Ac, Bc, Cc, Dc, 0.0), 0.1,
+                                         ctrl::C2dMethod::ZOH);
+    const int Np = 15, Nc = 4;
+    const auto pred = ctrl::numerics::predictionDeltaU(s.A, s.B, s.C, Np, Nc);
+    const Eigen::MatrixXd H = pred.Phi.transpose() * pred.Phi
+                            + 0.01 * Eigen::MatrixXd::Identity(Nc, Nc);
+    const Eigen::VectorXd g = -pred.Phi.transpose() * Eigen::VectorXd::Ones(Np); // x0 = 0, r = 1
+    Eigen::VectorXd lb(Nc), ub(Nc);
+    lb << -5.0, -10.0, -15.0, -20.0;   // DiscreteMPC's rolling box for u in [-5, 5]
+    ub <<  5.0,  10.0,  15.0,  20.0;
+
+    Eigen::LDLT<Eigen::MatrixXd> ldlt(H);
+    const double L = H.selfadjointView<Eigen::Upper>().eigenvalues().maxCoeff();
+    Eigen::VectorXd x(Nc), tmp1(Nc), tmp2(Nc), y_fista(Nc);
+    const auto res = ctrl::solveGradientProjectionQP(H, g, lb, ub, ldlt, L, 500, 1e-8,
+                                                     x, tmp1, tmp2, y_fista);
+    REQUIRE(res.converged);
+    // Reference optimum (plain FISTA run to convergence, 2286 iterations).
+    REQUIRE_THAT(x(0), WithinAbs( 5.00000, 1e-5));
+    REQUIRE_THAT(x(1), WithinAbs( 3.37961, 1e-4));
+    REQUIRE_THAT(x(2), WithinAbs(-2.13882, 1e-4));
+    REQUIRE_THAT(x(3), WithinAbs(-5.47636, 1e-4));
+}
+
 // -----------------------------------------------------------------------------
 // DiscreteMPC - closed-loop step tracking
 // -----------------------------------------------------------------------------
@@ -11650,12 +11682,12 @@ PredPlant makePredPlant()
 }
 } // namespace
 
-TEST_CASE("predictionDeltaU matches direct simulation of per-step input pulses",
+TEST_CASE("predictionDeltaU matches direct simulation of cumulative input increments",
           "[numerics][mpc_prediction]")
 {
-    // Documents the CURRENT semantics shared by DiscreteMPC and LPMPC: decision j is a
-    // one-step pulse u_t = u_prev + dU_t (t < Nc), NOT a cumulative increment - see
-    // PROJECT_MASTER_STATE.md open item MPC-PHI before changing this expectation.
+    // Incremental form documented by DiscreteMPC and LPMPC: u_t = u_prev + sum_{j<=min(t,Nc-1)} dU_j
+    // (each move persists; after Nc the input is held). Regression for MPC-PHI, where Phi held
+    // one-step pulse responses C*A^(i-j)*B instead of step responses.
     const auto s = makePredPlant();
     const int Np = 7, Nc = 3, m = 2, p = 2;
     const auto P = ctrl::numerics::predictionDeltaU(s.A, s.B, s.C, Np, Nc);
@@ -11670,12 +11702,104 @@ TEST_CASE("predictionDeltaU matches direct simulation of per-step input pulses",
     Eigen::VectorXd x = s.x0;
     for (int t = 0; t < Np; ++t) {
         Eigen::VectorXd u = u_prev;
-        if (t < Nc) u += dU.segment(t * m, m);
+        for (int j = 0; j <= std::min(t, Nc - 1); ++j) u += dU.segment(j * m, m);
         x = s.A * x + s.B * u;
         const Eigen::VectorXd y = s.C * x;
         for (int r = 0; r < p; ++r)
             REQUIRE_THAT(Yhat(t * p + r), WithinAbs(y(r), 1e-12));
     }
+}
+
+TEST_CASE("DiscreteMPC first move matches the incremental model's least-squares optimum",
+          "[mpc][mpc_prediction]")
+{
+    // x+ = 0.9x + 0.1u, y = x (DC gain 1). Nc = 1, no move penalty, unit step from rest:
+    // the single move dU persists, y_i = S_i*dU with S_i = 1 - 0.9^(i+1), so the optimum is
+    // dU = sum(S_i)/sum(S_i^2) ~= 1.13 for Np = 50. Pulse semantics (MPC-PHI) gave ~19.
+    Eigen::MatrixXd A(1, 1), B(1, 1), C(1, 1), D(1, 1);
+    A << 0.9; B << 0.1; C << 1.0; D << 0.0;
+    ctrl::StateSpace plant(A, B, C, D, 0.1);
+    ctrl::MPCParams p;
+    p.Np = 50; p.Nc = 1; p.rho_y = 1.0; p.rho_u = 1e-9;
+    p.uMin = -100.0; p.uMax = 100.0; p.duMin = -100.0; p.duMax = 100.0;
+    ctrl::DiscreteMPC mpc(plant, p);
+
+    double num = 0.0, den = 0.0, Si = 0.0, ak = 1.0;
+    for (int i = 0; i < p.Np; ++i) { ak *= 0.9; Si = 1.0 - ak; num += Si; den += Si * Si; }
+
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(1), r(1);
+    r << 1.0;
+    mpc.setState(x);
+    const Eigen::VectorXd u = mpc.computeRef(x, r);
+    REQUIRE(mpc.lastQPConverged());
+    REQUIRE_THAT(u(0), WithinAbs(num / den, 1e-4));
+}
+
+TEST_CASE("DiscreteMPC default QP budget converges on the smoke-test plant",
+          "[mpc][mpc_prediction]")
+{
+    // bindings/smoke_test.py section 8: the incremental Hessian (cond ~ 337) needs ~243
+    // restarted-FISTA iterations, so the default qpMaxIter must leave headroom above that.
+    Eigen::MatrixXd Ac(2, 2), Bc(2, 1), Cc(1, 2), Dc(1, 1);
+    Ac << 0.0, 1.0, -1.0, -1.5; Bc << 0.0, 1.0; Cc << 1.0, 0.0; Dc << 0.0;
+    const ctrl::StateSpace plant = ctrl::c2d(ctrl::StateSpace(Ac, Bc, Cc, Dc, 0.0), 0.1,
+                                             ctrl::C2dMethod::ZOH);
+    ctrl::MPCParams p;                       // qpMaxIter / qpTol left at their defaults
+    p.Np = 15; p.Nc = 4; p.rho_y = 1.0; p.rho_u = 0.01; p.uMin = -5.0; p.uMax = 5.0;
+    ctrl::DiscreteMPC mpc(plant, p);
+
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(2), r(1);
+    r << 1.0;
+    const Eigen::VectorXd u = mpc.computeRef(x, r);
+    REQUIRE(mpc.lastQPConverged());
+    REQUIRE(mpc.isHealthy());
+    REQUIRE_THAT(u(0), WithinAbs(5.0, 1e-6));
+}
+
+TEST_CASE("LPMPC first move reflects persistent increments", "[lp_mpc][mpc_prediction]")
+{
+    // Same plant as above, L1 tracking cost, no move penalty. With persistent moves the
+    // optimum sits near 1/S_median ~= 1.07; pulse semantics (MPC-PHI) drove it to the bound.
+    Eigen::MatrixXd A(1, 1), B(1, 1), C(1, 1), D(1, 1);
+    A << 0.9; B << 0.1; C << 1.0; D << 0.0;
+    ctrl::StateSpace plant(A, B, C, D, 0.1);
+    ctrl::LPMPCParams p;
+    p.Np = 50; p.Nc = 1; p.rho_y = 1.0; p.rho_u = 0.0;
+    p.uMin = -100.0; p.uMax = 100.0; p.duMin = -50.0; p.duMax = 50.0;
+    ctrl::LPMPC mpc(plant, p);
+
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(1);
+    const double u = mpc.computeRef(x, 1.0);
+    REQUIRE(u > 1.0);
+    REQUIRE(u < 1.2);
+}
+
+TEST_CASE("LPMPC every LP solve stays Optimal on a slow second-order tracking run",
+          "[lp_mpc][mpc_prediction]")
+{
+    // ex119's scenario. With step-response Phi, one solve (k=158) ended Phase 1 at a 1.6e-6
+    // rounding residual and was misreported Infeasible: the epigraph slacks' 1e9 sentinel upper
+    // bounds (clamped to 1e6 inside LPSolver) inflate the tableau scale. Data-sized slack bounds
+    // keep every solve Optimal.
+    const double Ts = 0.01;
+    ctrl::TransferFunction tf({0.0, 4.9625e-5, 4.9125e-5}, {1.0, -1.98511, 0.98522}, Ts);
+    ctrl::StateSpace plant = ctrl::tf2ss(tf);
+    ctrl::LPMPCParams p;
+    p.Np = 15; p.Nc = 5; p.rho_y = 1.0; p.rho_u = 0.001;
+    p.uMin = -5.0; p.uMax = 5.0; p.duMin = -1.0; p.duMax = 1.0;
+    ctrl::LPMPC mpc(plant, p);
+
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(plant.stateSize());
+    double y = 0.0;
+    int failed = 0;
+    for (int k = 0; k < 1500; ++k) {
+        const double u = mpc.compute(1.0 - y);
+        if (!mpc.lastLPConverged()) ++failed;
+        Eigen::VectorXd uv(1); uv << u;
+        y = ctrl::ssStep(plant, x, uv)(0);
+    }
+    REQUIRE(failed == 0);
+    REQUIRE_THAT(y, WithinAbs(1.0, 0.02));
 }
 
 TEST_CASE("predictionHoldLast matches direct simulation with the last input held",
