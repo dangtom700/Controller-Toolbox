@@ -133,7 +133,7 @@ SubspaceIDResult subspaceID(const Eigen::MatrixXd &Y,
     // ------------------------------------------------------------------
     // Step 3: weight L32 by method, then SVD to get extended observability
     // matrix Gamma. See SubspaceID.h's subspaceID() docstring and
-    // docs/superpowers/specs/2026-06-25-subspace-id-variants-design.md for
+    // archive/docs/superpowers/specs/2026-06-25-subspace-id-variants-design.md for
     // the full numerical reasoning (in particular why CVA uses a per-channel
     // scalar weight rather than full canonical-variate matrix whitening).
     //

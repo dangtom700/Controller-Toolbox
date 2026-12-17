@@ -22,7 +22,7 @@
  * scalar CMA-ES step size (`WorstCaseSearchParams::sigma_init`) explore every parameter
  * at its own relative scale, and lets box bounds be supplied in physical units.
  *
- * Phase 4 of the robustness-analysis roadmap (docs/robust_implementation_plan.md).
+ * Phase 4 of the robustness-analysis roadmap (archive/docs/robust_implementation_plan.md).
  *
  * @see RobustnessAnalysis.h, AutoTuner.h
  */

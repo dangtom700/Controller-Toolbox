@@ -390,7 +390,7 @@ private:
  * the last trigger - so it works unchanged regardless of the wrapped controller's
  * @ref ctrl::SignConvention.
  *
- * @see docs/superpowers/specs/2026-06-26-small-extensions-batch-design.md, item 5.
+ * @see archive/docs/superpowers/specs/2026-06-26-small-extensions-batch-design.md, item 5.
  */
 
 /**

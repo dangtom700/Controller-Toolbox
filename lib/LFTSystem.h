@@ -31,7 +31,7 @@
  * resulting closed-loop `StateSpace` to `LFTSystem` as `M0` - the same two-stage pattern
  * `peakMu()` already uses internally (`gangOfFour` closes G/K, then scales `T`).
  *
- * @see docs/superpowers/specs/2026-06-24-lft-system-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-lft-system-design.md
  */
 
 namespace ctrl {

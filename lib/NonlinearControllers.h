@@ -204,7 +204,7 @@ private:
  * simple as `FeedbackLinearisationController`'s (`(x, stage)`, no Jacobian callbacks needed)
  * at the cost of an O(Ts) lag in the cancellation term.
  *
- * @see docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md
  */
 
 /** @brief Tuning parameters for BacksteppingController. */
@@ -294,7 +294,7 @@ private:
  * evaluated every step to feed `storageEnergy()` (passivity monitoring/testing) even though
  * `u` itself never inverts or otherwise uses them beyond that diagnostic.
  *
- * @see docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md
  */
 
 /** @brief Tuning parameters for PassivityBasedController. */
@@ -391,7 +391,7 @@ private:
  * identical closed-form path above - `useQP` is kept for sketch-API compatibility and as a
  * hook for a future MIMO QP-based extension.
  *
- * @see docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md
  */
 
 /** @brief Tuning parameters for CLFController. */

@@ -29,7 +29,7 @@
  * out-of-bounds query point into the grid before interpolating, since there is no "next stage"
  * to penalize for an arbitrary external query.
  *
- * @see docs/superpowers/specs/2026-06-26-value-iteration-solver-design.md
+ * @see archive/docs/superpowers/specs/2026-06-26-value-iteration-solver-design.md
  * @see Bellman, R. "Dynamic Programming" (1957).
  */
 

@@ -4,7 +4,7 @@
  *        each supported type, plus one corrector-fused example, and write the .h/.c pairs to
  *        disk.
  *
- * @see docs/superpowers/specs/2026-06-30-code-generation-design.md
+ * @see archive/docs/superpowers/specs/2026-06-30-code-generation-design.md
  */
 
 #include "ControllerToolbox.h"

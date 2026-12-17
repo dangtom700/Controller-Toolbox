@@ -27,7 +27,7 @@
  * @see VectorFitting.h for the real-pole/magnitude-only sibling this generalizes.
  * @see SKFit.h for the complex-response sibling (Phase 3 FD1) - same input, but returns only
  *      polynomial coefficients, no explicit pole/residue tracking.
- * @see docs/superpowers/specs/2026-06-25-complex-vector-fit-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-complex-vector-fit-design.md
  */
 
 namespace ctrl {

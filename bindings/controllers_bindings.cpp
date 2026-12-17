@@ -2783,7 +2783,7 @@ Usage
     py::class_<ctrl::LPSolver>(m, "LPSolver", R"doc(
 Two-phase simplex solver for bounded-variable linear programs. Not an extension of
 GradientProjectionQP (that solver is box-only/first-order QP; this is a from-scratch simplex --
-see docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md).
+see archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md).
 
 Usage
 -----

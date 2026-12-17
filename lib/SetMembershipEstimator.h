@@ -16,7 +16,7 @@
  * underlying the classical Schweppe 1968 / Fogel & Huang 1982 bounding-ellipsoid update),
  * optimized over a scalar combination weight on a fixed grid.
  *
- * @see docs/superpowers/specs/2026-06-25-estimation-extensions-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-estimation-extensions-design.md
  */
 
 namespace ctrl

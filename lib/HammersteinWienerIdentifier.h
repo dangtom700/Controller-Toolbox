@@ -24,7 +24,7 @@
  * `nl_output_coeffs[1]`) to 1.0 after every outer iteration, absorbing the corresponding
  * scale factor into the linear part's gain instead.
  *
- * @see docs/superpowers/specs/2026-06-24-hammerstein-wiener-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-hammerstein-wiener-design.md
  */
 
 namespace ctrl {

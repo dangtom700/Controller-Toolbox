@@ -180,7 +180,7 @@ Nominal performance (MSE/ITAE on one step response) is not evidence the loop wil
 - **Disc margins / classical margins** (`SystemAnalysis`): simultaneous gain/phase tolerance, Bode/Nyquist, stability.
 - **Fault & mismatch** (`MismatchDetector`, `FaultClassifier`, `ControllerMonitor`): detect model drift and actuator degradation online.
 
-Wire these as gate 8 of the pipeline; the analysis tools also emit HTML reports (`tools/generate_report.py`, ANOVA, WCET). Design plan: [`docs/robust_implementation_plan.md`](robust_implementation_plan.md).
+Wire these as gate 8 of the pipeline; the analysis tools also emit HTML reports (`tools/generate_report.py`, ANOVA, WCET). Design plan: [`archive/docs/robust_implementation_plan.md`](../archive/docs/robust_implementation_plan.md).
 
 ## 8. Composition and Architecture
 
@@ -527,7 +527,7 @@ This book is the reading path; these are the authoritative sources for each area
 | End-to-end design workflow | [`cheatsheet/control_design_pipeline.md`](../cheatsheet/control_design_pipeline.md) |
 | Tuning methods + per-controller knobs | [`cheatsheet/tuning_methods.md`](../cheatsheet/tuning_methods.md), [`cheatsheet/controller-tuning-reference.md`](../cheatsheet/controller-tuning-reference.md) |
 | System identification | [`cheatsheet/system_identification.md`](../cheatsheet/system_identification.md), [`cheatsheet/advanced_model_estimation.md`](../cheatsheet/advanced_model_estimation.md) |
-| Robustness analysis plan | [`docs/robust_implementation_plan.md`](robust_implementation_plan.md) |
+| Robustness analysis plan | [`archive/docs/robust_implementation_plan.md`](../archive/docs/robust_implementation_plan.md) |
 | Deployment / RT / RTOS / embedded | [`docs/deployment.md`](deployment.md), [`cheatsheet/embedded_and_realtime.md`](../cheatsheet/embedded_and_realtime.md) |
 | Case-study status (auto-generated) | [`docs/case_study_status.md`](case_study_status.md) |
 | Adding a controller / study; sign conventions | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |

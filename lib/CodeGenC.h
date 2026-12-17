@@ -29,7 +29,7 @@
  * dispatch polymorphically - the generator itself is three independent "params in, C string out"
  * functions.
  *
- * @see docs/superpowers/specs/2026-06-30-code-generation-design.md
+ * @see archive/docs/superpowers/specs/2026-06-30-code-generation-design.md
  */
 
 namespace ctrl {

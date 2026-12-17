@@ -83,7 +83,7 @@ for (int k = 0; k < 500; ++k) {
 | [docs/handoff.md](docs/handoff.md) | Onboarding tribal knowledge -- current, verified; read before trusting any status doc |
 | [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) | Full API reference, class-by-class breakdown, usage workflows |
 | [docs/deployment.md](docs/deployment.md) | Parameter constraints, RT/RTOS integration, troubleshooting recipes |
-| [docs/archived/test_update.md](docs/archived/test_update.md) | Test suite history, regression coverage, sign-convention notes |
+| [archive/docs/test_update.md](archive/docs/test_update.md) | Test suite history, regression coverage, sign-convention notes |
 | [docs/control_strategies_deep_dive.md](docs/control_strategies_deep_dive.md) | Taxonomy of strategy families, plant model interference, decision framework, proposed extensions |
 | [cheatsheet/](cheatsheet/) | Tuning methods, controller categories, system identification notes |
 | [case-study/](case-study/) | Twenty-two complete physics studies (12 C++ + 10 Python-only) + 1 MATLAB-native + 9 stubs -- see "Case Studies" below; auto-tracked status in [docs/case_study_status.md](docs/case_study_status.md) |

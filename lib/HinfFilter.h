@@ -33,7 +33,7 @@
  * (the fictitious `I*x` channel only shapes the Riccati recursion, it is never an
  * observable signal).
  *
- * @see docs/superpowers/specs/2026-06-24-hinf-filter-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-hinf-filter-design.md
  */
 
 namespace ctrl {

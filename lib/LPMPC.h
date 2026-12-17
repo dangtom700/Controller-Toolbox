@@ -23,7 +23,7 @@
  * **NOT a zero-allocation hot path.** Unlike `DiscreteMPC` (whose FISTA workspace is fully
  * pre-allocated at construction), `LPSolver::solve()` builds its simplex tableau fresh every
  * call. This is a documented, deliberate scoping choice -- see
- * `docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md` decision 7. Prefer
+ * `archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md` decision 7. Prefer
  * `DiscreteMPC` for hard-RT loops where an L2 cost is acceptable.
  *
  * **L1-cost "deadzone" (tune rho_u relative to rho_y * plant sensitivity, not in isolation).**
@@ -35,7 +35,7 @@
  * coefficient (e.g. a slow lag at a short Ts), DiscreteMPC-style rho_y/rho_u ratios (~10-100x)
  * can leave LPMPC stuck at u=0 even with a large persistent tracking error; rho_u typically needs
  * to be 1-2 orders of magnitude smaller than the QP analogue would suggest. Verified empirically
- * during this class's implementation (`docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md`).
+ * during this class's implementation (`archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md`).
  *
  * @see Camacho & Bordons, "Model Predictive Control" (2007) -- L1/Linf-cost MPC as an LP.
  */

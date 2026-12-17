@@ -397,7 +397,7 @@ namespace ctrl
 
         const int p = GK.outputSize();
         // Tiny regularisation guards a singular (I + D_GK) for pure-integrator-plus-feedthrough
-        // algebraic loops (see docs/robust_implementation_plan.md caveats).
+        // algebraic loops (see archive/docs/robust_implementation_plan.md caveats).
         const double eps = 1e-12;
         const Eigen::MatrixXd M =
             (Eigen::MatrixXd::Identity(p, p) + GK.D + eps * Eigen::MatrixXd::Identity(p, p)).inverse();

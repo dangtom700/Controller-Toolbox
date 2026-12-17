@@ -61,7 +61,7 @@ source of truth.
 |---|---|
 | [docs/algorithm_backlog.md](algorithm_backlog.md) | Candidate algorithm list for future phases, deduped against current `lib/` contents |
 | [docs/ALGORITHM_ROADMAP_PHASE3.md](ALGORITHM_ROADMAP_PHASE3.md) | Phase-3 roadmap - 32 designs sequencing every open `algorithm_backlog.md` item by value/ROI into 5 phases |
-| [docs/superpowers/specs/](superpowers/specs/) | Approved design specs awaiting or under implementation |
+| `docs/superpowers/specs/` | Where a new design spec goes before implementation (none open now; every shipped spec and plan is in [archive/docs/superpowers/](../archive/docs/superpowers/)) |
 
 ## Frozen tracks (no further work - owner decision 2026-12-16)
 
@@ -81,9 +81,9 @@ or the source itself, trust the latter.
 
 | Doc | What it's for |
 |---|---|
-| [docs/ALGORITHM_ROADMAP_PHASE2.md](ALGORITHM_ROADMAP_PHASE2.md) | Phase-2 roadmap - 12/13 items shipped, D2 (Digital Twin Lite) dropped 2026-12-16; kept as original design rationale |
-| [docs/robust_implementation_plan.md](robust_implementation_plan.md) | Robustness-analysis implementation plan - all 5 phases complete |
-| [docs/scope_triage_report.md](scope_triage_report.md) | 2026-06-26 scope triage - superseded by the status page; its Rejected/Deferred registries remain the rationale record |
+| [archive/docs/ALGORITHM_ROADMAP_PHASE2.md](../archive/docs/ALGORITHM_ROADMAP_PHASE2.md) | Phase-2 roadmap - 12/13 items shipped, D2 (Digital Twin Lite) dropped 2026-12-16; kept as original design rationale |
+| [archive/docs/robust_implementation_plan.md](../archive/docs/robust_implementation_plan.md) | Robustness-analysis implementation plan - all 5 phases complete |
+| [archive/docs/scope_triage_report.md](../archive/docs/scope_triage_report.md) | 2026-06-26 scope triage - superseded by the status page; its Rejected/Deferred registries remain the rationale record |
 | [docs/cumulative_bug_report.md](cumulative_bug_report.md) | Long-form, Part-numbered change/bug history (Part 51+) |
-| [docs/compact_bug_report_parts_1-25.md](compact_bug_report_parts_1-25.md) / [26-50.md](compact_bug_report_parts_26-50.md) | Condensed history for earlier parts |
-| [docs/archived/](../docs/archived/) | Superseded docs kept for reference (`test_update.md`, `audit_report.md`, `roadmap_deployment_frontend.md`) |
+| [archive/docs/compact_bug_report_parts_1-25.md](../archive/docs/compact_bug_report_parts_1-25.md) / [26-50.md](../archive/docs/compact_bug_report_parts_26-50.md) | Condensed history for earlier parts |
+| [archive/](../archive/README.md) | Everything retired: the rows above marked `archive/`, the old `docs/archived/` files (`test_update.md`, `audit_report.md`, `roadmap_deployment_frontend.md`) and shipped specs/plans. Not built, run or maintained |

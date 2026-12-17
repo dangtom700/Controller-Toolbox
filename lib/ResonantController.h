@@ -20,7 +20,7 @@
  *
  * By the exact bilinear-transform correspondence H_d(e^{j*theta}) = G(j*K*tan(theta/2)) (K=2/Ts),
  * the steady-state gain at theta = w0*Ts is exactly Kr (real, zero phase) - verified analytically
- * and numerically (see docs/superpowers/plans/2026-06-24-resonant-notch-pll-controllers.md).
+ * and numerically (see archive/docs/superpowers/plans/2026-06-24-resonant-notch-pll-controllers.md).
  *
  * Composes with a base controller through ControllerStack(StackMode::Additive) - add one
  * ResonantController per target harmonic alongside the base controller; the stack sums outputs.

@@ -3,7 +3,7 @@
  * Additional Controller Types: ResonantController multi-harmonic disturbance rejection.
  *
  * Demonstrates the composition pattern from
- * docs/superpowers/specs/2026-06-24-resonant-notch-pll-controllers-design.md: a
+ * archive/docs/superpowers/specs/2026-06-24-resonant-notch-pll-controllers-design.md: a
  * ControllerStack(Additive) holds a base PID plus one ResonantController per harmonic. A
  * periodic process disturbance (5th + 7th harmonic of a 0.5 Hz fundamental) enters at the
  * plant input; the PID alone leaves a steady-state ripple, the stack with the resonant

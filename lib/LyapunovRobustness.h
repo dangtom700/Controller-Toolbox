@@ -42,7 +42,7 @@
  * It works well for vertices clustered around a common nominal (the typical case for
  * small parametric uncertainty), which @ref buildBoxVertices is designed to produce.
  *
- * Phase 5 of the robustness-analysis roadmap (docs/robust_implementation_plan.md).
+ * Phase 5 of the robustness-analysis roadmap (archive/docs/robust_implementation_plan.md).
  *
  * @see SystemAnalysis.h
  */

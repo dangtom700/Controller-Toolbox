@@ -14,7 +14,7 @@
  * constraints `g(theta) <= 0`, via an exterior (quadratic) penalty method - a pure wrapper, no
  * change needed inside any optimizer (penalty methods only transform the cost function passed in).
  *
- * @see docs/superpowers/specs/2026-06-25-optimization-extensions-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md
  */
 
 namespace ctrl

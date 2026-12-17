@@ -108,7 +108,7 @@ behave exactly as in v1.
   honored - a numerical-robustness hardening, not a feature.
 - **New robustness/ID trio.** `WorstCaseSearch`, `LyapunovRobustness`, and `FreqDomainIdentifier`
   are explicitly tagged in their own headers as roadmap phases ("Phase 4/5 of the
-  robustness-analysis roadmap", `docs/robust_implementation_plan.md`; "Phase 4 Iteration 2") -
+  robustness-analysis roadmap", `archive/docs/robust_implementation_plan.md`; "Phase 4 Iteration 2") -
   i.e. planned capability growth on top of the existing `RobustnessAnalysis`/`MuAnalysis` suite.
 
 ### 0.5 Commit-log timeline (mined per branch)

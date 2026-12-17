@@ -20,7 +20,7 @@ gap, two wishlist entries." That leaves **32 distinct designs** below.
 Phase 3 (bigger/specialized lifts) -> Phase 4 (heavy infrastructure) -> Phase 5 (niche/research-grade,
 kept rather than cut, per explicit instruction).
 
-This document follows the same per-item format as `docs/ALGORITHM_ROADMAP_PHASE2.md`: goal,
+This document follows the same per-item format as `archive/docs/ALGORITHM_ROADMAP_PHASE2.md`: goal,
 class/function sketch, reused components, effort estimate, example use case, Catch2 test plan.
 Like that document, **this is a planning reference, not 32 approved specs** - each item still
 gets brainstormed into its own design doc under `docs/superpowers/specs/` before being built,
@@ -1652,7 +1652,7 @@ explicitly trades off a probing action against tracking performance.
 **Goal:** Merges 2 backlog line items - Adaptive Control's "Reinforcement-learning-based
 adaptive control" and Machine Learning Integration's "Deep reinforcement learning" - since
 `algorithm_backlog.md` itself flags them as "the same gap, two wishlist entries." Following the
-precedent `ALGORITHM_ROADMAP_PHASE2.md` set for its H3 item ("Full RL framework... no C++ RL
+precedent `../archive/docs/ALGORITHM_ROADMAP_PHASE2.md` set for its H3 item ("Full RL framework... no C++ RL
 core needed"), this is scoped as a Python-only example wiring a small policy to adjust an
 existing controller's parameters online - not a from-scratch C++ RL core. `DynaController`/
 `CEMController` already cover the lightweight MBRL end of this spectrum in C++.
@@ -1741,7 +1741,7 @@ appeared).
 
 ## What's Explicitly Out of Scope (within items above)
 
-Mirroring `ALGORITHM_ROADMAP_PHASE2.md`'s deferral table - these are sub-scope cuts *within* an
+Mirroring `../archive/docs/ALGORITHM_ROADMAP_PHASE2.md`'s deferral table - these are sub-scope cuts *within* an
 item above, not whole items cut from the roadmap (every category-level item is covered by Phase
 1-5 per the "include all, flag low-priority" decision for this document):
 
@@ -1757,7 +1757,7 @@ item above, not whole items cut from the roadmap (every category-level item is c
 
 ## Implementation Checklist (per algorithm)
 
-Each new `lib/` algorithm follows the same 8-step checklist `ALGORITHM_ROADMAP_PHASE2.md`
+Each new `lib/` algorithm follows the same 8-step checklist `../archive/docs/ALGORITHM_ROADMAP_PHASE2.md`
 established, from `CLAUDE.md`/`CONTRIBUTING.md`:
 
 ```
@@ -1788,16 +1788,16 @@ this document scopes effort and sequencing, it does not replace that step.
 | Phase 3 | ML1, ML2, SI3, SI4, FD2, NC3, ML3 (7 items) | ~2,250 | ~21-25 days | `ML2` strictly requires `ML1` first; everything else independent |
 | Phase 4 | OC2, OC4, DT1, DT2, DT3, RC2 (6 items) | ~2,450 | ~24-27 days | `RC2` is the single largest item in the roadmap, sequenced last per explicit instruction (novelty/unfamiliarity, no scoped consumer - see RC2 section) |
 | Phase 5 | NC5, OC3, ML4 (3 items, covers 4 backlog lines) | ~850 | ~8-10 days | Niche/research-grade; smallest phase |
-| **Total** | **32 designs (35 backlog lines)** | **~10,080** | **~96-112 days** | Focused part-time development, roughly 19-22 weeks at the cadence `ALGORITHM_ROADMAP_PHASE2.md` used (~85-100 lines/day) |
+| **Total** | **32 designs (35 backlog lines)** | **~10,080** | **~96-112 days** | Focused part-time development, roughly 19-22 weeks at the cadence `../archive/docs/ALGORITHM_ROADMAP_PHASE2.md` used (~85-100 lines/day) |
 
-Unlike `ALGORITHM_ROADMAP_PHASE2.md`'s single dependency chain, these phases are mostly
+Unlike `../archive/docs/ALGORITHM_ROADMAP_PHASE2.md`'s single dependency chain, these phases are mostly
 independent - the ordering above is a value/ROI recommendation, not a hard requirement. A phase
 can be reprioritized or skipped without blocking the others (the two real dependency edges are
 `ML1 -> ML2` and `MO2/MO1 -> MO3` as a soft preference).
 
 ---
 
-*This document is the Phase 3 planning reference, parallel to `ALGORITHM_ROADMAP_PHASE2.md`.
+*This document is the Phase 3 planning reference, parallel to `../archive/docs/ALGORITHM_ROADMAP_PHASE2.md`.
 As each item ships, move its corresponding line from `docs/algorithm_backlog.md`'s open
 categories into its "Already done" table (the same way Phase 4's frequency-domain and
 Resonant/Notch/PLL work was tracked) and mark the status table at the top of this document.*

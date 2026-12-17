@@ -16,7 +16,7 @@
  * verifies (checked over the back half of the run, past the startup transient).
  *
  * @see docs/control_strategies_deep_dive.md (Event-Triggered Control section).
- * @see docs/superpowers/specs/2026-06-26-small-extensions-batch-design.md, item 5.
+ * @see archive/docs/superpowers/specs/2026-06-26-small-extensions-batch-design.md, item 5.
  */
 
 #include "ControllerToolbox.h"

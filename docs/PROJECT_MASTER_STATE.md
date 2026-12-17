@@ -18,7 +18,7 @@
 
 | Track | State | Next item | Source of truth |
 |---|---|---|---|
-| **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | **LEAN** `lib/` consolidation ([spec](superpowers/specs/2026-12-16-lean-lib-consolidation-design.md)), then the dynamic-inversion wrapper (last debt item), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), specs in [`superpowers/specs/`](superpowers/specs/) |
+| **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | **LEAN** `lib/` consolidation ([spec](../archive/docs/superpowers/specs/2026-12-16-lean-lib-consolidation-design.md)), then the dynamic-inversion wrapper (last debt item), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), shipped specs in [`archive/docs/superpowers/specs/`](../archive/docs/superpowers/specs/) |
 | **Case studies** | 22 Complete, 3 Open placeholder, 6 Not started (31 tracked) | Triage the 3 placeholders (Dual-Arm IAUV, Residential Building Comfort SMPC, Underwater Glider): implement or record as deferred | [`case_study_status.md`](case_study_status.md) (auto) |
 | **Packaging** | Part 74 done: `find_package`, `add_subdirectory`, `pip install .` all verified out-of-tree | Fix `CTRL_BUILD_EMBEDDED_ONLY` install (`EmbeddedControllers.h` reaches `../BasicPID.h`, `../BasicSMC.h`) | [`DOCUMENTATION.md` s.2.3](DOCUMENTATION.md) |
 | **Docs** | Guidebook rewritten 2026-10-05; status docs consolidated onto this page 2026-12-16 | Keep this page current (Section 9) | [`index.md`](index.md), [`controller_design_guidebook.md`](controller_design_guidebook.md) |
@@ -366,30 +366,20 @@ Controller Toolbox/
 |   |                          6 Not started (PDF/README only) = 31 tracked. Full roster + tribal
 |   |                          knowledge per study: CLAUDE.md "Case Studies" section and each
 |   |                          study's own README.md.
-|-- docs/
+|-- docs/                     living docs only (map: docs/index.md)
 |   |-- PROJECT_MASTER_STATE.md       <- this file
-|   |-- compact_bug_report_parts_1-25.md   (archived: Parts 1-25 tribal knowledge)
-|   |-- compact_bug_report_parts_26-50.md  (archived: Parts 26-44 tribal knowledge)
-|   |-- cumulative_bug_report.md      (Part 51+ active issues)
-|   |-- ALGORITHM_ROADMAP_PHASE2.md   (Phase 2 implementation plan: E1-E4, H1-H4, D1-D2)
+|   |-- cumulative_bug_report.md      (Part 51+ history; Part-numbered, append-only)
 |   |-- DOCUMENTATION.md              (API reference)
 |   |-- deployment.md                 (RT/RTOS integration, troubleshooting)
-|   |-- control_strategies_deep_dive.md
+|   |-- control_strategies_deep_dive.md / controller_selection_matrix.md / controller_design_guidebook.md
+|   |-- ALGORITHM_ROADMAP_PHASE3.md / algorithm_backlog.md   (planning)
 |   |-- case_study_status.md          (auto-generated case-study status tracker, 4-tier as of Part 62)
-|   |-- archived/                     audit_report.md, roadmap_deployment_frontend.md, test_update.md
-|                                      -- moved here from docs/ root; CLAUDE.md's "Done in Part 57/57B"
-|                                      narrative entries still cite the pre-move docs/ path, which was
-|                                      correct AT THE TIME (historical journal, not re-edited).
-|-- prompt/                   Task-specific prompt TEMPLATES (not session history -- prompt_enhanced.txt
-|   |                          was removed Part 62, decluttering; it is not coming back):
-|   |-- make_case_study_cpp.md      step-by-step: PDF -> production C++ case study
-|   |-- make_case_study_python.md   step-by-step: PDF -> production Python-only case study
-|   |-- audit_project.md            structural-audit persona/procedure
-|   |-- project_enrichment.md       strategic-advisor persona for library evolution questions
-|   |-- fresh_restart.md            "case-study co-pilot" onboarding persona (NOTE: its directory-
-|   |                                layout assumptions, e.g. lib/control/, are WRONG for this repo --
-|   |                                see docs/case_study_copilot_reference.md for the corrected version)
-|   |-- handoff_prompt61.md         most recent dated session handoff (supersedes earlier handoffs)
+|   |-- superpowers/specs/            new design specs go here (none open; shipped ones are archived)
+|-- archive/                  retired material, kept for reference only - not built, run or
+|   |                          maintained (see archive/README.md). archive/docs/ holds the
+|   |                          compact bug reports (Parts 1-50), ALGORITHM_ROADMAP_PHASE2.md,
+|   |                          robust_implementation_plan.md, scope_triage_report.md, the old
+|   |                          docs/archived/ files and every shipped superpowers spec/plan.
 |-- ros2/ctrl_toolbox_ros2/           ROS 2 Humble ament_cmake package (DIST-3, Part 60)
 |   |-- include/ctrl_toolbox_ros2/controller_node.hpp   ControllerNode<T> lifecycle node template
 |   |-- example/pid_temperature_node.cpp
@@ -538,7 +528,7 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | Part 62 | `case_study_tracker.py` status detection keys off literal placeholder-template fingerprints, not file existence | A freshly-scaffolded study's placeholder plant (`x' = -a*x + b*u`) and `OpenLoop` controller actually run, producing real-looking `logs/*.csv` -- file-existence checks alone would misclassify an untouched scaffold as "On-going" |
 | Part 62 | `docs/PROJECT_MASTER_STATE.md`'s hand-maintained case-study tree (Section 3) replaced with a pointer to `docs/case_study_status.md` | The hand-maintained version had drifted 12 Parts out of date (missing the Stewart study, 8 undiscovered directories, stale controller/run counts); the auto-generated tracker is the single source of truth going forward |
 | Part 63 | Promoted `Aircraft Engine Thermal Management` into the official 18-study roster rather than leaving it as a flagged-but-uncounted discovery | It was already fully implemented (real plant + 12 controllers, no placeholder fingerprint) and already auto-discovered by `run.py` Phase 6 - the only gap was documentation, and README.md's intro paragraph had already half-promoted it before this reconciliation, suggesting the promotion was simply left unfinished rather than intentionally deferred |
-| Part 64 | Case-study robustness coverage uses a new, independent `case-study/common/RobustnessStats.h` (perturbs real physical plant parameters, reruns the actual nonlinear closed-loop sim) instead of wiring in the existing `lib/RobustnessAnalysis.h` (linearized `StateSpace` Monte Carlo) | `lib/RobustnessAnalysis.h`'s linearized-model Monte Carlo isn't meaningful for the SMC/ADRC/Fuzzy/GA-tuned nonlinear controllers most case studies actually use; `docs/robust_implementation_plan.md`'s own proposed case-study integration path (via `ctrl.monteCarloAnalysis` + a `grey_box_model()` hook) was deliberately not followed for this reason |
+| Part 64 | Case-study robustness coverage uses a new, independent `case-study/common/RobustnessStats.h` (perturbs real physical plant parameters, reruns the actual nonlinear closed-loop sim) instead of wiring in the existing `lib/RobustnessAnalysis.h` (linearized `StateSpace` Monte Carlo) | `lib/RobustnessAnalysis.h`'s linearized-model Monte Carlo isn't meaningful for the SMC/ADRC/Fuzzy/GA-tuned nonlinear controllers most case studies actually use; `archive/docs/robust_implementation_plan.md`'s own proposed case-study integration path (via `ctrl.monteCarloAnalysis` + a `grey_box_model()` hook) was deliberately not followed for this reason |
 | Part 66 | `tools/case_study_tracker.py` excludes `case-study/common/` from its directory scan | `common/` is a shared header-only tooling directory (Part 64's `RobustnessStats.h`), not a case study -- it has no `sim/` and was being mis-classified as "Not started" |
 | Part 67 | `DiscreteHinf.cpp` must be built **Release**; Debug/`-O0` on MinGW is unsupported | The TU exceeds the PE/COFF section limit at `-O0` ("too many sections"). Workaround if a Debug build is genuinely needed: `-Wa,-mbig-obj`. Found while adding `ResonantController` |
 | Part 67 | `NotchFilter` and `PhaseLockedLoop` are standalone classes, **not** `IController` subclasses (unlike `ResonantController`, which is) | Neither maps onto a scalar `compute(error) -> u` control law -- a notch is a signal-conditioning filter and a PLL is a phase estimator; forcing them onto `IController` would have required a lossy, meaningless error argument |
@@ -557,6 +547,7 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | 2026-12-16 | **One living status page** (this file); every other doc points here instead of restating counts | Hand-copied counts drifted three times |
 | 2026-12-16 | **One file per class *or per family*** (extends the `DiscreteSMC.h` / `TunerSuite.h` precedent); old per-class headers of merged families are removed, not forwarded; a feature flag is always a file boundary | Owner wants fewer small files; all examples use the umbrella header, so removal only touches lib internals, 3 binding/test includes, and docs |
 | 2026-12-16 | `*.bat`/`*.cmd` forced to CRLF via `.gitattributes` | An LF-only `compile.bat` (since 2026-09-03) made cmd.exe mis-parse it (`setlocal` -> `tlocal`), silently blocking every `run.py` since |
+| 2026-12-17 | **`archive/`** at the repo root holds retired material (shipped plans/specs, superseded reports, dead generated output); `docs/archived/` folded into it. Moved files keep their relative path under `archive/`; living docs are relinked, the history journal is not | Owner call: keep the working tree lean without deleting history. Running code (frozen tracks included) moves only by explicit decision, since it changes the build and `run.py` counts. Rules: [`archive/README.md`](../archive/README.md) |
 
 ---
 

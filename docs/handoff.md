@@ -6,8 +6,8 @@ unrecoverable (gitignored, never committed - see `CLAUDE.md`'s top note). Unlike
 `CONTRIBUTING.md` is treated: durable, shared, kept current - not a personal scratchpad.
 
 **Methodology / confidence:** produced by scanning `docs/cumulative_bug_report.md` +
-`docs/compact_bug_report_parts_*.md` + `bug_report.txt` + `docs/archived/audit_report.md` +
-`docs/PROJECT_MASTER_STATE.md` + `docs/case_study_status.md` + `docs/archived/test_update.md` +
+`docs/compact_bug_report_parts_*.md` + `bug_report.txt` + `archive/docs/audit_report.md` +
+`docs/PROJECT_MASTER_STATE.md` + `docs/case_study_status.md` + `archive/docs/test_update.md` +
 all 30 `case-study/*/README.md` files + `docs/deployment.md` + `docs/control_strategies_deep_dive.md`
 + inline comments across `lib/*.{h,cpp}`, then spot-verifying the highest-stakes and any
 conflicting claims directly against current source. Items below marked **(verified)** were
@@ -119,6 +119,6 @@ are easy to get wrong:
 ## What's *not* here
 
 Per-controller historical bug narratives (which Part fixed what) live in `docs/cumulative_bug_report.md`
-(up to Part 66) and `docs/archived/audit_report.md` (84 findings, closed/accepted) - this file only keeps
+(up to Part 66) and `archive/docs/audit_report.md` (84 findings, closed/accepted) - this file only keeps
 the durable rule that survived each fix, not the story. Full API reference is `docs/DOCUMENTATION.md`;
 condensed case-study-oriented API map is `docs/case_study_copilot_reference.md`.

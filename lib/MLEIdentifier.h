@@ -16,7 +16,7 @@
  *
  * @see Astrom & Wittenmark, "Adaptive Control", 2nd ed. (1995), Ch. 2 (the LS/MLE equivalence
  *      under Gaussian noise this class generalizes away from).
- * @see docs/superpowers/specs/2026-06-25-adaptive-identification-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-adaptive-identification-design.md
  */
 
 namespace ctrl

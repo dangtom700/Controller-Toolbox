@@ -37,7 +37,7 @@ namespace ctrl {
  *
  * The numerator has exact zeros at z = e^{+-j*omega} (on the unit circle), so a sinusoid fed
  * in at exactly centerFreqHz is attenuated to (numerically) zero in steady state - verified
- * numerically in docs/superpowers/plans/2026-06-24-resonant-notch-pll-controllers.md.
+ * numerically in archive/docs/superpowers/plans/2026-06-24-resonant-notch-pll-controllers.md.
  *
  * @see Bristow-Johnson, "Cookbook formulae for audio EQ biquad filter coefficients".
  */

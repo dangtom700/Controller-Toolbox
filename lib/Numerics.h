@@ -5,7 +5,7 @@
  *
  * Internal plumbing, not part of the user-facing API: included by lib/ sources only, not by the
  * umbrella header, and not bound to Python. Each helper here replaced two or more identical
- * file-local copies (see docs/superpowers/specs/2026-12-16-lean-lib-consolidation-design.md).
+ * file-local copies (see archive/docs/superpowers/specs/2026-12-16-lean-lib-consolidation-design.md).
  * Behaviour is bit-identical to the copies it replaced - do not "improve" an algorithm here
  * without checking every caller's tests, because seeded and tolerance-driven results depend on
  * the exact evaluation order.

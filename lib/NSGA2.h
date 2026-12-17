@@ -13,7 +13,7 @@
  * single best point. Every other metaheuristic in `lib/` (AutoTuner, GeneticAlgorithm,
  * ParticleSwarmOptimizer, DifferentialEvolution) is single-objective.
  *
- * @see docs/superpowers/specs/2026-06-25-optimization-extensions-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md
  */
 
 namespace ctrl

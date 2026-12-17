@@ -11,7 +11,7 @@ namespace {
 
 // Maximal-length Galois-LFSR tap masks for n_bits = 2..20, each empirically verified
 // (period == 2^n_bits - 1, checked from 3 independent seeds) - see the derivation in
-// docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md's PRBS note.
+// archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md's PRBS note.
 // Galois-form transition: lsb = state & 1; state >>= 1; if (lsb) state ^= mask. The mask's
 // top bit (1 << (n_bits-1)) is always set, which is what makes this transition bijective
 // (no nonzero state can ever map to the absorbing all-zero state).
