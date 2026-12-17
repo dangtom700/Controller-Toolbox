@@ -81,7 +81,7 @@ conda run -n soft_robotics -- python bindings/smoke_test.py
 
 **WARNING - the conventional `include/`, `src/`, `python/` directories do NOT exist here.** Map:
 
-- `lib/` - **flat** core engine; every class is `lib/ClassName.{h,cpp}` (no subpackages, ~220 files). `[Ref: lib/]`
+- `lib/` - **flat** core engine; one file per class **or per family** - `lib/ClassName.{h,cpp}`, or a family file such as `Optimizers.h`, `NonlinearControllers.{h,cpp}`, `ControllerWrappers.h` (no subpackages, ~200 files). `[Ref: lib/]`
   - `lib/embedded/` - header-only, no-Eigen, no-virtual MCU subset (`DiscreteIntegrator`, `FixedRateFilter`, `RingBuffer`, umbrella `EmbeddedControllers.h`). `BasicPID.h`/`BasicSMC.h` live in `lib/` itself and `EmbeddedControllers.h` reaches them via `../` - so `CTRL_BUILD_EMBEDDED_ONLY`'s install (which copies only `lib/embedded/`) is currently incomplete.
   - `lib/hal/` - hardware abstraction (`ISensor`/`IActuator`/`ITimer`/`IScheduler`, Sim*/Safe*, FreeRTOS/Zephyr schedulers).
   - `lib/ControllerToolbox.h` - umbrella include; `lib/Features.h` - runtime feature registry (`ctrl.features()`).

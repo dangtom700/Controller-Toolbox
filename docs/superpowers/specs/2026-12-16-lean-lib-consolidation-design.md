@@ -1,6 +1,7 @@
 # Lean `lib/` - Shared Helpers and Family Files (Design Spec)
 
-**Date:** 2026-12-16. **Status:** approved scope (owner: helpers + family merges, old per-class
+**Date:** 2026-12-16. **Status:** implemented 2026-12-16 (steps 1-8; see `cumulative_bug_report.md`
+Part 75), final full `run.py` pending. Approved scope (owner: helpers + family merges, old per-class
 headers removed, run after the green baseline and before DEBT-DI). **Type:** behaviour-preserving
 refactor - no algorithm changes, no public class or Python name changes.
 

@@ -214,7 +214,7 @@ public:
 };
 ```
 
-**Status:** [EXISTS] - `lib/EventTriggeredWrapper.h` (`IController` decorator; example `ex117_event_triggered_wrapper`). Note the sketch above calls `inner_->lastOutput()`, which `IController` does not have - the shipped class keeps its own held output instead.
+**Status:** [EXISTS] - `lib/ControllerWrappers.h` (`IController` decorator; example `ex117_event_triggered_wrapper`). Note the sketch above calls `inner_->lastOutput()`, which `IController` does not have - the shipped class keeps its own held output instead.
 
 **Self-contained?** Yes - wraps any controller without requiring an observer.
 
@@ -354,7 +354,7 @@ Design Lyapunov functions `V1, V2, ..., V_n` recursively. At each step, the next
 // Step n: u = (alpha_n - fn(x) - (...)) / gn(x)
 ```
 
-**Status:** [EXISTS] - `lib/BacksteppingController.h` (roadmap NC1; example `ex97_backstepping`).
+**Status:** [EXISTS] - `lib/NonlinearControllers.h` (roadmap NC1; example `ex97_backstepping`).
 
 ---
 
@@ -374,7 +374,7 @@ where g\perp is the interconnection matrix for energy shaping and kd > 0 is the 
 
 **C++ / Eigen:** Requires symbolic manipulation or offline solution of the PDE; online component is a function evaluation + damping injection.
 
-**Status:** [FUTURE] (deferred) - not implemented. Requires a port-Hamiltonian system description interface not currently in the toolbox. The regulation case is covered by `lib/PassivityBasedController.h` (NC2).
+**Status:** [FUTURE] (deferred) - not implemented. Requires a port-Hamiltonian system description interface not currently in the toolbox. The regulation case is covered by `lib/NonlinearControllers.h` (NC2).
 
 ---
 
@@ -566,7 +566,7 @@ The plant's natural response is completely replaced by the designer's chosen lin
 
 **Do NOT use:** Systems with uncertain zeros near the unit circle, gas turbines or chemical reactors where model error is structural, or any plant with non-minimum-phase zeros.
 
-**Toolbox status:** [EXISTS] - `lib/FeedbackLinearisation.h`, takes user-supplied `f(x)` and `g(x)` functors (example `ex56_feedback_linearisation`).
+**Toolbox status:** [EXISTS] - `lib/NonlinearControllers.h`, takes user-supplied `f(x)` and `g(x)` functors (example `ex56_feedback_linearisation`).
 
 ---
 
@@ -944,7 +944,7 @@ private:
 
 ---
 
-### E4. `lib/FeedbackLinearisation.h` - Nonlinear Cancellation + Linear Inner Loop
+### E4. `lib/NonlinearControllers.h` - Nonlinear Cancellation + Linear Inner Loop
 
 **Motivation.** Feedback linearisation (FL) and integrator backstepping are the core tools of nonlinear control design. A generic implementation using `std::function` for f(x,u) and g(x,u) fits cleanly in the existing `IController` framework.
 
@@ -1049,7 +1049,7 @@ ZPETCResult designZPETC(const StateSpace& plant, double Ts);
 | Extension | Status | Key files | Tests |
 |-----------|--------|-----------|-------|
 | E2 `LinearisationHelper.h` | **DONE** | `lib/LinearisationHelper.h/.cpp` | `[linearisation]` * 2 |
-| E4 `FeedbackLinearisation.h` | **DONE** | `lib/FeedbackLinearisation.h/.cpp` | `[fl]` * 2 |
+| E4 `FeedbackLinearisationController` | **DONE** | `lib/NonlinearControllers.h/.cpp` | `[fl]` * 2 |
 | E3 `MRACController.h` | **DONE** | `lib/MRACController.h/.cpp` | `[mrac]` * 2 |
 | E1 `BalancedTruncation.h` | **DONE** | `lib/BalancedTruncation.h/.cpp` | `[btm]` * 2 |
 | E5 `ZeroPhaseTrackingFilter.h` | **DONE** | `lib/ZeroPhaseTrackingFilter.h/.cpp` | `[zpetc]` * 3 |

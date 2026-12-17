@@ -40,7 +40,7 @@ Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
 | `[FUTURE]`/`[PLANNED]` tags in `control_strategies_deep_dive.md` re-tagged against `lib/` | **Done 2026-12-16** (only IDA-PBC [deferred] and dynamic inversion [planned] remain) |
 | Event-triggered wrapper, `MuAnalysis` RealScalar G-scaling, `monte_carlo.py` parallel workers, `DiscreteH2` D11 | **Done** (verified in source 2026-12-16) |
 | Full `run.py` re-verification on the new toolchain (also closes fusion-plan Stage 4) | **Done 2026-12-16** - all 8 phases green (Section 1) |
-| **LEAN `lib/`** - shared `Numerics.h` (golden-section, log frequency grid, condensed MPC prediction, optimizer population init) + 5 family files (`Optimizers.h`, `ProcessModelIdentifier`, `NonlinearControllers`, `SignalConditioning`, `ControllerWrappers.h`); -16 files, no public-name changes | **Open** - [spec](superpowers/specs/2026-12-16-lean-lib-consolidation-design.md) approved 2026-12-16; runs before DEBT-DI |
+| **LEAN `lib/`** - shared `Numerics.h` (golden-section, log frequency grid, condensed MPC prediction, optimizer population init) + 5 family files (`Optimizers.h`, `ProcessModelIdentifier`, `NonlinearControllers`, `SignalConditioning`, `ControllerWrappers.h`); -16 files, no public-name changes | **Code complete 2026-12-16** (steps 1-8, each bit-exact vs a seeded snapshot + targeted tests; Part 75) - closes with the final full `run.py` |
 | **Dynamic-inversion feedforward wrapper** (`control_strategies_deep_dive.md:443-456`) | **Open** - spec first under `superpowers/specs/`, then the `add-controller` checklist. Lifts the roadmap pause when it lands |
 
 ---
@@ -77,9 +77,9 @@ OpenLoop row prints `Ks= nan` - a gain metric undefined for an open-loop control
 
 | Suite | Count | How counted |
 |-------|-------|-------------|
-| `lib/` sources | **125 `.h` + 94 `.cpp`** | `ls lib/*.h lib/*.cpp` (flat; `embedded/`, `hal/` excluded) |
+| `lib/` sources | **115 `.h` + 88 `.cpp`** (after LEAN; 125 + 94 at the baseline run) | `ls lib/*.h lib/*.cpp` (flat; `embedded/`, `hal/` excluded) |
 | `IController` subclasses | **50** | distinct `class X ... : public IController` in `lib/` (older docs said 51) |
-| Catch2 `TEST_CASE()` | **572** | across 18 files with cases; `test_catch2_advanced.cpp` holds most |
+| Catch2 `TEST_CASE()` | **574** | across 18 files with cases; `test_catch2_advanced.cpp` holds most |
 | C++ examples | **141** `examples/ex*.cpp` | all include only the umbrella `ControllerToolbox.h` |
 | Python examples | **154** `examples/python/ex*.py` | 157 `.py` incl. 3 helpers |
 | Case studies | **31 tracked**: 22 Complete (12 C++ + 10 Python), 3 Open placeholder, 6 Not started | `docs/case_study_status.md`; `common/` + `Boiler Control MATLAB` excluded by design |
@@ -98,13 +98,13 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 |----|------|-----------|--------|----------------|
 | EF1 | H-infinity Filter | `HinfFilter` | HinfFilter.h | no (estimator) |
 | RC1 | LFT Uncertainty Representation | `LFTSystem` | LFTSystem.h | no |
-| NC1 | Backstepping | `BacksteppingController` | BacksteppingController.h | **yes** |
-| NC2 | Passivity-Based Control | `PassivityBasedController` | PassivityBasedController.h | **yes** |
-| NC4 | CLF Synthesis / Lyapunov Redesign | `CLFController` | CLFController.h | **yes** |
+| NC1 | Backstepping | `BacksteppingController` | NonlinearControllers.h | **yes** |
+| NC2 | Passivity-Based Control | `PassivityBasedController` | NonlinearControllers.h | **yes** |
+| NC4 | CLF Synthesis / Lyapunov Redesign | `CLFController` | NonlinearControllers.h | **yes** |
 | SI5 | Hammerstein-Wiener ID | `HammersteinWienerIdentifier` | HammersteinWienerIdentifier.h | no |
 | SI2 | Correlation-Based ID | `CorrelationID` | CorrelationID.h | no |
 | FD1 | Generalized SK Iteration | `SKFit` | SKFit.h | no |
-| MO2 | Nelder-Mead Simplex | `NelderMead` | NelderMead.h | no (optimiser) |
+| MO2 | Nelder-Mead Simplex | `NelderMead` | Optimizers.h | no (optimiser) |
 | OC1 | Self-Tuning Regulator (merged) | `SelfTuningRegulator` | SelfTuningRegulator.h | **yes** |
 | SI1 | Maximum Likelihood / MAP ID | `MLEIdentifier` | MLEIdentifier.h | no |
 | EF2 | Set-Membership Estimation | `SetMembershipEstimator` | SetMembershipEstimator.h | no |
@@ -117,7 +117,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | SI3 | MOESP / CVA Subspace Variants | (extends `SubspaceID`) | SubspaceID.h | no |
 | SI4 | NARMAX | `NARMAXIdentifier` | NARMAXIdentifier.h | no |
 | FD2 | Complex-Conjugate-Pole Vector Fitting | `ComplexVectorFit` | ComplexVectorFit.h | no |
-| NC3 | Nonlinear Internal Model Control | `NonlinearIMC` | NonlinearIMC.h | **yes** |
+| NC3 | Nonlinear Internal Model Control | `NonlinearIMC` | NonlinearControllers.h | **yes** |
 | ML3 | GP-MPC | `GPMPC` | GPMPC.h | no |
 | OC2 | Dynamic Programming / Value Iteration | `ValueIterationSolver` | ValueIterationSolver.h | no |
 | OC4 | Linear-Programming-Based Control | `LPMPC`, `LPSolver` | LPMPC.h, LPSolver.h | **yes** (`LPMPC`) |
@@ -141,9 +141,9 @@ a build-time emitter, not a runtime object).
 | Class | Header | Notes |
 |-------|--------|-------|
 | `ResonantController` | ResonantController.h | **`IController`**; Tustin-prewarped biquad |
-| `NotchFilter`, `PhaseLockedLoop` | NotchFilter.h, PhaseLockedLoop.h | Standalone, deliberately **not** `IController` |
+| `NotchFilter`, `PhaseLockedLoop` | SignalConditioning.h | Standalone, deliberately **not** `IController` |
 | `FractionalOrderPID` | FractionalOrderPID.h | **`IController`**; also declares `FractionalDifferintegrator` |
-| `EventTriggeredWrapper` | EventTriggeredWrapper.h | **`IController`** composition wrapper (nests like the others) |
+| `EventTriggeredWrapper` | ControllerWrappers.h | **`IController`** composition wrapper (nests like the others) |
 | `DiscreteH2` | DiscreteH2.h | **`IController`**; was working-tree-only at Part 66, now committed |
 | `FreqDomainIdentifier` | FreqDomainIdentifier.h | v2 addition |
 | `LyapunovRobustness`, `WorstCaseSearch` | LyapunovRobustness.h, WorstCaseSearch.h | Robustness analysis, free functions |
@@ -199,14 +199,14 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `ExtremumSeeker` | ExtremumSeeker.h | `compute(J)` -- NOT error |
 | `SmithPredictor` | SmithPredictor.h | `compute(r - y)` |
 | `AdaptiveSmithPredictor` | AdaptiveSmithPredictor.h | `compute(r - y)` |
-| `FeedbackLinearisation` | FeedbackLinearisation.h | `compute(e)` + `setState(x)` |
+| `FeedbackLinearisation` | NonlinearControllers.h | `compute(e)` + `setState(x)` |
 | `MRACController` | MRACController.h | `compute(y_plant)` -- NOT error |
 | `RepetitiveController` | RepetitiveController.h | `compute(e)` |
 | `GPC` | GeneralizedPredictiveControl.h | velocity-form |
 | `NonlinearMPC` | NonlinearMPC.h | `computeRef(x, y_ref)` |
 | `TubeMPC` | TubeMPC.h | `computeRef(x, y_ref)` |
 | `FeedforwardController` | FeedforwardController.h | `compute(r)` |
-| `AntiWindupWrapper` | AntiWindupWrapper.h | do NOT wrap DiscretePID |
+| `AntiWindupWrapper` | ControllerWrappers.h | do NOT wrap DiscretePID |
 
 ### Estimators
 | Class | Header | Notes |
@@ -221,8 +221,8 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | Class | Header | Notes |
 |-------|--------|-------|
 | `RecursiveLeastSquares` | RecursiveLeastSquares.h | ARX with forgetting; `params()` not `theta()` |
-| `FOPDTIdentifier` | FOPDTIdentifier.h | K, tau, theta + IMC-PID |
-| `SOPDTIdentifier` | SOPDTIdentifier.h | K, tau1, tau2, theta |
+| `FOPDTIdentifier` | ProcessModelIdentifier.h | K, tau, theta + IMC-PID |
+| `SOPDTIdentifier` | ProcessModelIdentifier.h | K, tau1, tau2, theta |
 | `SubspaceID` | SubspaceID.h | N4SID / MOESP |
 | `LPVSystemID` | LPVSystemID.h | input is (nxN) column-major |
 
@@ -260,7 +260,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `ControllerRegistry` | ControllerRegistry.h | Meyers singleton; `CTRL_REGISTER_FEATURE` macro in headers |
 | `ControllerMonitor` | ControllerMonitor.h | CUSUM + EWMA SPC as `IControllerObserver` |
 | `LQRAdapter` / `makeLQRController()` | DiscreteLQR.h | Factory returns `shared_ptr<IController>` for design_fn |
-| `ComputationalDelayWrapper` | ComputationalDelayWrapper.h | One-sample delay decorator; first output = 0 |
+| `ComputationalDelayWrapper` | ControllerWrappers.h | One-sample delay decorator; first output = 0 |
 
 ### Model Estimation (Parts 51-54)
 | Class | Header | Notes |
@@ -274,9 +274,9 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 ### Metaheuristic Optimisers (Part 55)
 | Class | Header | Notes |
 |-------|--------|-------|
-| `GeneticAlgorithm` | GeneticAlgorithm.h | BLX-alpha crossover, tournament selection, elitism; `optimize(cost_fn)` -> `TunerResult` |
-| `ParticleSwarmOptimizer` | ParticleSwarmOptimizer.h | Clerc-Kennedy w=0.729; V_max = v_frac*(upper-lower) |
-| `DifferentialEvolution` | DifferentialEvolution.h | DE/rand/1/bin; population >= 4 required |
+| `GeneticAlgorithm` | Optimizers.h | BLX-alpha crossover, tournament selection, elitism; `optimize(cost_fn)` -> `TunerResult` |
+| `ParticleSwarmOptimizer` | Optimizers.h | Clerc-Kennedy w=0.729; V_max = v_frac*(upper-lower) |
+| `DifferentialEvolution` | Optimizers.h | DE/rand/1/bin; population >= 4 required |
 
 ### Embedded Subset (Part 54/57E)
 | Class | Header | Notes |
@@ -299,7 +299,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 ```
 Controller Toolbox/
 |-- lib/                      Core library (counts: Section 1), FLAT (no lib/control/
-|   |                          or lib/estimation/ subdirectories -- one file per class)
+|   |                          or lib/estimation/ subdirectories -- one file per class or per family)
 |   |-- ControllerToolbox.h   Umbrella include
 |   |-- IController.h         Abstract base (virtual name() + notifyObserverState())
 |   |-- IControllerObserver.h Observer (virtual onState(key, vec) since Part 33)
@@ -307,7 +307,7 @@ Controller Toolbox/
 |   |-- ControllerRegistry.h  Meyers-singleton self-registration (Part 33)
 |   |-- ControllerRegistrations.h  Pre-M2 centralized entries (include LAST in umbrella)
 |   |-- ControllerMonitor.h   CUSUM + EWMA SPC observer (Part 33)
-|   |-- ComputationalDelayWrapper.h  One-sample delay decorator (Part 34)
+|   |-- ControllerWrappers.h  AntiWindup / ComputationalDelay / EventTriggered decorators
 |   |-- GradientProjectionQP.h FISTA (header-only)
 |   |-- embedded/              BasicPID, BasicSMC, DiscreteIntegrator, FixedRateFilter, RingBuffer
 |   |-- hal/                  HAL: SimScheduler, FreeRTOS/Zephyr stubs
@@ -458,7 +458,7 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 
 | ID | Track | Description | Priority |
 |----|-------|-------------|----------|
-| **LEAN** | Algorithms | Behaviour-preserving `lib/` consolidation per the 2026-12-16 spec; old per-class headers removed (owner call) | MED |
+| **LEAN** | Algorithms | Behaviour-preserving `lib/` consolidation per the 2026-12-16 spec; old per-class headers removed (owner call). Code complete (Part 75); only the final full `run.py` remains | LOW |
 | **MPC-PHI** | Algorithms | **Pre-existing modeling bug, found 2026-12-16 (LEAN step 2).** `DiscreteMPC` documents a cumulative incremental form (`u[k+j] = u[k+j-1] + du[k+j]`; its u-bounds use cumulative sums), but its `Phi` holds one-step *pulse* responses `C*A^(i-j)*B`. Direct simulation: prediction error 2.2e-16 for per-step pulses vs 0.24 for cumulative increments. For cumulative moves `Phi(i,j)` should be the step response `sum_{k<=i-j} C*A^k*B`. `LPMPC` copies the same construction. Closed-loop tracking still works (receding horizon applies only move 0), but predictions and the u-constraint tightening are inconsistent for `Nc > 1`. Fixing changes every MPC result - needs an owner decision, not part of LEAN. Guard test: `[mpc_prediction]` | HIGH |
 | **DEBT-DI** | Algorithms | Dynamic-inversion feedforward wrapper - last tech-debt item; lifts the roadmap pause (0.3) | MED |
 | **ALG-P4/P5** | Algorithms | 6 roadmap designs open: `DT2`, `DT3`, `RC2` (Phase 4, `RC2` last), `NC5`, `OC3`, `ML4` (Phase 5). Each needs its own spec under `superpowers/specs/` first (Part 70 decision). **Paused** until DEBT-DI lands | MED |
@@ -558,8 +558,8 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 
 ## 8. Next Immediate Steps
 
-1. **LEAN** - execute `superpowers/specs/2026-12-16-lean-lib-consolidation-design.md` step by step
-   (fast targeted loop per commit, one full `run.py` at the end).
+1. **LEAN** - code complete (Part 75); run the final full `run.py`, record it in section 1, close
+   the item. Owner decision pending on **MPC-PHI** (section 6.1).
 2. **DEBT-DI** - write the dynamic-inversion feedforward spec under `superpowers/specs/`, get owner
    approval, implement via the `add-controller` checklist, full `run.py`. Then delete the pause
    note at `ALGORITHM_ROADMAP_PHASE3.md:65`.

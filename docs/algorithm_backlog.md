@@ -42,7 +42,7 @@ of it.
 | Wishlist item | Covered by |
 |---|---|
 | Model Reference Adaptive Control (MRAC) | `lib/MRACController.h` |
-| Feedback Linearization | `lib/FeedbackLinearisation.h` |
+| Feedback Linearization | `lib/NonlinearControllers.h` |
 | SINDy (Sparse Identification of Nonlinear Dynamics) | `lib/SINDy.h` |
 | Repetitive Control | `lib/RepetitiveController.h` |
 | Gaussian Process residual models | `lib/GaussianProcess.h`, `lib/GPResidualModel.h` |
@@ -59,16 +59,16 @@ of it.
 | Structured H-infinity (fixed order/structure) | `DiscreteHinf::solveStructured()` in `lib/DiscreteHinf.h`/`.cpp` - CMA-ES (`AutoTuner`) direct search over a caller-supplied fixed-order parameterisation, exactly the non-LMI approach this entry predicted. **Caveat:** implemented but has no test/binding/example coverage yet (unlike `solve()`/`solveMuSyn()`) - verify behaviour before relying on it. |
 | Mu-synthesis / structured-uncertainty analysis (partial) | `lib/MuAnalysis.h` (`UncertaintyStructure`/`computeMu`/`peakMu`/`robustStabilityRadius`, D-scaling upper bound on the structured singular value) plus `DiscreteHinf::solveMuSyn()` (DK-iteration). Covers the canonical block-diagonal multiplicative-output-uncertainty M-Delta loop; a general arbitrary P-Delta LFT interconnection builder is still open, see "General parametric-uncertainty representation (LFT)" below. |
 | Resonant controllers | `lib/ResonantController.h`/`.cpp` (`IController`, Tustin-prewarped biquad) - `examples/ex89_resonant_controller.cpp`. |
-| Notch filters | `lib/NotchFilter.h`/`.cpp` - `examples/ex90_notch_filter.cpp`. |
-| Phase-locked loop (PLL) | `lib/PhaseLockedLoop.h`/`.cpp` - `examples/ex91_phase_locked_loop.cpp`. |
+| Notch filters | `lib/SignalConditioning.h`/`.cpp` - `examples/ex90_notch_filter.cpp`. |
+| Phase-locked loop (PLL) | `lib/SignalConditioning.h`/`.cpp` - `examples/ex91_phase_locked_loop.cpp`. |
 | Correlation-based identification | `lib/CorrelationID.h`/`.cpp` (cross-correlation impulse-response estimation + PRBS generator) - Phase 3 SI2, `examples/ex92_correlation_id.cpp`. See [2026-06-24-small-foundational-utilities-design.md](superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
-| Nelder-Mead simplex | `lib/NelderMead.h` (header-only, shares `AutoTuner::CostFn`/`TunerResult`) - Phase 3 MO2, `examples/ex93_nelder_mead.cpp`. See [2026-06-24-small-foundational-utilities-design.md](superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
+| Nelder-Mead simplex | `lib/Optimizers.h` (header-only, shares `AutoTuner::CostFn`/`TunerResult`) - Phase 3 MO2, `examples/ex93_nelder_mead.cpp`. See [2026-06-24-small-foundational-utilities-design.md](superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
 | Generalize SK iteration to full complex-response fitting | `lib/SKFit.h`/`.cpp` (iteratively-reweighted Levy fit; also added `FreqDomainIdentifier::buildLevySystem`/`fitRMSE` as shared, weight-parameterized helpers) - Phase 3 FD1, `examples/ex94_sk_complex_fit.cpp`. See [2026-06-24-small-foundational-utilities-design.md](superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
 | H-infinity filter | `lib/HinfFilter.h`/`.cpp` (bordered-Riccati H-infinity state filter; promoted `DiscreteHinf::solveHinfDARE` to public for reuse) - Phase 3 EF1, `examples/ex95_hinf_filter.cpp`. See [2026-06-24-hinf-filter-design.md](superpowers/specs/2026-06-24-hinf-filter-design.md). |
 | General parametric-uncertainty representation (LFT) | `lib/LFTSystem.h`/`.cpp` (arbitrary multi-block `Delta` placement via `LFTChannelMap`, channel-gather onto an open-loop `StateSpace`) - Phase 3 RC1, `examples/ex96_lft_system.cpp`. See [2026-06-24-lft-system-design.md](superpowers/specs/2026-06-24-lft-system-design.md). |
-| Backstepping | `lib/BacksteppingController.h`/`.cpp` (`IController`, N-stage recursive Lyapunov design) - Phase 3 NC1, `examples/ex97_backstepping.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
-| Passivity-based control | `lib/PassivityBasedController.h`/`.cpp` (`IController`, PD+ energy-shaping/damping-injection regulation) - Phase 3 NC2, `examples/ex98_passivity_based.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
-| Direct Lyapunov redesign / CLF synthesis | `lib/CLFController.h`/`.cpp` (`IController`, Sontag's universal formula) - Phase 3 NC4, `examples/ex99_clf_controller.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
+| Backstepping | `lib/NonlinearControllers.h`/`.cpp` (`IController`, N-stage recursive Lyapunov design) - Phase 3 NC1, `examples/ex97_backstepping.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
+| Passivity-based control | `lib/NonlinearControllers.h`/`.cpp` (`IController`, PD+ energy-shaping/damping-injection regulation) - Phase 3 NC2, `examples/ex98_passivity_based.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
+| Direct Lyapunov redesign / CLF synthesis | `lib/NonlinearControllers.h`/`.cpp` (`IController`, Sontag's universal formula) - Phase 3 NC4, `examples/ex99_clf_controller.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
 | Hammerstein-Wiener models | `lib/HammersteinWienerIdentifier.h`/`.cpp` (alternating linear/nonlinear least squares; batch-ARX helper + approximate-inverse refresh for Wiener) - Phase 3 SI5, `examples/ex100_hammerstein_wiener.cpp`. See [2026-06-24-hammerstein-wiener-design.md](superpowers/specs/2026-06-24-hammerstein-wiener-design.md). |
 | Minimum-variance control / STR, adaptive pole placement, self-tuning regulators (merged) | `lib/SelfTuningRegulator.h`/`.cpp` (`IController`, RLS identification + selectable minimum-variance/pole-placement control law) - Phase 3 OC1, `examples/ex101_self_tuning_regulator.cpp`. See [2026-06-25-adaptive-identification-design.md](superpowers/specs/2026-06-25-adaptive-identification-design.md). |
 | Maximum Likelihood / MAP identification | `lib/MLEIdentifier.h`/`.cpp` (batch ARX fit maximizing Gaussian or Laplace likelihood, optional Gaussian prior/MAP) - Phase 3 SI1, `examples/ex102_mle_identification.cpp`. See [2026-06-25-adaptive-identification-design.md](superpowers/specs/2026-06-25-adaptive-identification-design.md). |
@@ -86,7 +86,7 @@ and [2026-06-25-ftc-reconfiguration-design.md](superpowers/specs/2026-06-25-ftc-
 
 | Direct NN controller architectures | `lib/NeuralNetworkController.h`/`.cpp` (generic feedforward forward-pass core, arbitrary depth/activation, offline-weight import) - Phase 3 ML1, `examples/ex108_neural_network_controller.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | Full neural-network adaptive control | `lib/NNAdaptiveController.h`/`.cpp` (inherits ML1; online output-layer adaptation via Lyapunov + sigma-modification, mirroring `MRACController`) - Phase 3 ML2, `examples/ex109_nn_adaptive_control.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
-| Nonlinear Internal Model Control | `lib/NonlinearIMC.h`/`.cpp` (nonlinear analogue of `SmithPredictor`'s model-in-the-loop structure; parallel one-step model + inverse + mismatch feedback) - Phase 3 NC3, `examples/ex110_nonlinear_imc.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
+| Nonlinear Internal Model Control | `lib/NonlinearControllers.h`/`.cpp` (nonlinear analogue of `SmithPredictor`'s model-in-the-loop structure; parallel one-step model + inverse + mismatch feedback) - Phase 3 NC3, `examples/ex110_nonlinear_imc.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | NARMAX | `lib/NARMAXIdentifier.h`/`.cpp` (polynomial NARMAX via Orthogonal Forward Regression / Error Reduction Ratio term selection, Extended Least Squares for noise terms) - Phase 3 SI4, `examples/ex111_narmax.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | MOESP / CVA (subspace ID variants) | `lib/SubspaceID.h`/`.cpp` (`SubspaceMethod` enum + `subspaceID()`; `n4sid()` becomes a delegating one-liner at `SubspaceMethod::MOESP`) - Phase 3 SI3, `examples/ex112_subspace_id_variants.cpp`. See [2026-06-25-subspace-id-variants-design.md](superpowers/specs/2026-06-25-subspace-id-variants-design.md). |
 | GP-MPC (combined) | `lib/GPMPC.h`/`.cpp` (inherits `NonlinearMPC`; tightens input bounds per RTI step proportional to `GPResidualModel`'s predicted variance, via a new protected `tightenStepBounds()` hook added to `NonlinearMPC`) - Phase 3 ML3, `examples/ex113_gp_mpc.cpp`. See [2026-06-25-gp-mpc-design.md](superpowers/specs/2026-06-25-gp-mpc-design.md). |
@@ -117,8 +117,8 @@ General parametric-uncertainty representation (LFT) is **done** - see the "Alrea
 
 Backstepping, passivity-based control, direct Lyapunov redesign / CLF synthesis, and nonlinear
 Internal Model Control are **done** - see the "Already done" table above
-(`lib/BacksteppingController.h`, `lib/PassivityBasedController.h`, `lib/CLFController.h`,
-`lib/NonlinearIMC.h`). What's left:
+(`lib/NonlinearControllers.h`: `BacksteppingController`, `PassivityBasedController`, `CLFController`,
+`NonlinearIMC`). What's left:
 
 | Item | Notes |
 |---|---|
@@ -199,5 +199,5 @@ Fault-tolerant control reconfiguration is **done** - see the "Already done" tabl
 ## Multi-Objective & Constrained Optimization
 
 Nelder-Mead simplex, multi-objective (Pareto) optimization, and general nonlinear constrained
-tuning are **done** - see the "Already done" table above (`lib/NelderMead.h`, `lib/NSGA2.h`,
+tuning are **done** - see the "Already done" table above (`lib/Optimizers.h`, `lib/NSGA2.h`,
 `lib/ConstrainedTuning.h`). Nothing left in this category.

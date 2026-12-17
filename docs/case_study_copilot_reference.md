@@ -48,7 +48,7 @@ Representative classes (constructor + step method):
 | `NonlinearMPC` / `TubeMPC` | `NonlinearMPC.h` / `TubeMPC.h` | plant + params | `computeRef(x, y_ref)` |
 | `KalmanFilter` | `KalmanFilter.h` | `(StateSpace, Q_noise, R_noise, P0=...)` | `predict(u)` / `update(y, u)` |
 | `MRACController` | `MRACController.h` | params | `compute(y_plant)` - NOT error |
-| `FeedbackLinearisation` | `FeedbackLinearisation.h` | params | `compute(e)` + `setState(x)` |
+| `FeedbackLinearisation` | `NonlinearControllers.h` | params | `compute(e)` + `setState(x)` |
 
 Full inventory + sign conventions: `docs/DOCUMENTATION.md` (API reference) and the
 "Critical Caveats" section of root `CLAUDE.md`.
@@ -57,9 +57,9 @@ Full inventory + sign conventions: `docs/DOCUMENTATION.md` (API reference) and t
 
 - **`GainScheduledController`** (`lib/GainScheduledController.h`) - `Ts` ctor +
   `addSchedulePoint(p, ctrl)`; modes `NearestNeighbor` / `LinearBlend`.
-- **`AntiWindupWrapper`** (`lib/AntiWindupWrapper.h`) - wraps any `IController`; Hanus
+- **`AntiWindupWrapper`** (`lib/ControllerWrappers.h`) - wraps any `IController`; Hanus
   conditioning. **Never wrap `DiscretePID`** (it already has built-in `Kb` anti-windup).
-- **`ComputationalDelayWrapper`** (`lib/ComputationalDelayWrapper.h`) - one-sample actuator
+- **`ComputationalDelayWrapper`** (`lib/ControllerWrappers.h`) - one-sample actuator
   delay; first `compute()` returns the held initial value, not a fresh inner output.
 - **`ControllerStack`** (`lib/ControllerStack.h`) - `(StackMode, Ts)` with modes
   `Supervisory` (fallback chain), `Additive` (summed outputs), `Weighted` (normalized

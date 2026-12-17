@@ -294,8 +294,8 @@ cmake --build build --target docs
 | [ExtendedKalmanFilter.h](../lib/ExtendedKalmanFilter.h) | EKF with user-supplied Jacobians or numerical differentiation |
 | [UnscentedKalmanFilter.h](../lib/UnscentedKalmanFilter.h) | UKF with scaled sigma-point parametrisation (alpha, beta, kappa) |
 | [MovingHorizonEstimator.h](../lib/MovingHorizonEstimator.h) | MHE via condensed QP; box constraints on process noise |
-| [FOPDTIdentifier.h](../lib/FOPDTIdentifier.h) | FOPDT step-response identification (graphical + golden-section) |
-| [SOPDTIdentifier.h](../lib/SOPDTIdentifier.h) | SOPDT step-response identification + Rivera 1986 IMC-PID tuning |
+| [ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h) | FOPDT step-response identification (graphical + golden-section) |
+| [ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h) | SOPDT step-response identification + Rivera 1986 IMC-PID tuning |
 | [RecursiveLeastSquares.h](../lib/RecursiveLeastSquares.h) | Online ARX identification, `toTransferFunction`, `toStateSpace` |
 | [SubspaceID.h](../lib/SubspaceID.h) | N4SID subspace identification, `suggestOrder` |
 | [FunctionApproximator.h](../lib/FunctionApproximator.h) | Pade delay filter, polynomial approximators |
@@ -796,13 +796,13 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Horizon ramp-up:** First N-1 calls use an effective horizon shorter than N; arrival cost `P0inv` weights the initial state uncertainty.
 - **Backend:** Shared `GradientProjectionQP` solver (same as MPC and GPC); zero heap allocation after construction.
 
-#### `FOPDTIdentifier` ([FOPDTIdentifier.h](../lib/FOPDTIdentifier.h))
+#### `FOPDTIdentifier` ([ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h))
 - **Purpose:** Identifies a First-Order Plus Dead-Time (FOPDT) model from open-loop step response data.
 - **Methods:** `identify(t, y, stepMag, method)` -> `FOPDTModel {K, tau, theta, fitRMSE}`; `evaluate(model, t, stepMag)` -> simulated response.
 - **Methods:** Graphical (ZN tangent + 63.2% crossing) or optimization (golden-section on theta and tau).
 - **Integration:** Result feeds directly into `StepResponseTuner::computePIDParams()` for IMC, ZN, Cohen-Coon, AMIGO tuning.
 
-#### `SOPDTIdentifier` ([SOPDTIdentifier.h](../lib/SOPDTIdentifier.h))
+#### `SOPDTIdentifier` ([ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h))
 - **Purpose:** Identifies a Second-Order Plus Dead-Time (SOPDT) model from open-loop step response data. Convention: `tau1 >= tau2`.
 - **Constructor:** `(t_data, y_data, stepMag)`.
 - **Methods:** `identify(method)` -> `SOPDTModel {K, tau1, tau2, theta, fitRMSE}`; `evaluate(model, t, stepMag)` -> simulated response; `static imcTuning(model, lambdaC)` -> `PIDParams`.
@@ -820,7 +820,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Methods:** `compute(y)`, `setReference(r)`, `reset()`, `theta_r()`, `theta_y()`, `modelOutput()`, `modelError()`.
 - **Feasibility:** Minimum-phase plant required; gain sign must match gamma_r, gamma_y sign; persistent excitation needed for theta convergence.
 
-#### `FeedbackLinearisationController` ([FeedbackLinearisation.h](../lib/FeedbackLinearisation.h))
+#### `FeedbackLinearisationController` ([NonlinearControllers.h](../lib/NonlinearControllers.h))
 - **Purpose:** Exact feedback linearisation for SISO affine-in-control systems xdot = f(x) + g(x)*u, relative degree 1. Cancels nonlinear terms algebraically; inner IController drives the resulting virtual integrator.
 - **Constructor:** `(DriftFn f, GainFn g, shared_ptr<IController> inner, FLParams, Ts)`.
 - **Control law:** `u[k] = clamp((v - f(x[k], u[k-1])) / g_eff(x[k], u[k-1]), uMin, uMax)` where v = inner->compute(error).
@@ -920,7 +920,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Usage:** `AutoTuner tuner(atp, seed); auto result = tuner.tune(cost_fn, x0);`
 - **Box constraints:** implemented by clipping samples to [lower, upper].
 
-#### `AntiWindupWrapper` ([AntiWindupWrapper.h](../lib/AntiWindupWrapper.h)) *Part 24, header-only*
+#### `AntiWindupWrapper` ([ControllerWrappers.h](../lib/ControllerWrappers.h)) *Part 24, header-only*
 - **Purpose:** Generic anti-windup decorator for any IController using the Hanus (1987) conditioning technique. Prevents integrator windup in controllers without built-in saturation handling (DiscreteLQG, DiscreteHinf, GPC, custom).
 - **Algorithm:** At each step: `e_in[k] = e[k] + Kb*(u_sat[k-1]-u_raw[k-1])` is passed to the inner controller; integral is bounded to `~ uMax + e/Kb` in steady saturation (vs unbounded without wrapper).
 - **Ctor:** `AntiWindupWrapper(shared_ptr<IController> inner, uMin, uMax, Kb=1.0)`.
@@ -1152,7 +1152,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Registry:** Meyers-singleton self-registration. Each algorithm header places `CTRL_REGISTER_FEATURE(name)` at its bottom; `ctrl::features()` then returns the live map. `CTRL_HAS_*` compile-time flags set conditional entries.
 - **Monitor:** Attaches to any `IController` as an `IControllerObserver`. Runs CUSUM (mean-shift detection, params `k`/`h`) and EWMA (drift detection, params `lambda`/`L`) SPC charts on the output stream. Fires a configurable `alarm_cb(chart_name, value)` on fault. Also listens to `onState(key, vec)` - ADRC emits `"eso"` z-vector, SMC emits `"surface"`.
 
-#### `ComputationalDelayWrapper` ([ComputationalDelayWrapper.h](../lib/ComputationalDelayWrapper.h)) *Part 34, header-only*
+#### `ComputationalDelayWrapper` ([ControllerWrappers.h](../lib/ControllerWrappers.h)) *Part 34, header-only*
 - **Purpose:** One-sample actuator delay decorator - models the realistic digital loop where computation at step k cannot reach the actuator until step k+1.
 - **Behaviour:** `u_out[k] = u_inner[k-1]` (first call returns 0, the held initial value). Shifts Nyquist phase margin by -pi; use this to expose that margin during tuning, not to fix it.
 - **Note:** Output is initialised to 0.0; warm up one step before trusting the output.

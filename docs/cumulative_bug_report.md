@@ -1736,3 +1736,54 @@ include `ControllerRegistry.h`) - the embedded install is incomplete. Documented
 `cmake/ControllerToolboxConfig.cmake.in`, `lib/PhaseLockedLoop.h`, `pyproject.toml`,
 `docs/DOCUMENTATION.md` (2.3 rewritten as "Using the Library from Another Project"), `README.md`
 (Quick Start subsection), `CLAUDE.md`.
+
+## Part 75 - Consolidation: baseline re-verified, tracks frozen, lean `lib/` - 2026-12-16
+
+Goal: too many parallel workstreams, each tracked in its own doc, with hand-copied counts that had
+drifted and no `run.py` since 2026-08-03. Owner decisions: keep algorithms, case studies,
+packaging and docs active; freeze (not delete) the server/PLC fusion demos and the MATLAB track;
+one living status page (`docs/PROJECT_MASTER_STATE.md`); pay off tech debt before the roadmap
+resumes.
+
+1. **Every `run.py` since 2026-09-03 died in Phase 3** - `compile.bat` had been committed with LF
+   line endings, and cmd.exe mis-parses LF batch files (`setlocal` ran as `tlocal`). Fixed with
+   `*.bat`/`*.cmd text eol=crlf` in `.gitattributes`. The repo had also moved to
+   `Desktop/project/idle/`, so the stale `build/` cache was moved aside and rebuilt.
+2. **Baseline re-verified on the new toolchain** (GCC 16.1, CMake 4.3, MSYS2 UCRT64): full
+   `run.py` green - 194/194 compile targets, smoke test, 193/193 executables, 154/154 Python
+   examples, 10/10 Python case studies. `bug_report.txt` (a generated keyword scan that was
+   committed by mistake) is now untracked and ignored.
+3. **Frozen tracks** get a `FROZEN 2026-12-16` banner in place (files not moved - lib headers,
+   examples and tests cite them by path); open items `A3`, `MTL-2`, `D2` dropped. Completed
+   plans (`ALGORITHM_ROADMAP_PHASE2.md`, `robust_implementation_plan.md`,
+   `scope_triage_report.md`) bannered ARCHIVED. Other docs point at the status page instead of
+   restating counts.
+4. **Small debt closed** - three stale `TODO: bind` comments in `analysis_bindings.cpp` (the
+   classes are bound in `advanced_bindings.cpp`); five `[FUTURE]` tags in
+   `control_strategies_deep_dive.md` re-tagged `[EXISTS]`.
+5. **Lean `lib/`** (spec `superpowers/specs/2026-12-16-lean-lib-consolidation-design.md`), one
+   commit per step, each verified **bit-identical** against a 255-line hex-float (`%a`) snapshot
+   of seeded/deterministic results plus the affected Catch2 tags, examples and smoke test:
+   - new internal header `lib/Numerics.h` (not in the umbrella, not bound): `goldenSection`
+     (was 2 copies; `MuAnalysis`'s fixed-iteration variant kept - different results),
+     `logFreqGrid` (3 copies), condensed MPC prediction `predictionDeltaU` (DiscreteMPC, LPMPC)
+     and `predictionHoldLast` (ScenarioMPC, TubeMPC), `uniformPopulation` (GA, DE - PSO keeps its
+     own loop because it interleaves velocity draws, and the RNG order must not change);
+   - family files replacing per-class files: `Optimizers.h` (GA, PSO, DE, NelderMead),
+     `ProcessModelIdentifier.{h,cpp}` (FOPDT, SOPDT - shared step alignment, ZN tangent,
+     crossing interpolation and PID packing), `NonlinearControllers.{h,cpp}` (feedback
+     linearisation, backstepping, passivity-based, CLF, nonlinear IMC), `SignalConditioning.{h,cpp}`
+     (notch, PLL), `ControllerWrappers.h` (anti-windup, computational delay, event-triggered).
+     `lib/` went from 125 `.h` + 94 `.cpp` to 115 + 88 (-16). No class, method or Python name
+     changed; old headers removed (all examples use the umbrella header). Rule recorded in
+     `CONTRIBUTING.md`: one file per class **or per family**; a feature flag is a file boundary.
+6. **Found, not fixed - `MPC-PHI`:** `DiscreteMPC` documents a cumulative incremental input form,
+   but its `Phi` is the per-step pulse response (simulation error 2.2e-16 under the pulse reading,
+   0.24 under the cumulative one); `LPMPC` inherits it. Logged as an open item for an owner
+   decision; the refactor kept the existing behaviour exactly.
+
+Windows Defender (ML heuristic `Trojan:Win32/Bearfoos.A!ml`) once quarantined the relinked
+static `ex32_sopdt_identification.exe`; Defender settings were not changed. The next relink ran
+normally.
+
+**Full `run.py` after LEAN:** pending (recorded in `PROJECT_MASTER_STATE.md` section 1 when done).

@@ -180,10 +180,10 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `AdaptiveSmithPredictor.h/.cpp` | Online cross-correlation delay estimator + Smith Predictor | 1 |
 | `RepetitiveController.h/.cpp` | Internal-model repetitive control with Q-filter | 1 |
 | `FeedforwardController.h/.cpp` | Static and dynamic feedforward (reference model-based) | 1 |
-| `FeedbackLinearisation.h/.cpp` | Exact FL - DriftFn+GainFn algebraic inversion; SISO relative degree 1 | 1 |
+| `NonlinearControllers.h/.cpp` | Exact FL - DriftFn+GainFn algebraic inversion; SISO relative degree 1 | 1 |
 | `ExtremumSeeker.h/.cpp` | Perturbation-based ESC | 1 |
 | `CBFSafetyFilter.h/.cpp` | Control Barrier Function 1-D analytical QP; wraps any IController | 1 |
-| `ComputationalDelayWrapper.h` | One-sample actuator delay decorator; header-only | 1 |
+| `ControllerWrappers.h` | One-sample actuator delay decorator; header-only | 1 |
 | `DiscreteMPC.h/.cpp` | Linear MPC (condensed QP, box constraints on u and Deltau) | 2 |
 | `DiscreteLQG.h/.cpp` | LQG = LQR + Kalman output-feedback | 2 |
 | `GeneralizedPredictiveControl.h/.cpp` | GPC (CARIMA predictor + RLS adaptive update) | 2 |
@@ -221,8 +221,8 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `BalancedTruncation.h/.cpp` | Model order reduction; Hinf error bound; `suggestOrder` | util |
 | `ZeroPhaseTrackingFilter.h/.cpp` | ZPETC prefilter + `transmissionZeros` via generalised eigenvalue | util |
 | `VectorFitting.h/.cpp` | Rational approximation of frequency-response data (used by `DiscreteHinf`) | util |
-| `FOPDTIdentifier.h/.cpp` | FOPDT step-response identification (graphical + golden-section) | util |
-| `SOPDTIdentifier.h/.cpp` | SOPDT identification + Rivera 1986 IMC-PID tuning | util |
+| `ProcessModelIdentifier.h/.cpp` | FOPDT step-response identification (graphical + golden-section) | util |
+| `ProcessModelIdentifier.h/.cpp` | SOPDT identification + Rivera 1986 IMC-PID tuning | util |
 | `SubspaceID.h/.cpp` | N4SID subspace identification; `suggestOrder` | util |
 | `GradientProjectionQP.h` | Shared projected-gradient QP solver (MPC / GPC / MHE / TubeMPC backend) | util |
 | `ControllerTuner.h/.cpp` | Relay auto-tune, FOPDT step-response, Bryson LQR weights, MPC horizon | util |

@@ -179,7 +179,7 @@ With wrapper:     y[k] -> controller -> u[k]    (held; applied at step k+1)
 ### API
 
 ```cpp
-#include "ComputationalDelayWrapper.h"
+#include "ControllerWrappers.h"
 
 auto pid = std::make_shared<ctrl::DiscretePID>(Kp, Ki, Kd, Ts);
 ctrl::ComputationalDelayWrapper delayed(pid);

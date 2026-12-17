@@ -65,7 +65,7 @@ are easy to get wrong:
   Scalar-param controllers (`DiscretePID`, `DiscreteLeadLag`, `DiscreteSMC`, `DiscreteADRC`) are fine with
   `AtomicParamBuffer` since their params are POD structs.
 - **`AntiWindupWrapper` wrapping a `DiscretePID` with `Kb != 0` throws at construction**
-  *(verified, `lib/AntiWindupWrapper.h:85-89`)* - this is an enforced runtime check, not just documented
+  *(verified, `lib/ControllerWrappers.h:100-104`)* - this is an enforced runtime check, not just documented
   advice. (Earlier drafts of this kind of note tend to undersell it as "remember not to do this"; it's
   actually guarded.)
 - **Discrete integrator stability:** `Ki * Ts < 2 * Kp` for `DiscretePID` (`docs/deployment.md:21`);
