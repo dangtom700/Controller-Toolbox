@@ -4,7 +4,7 @@
 // Fusion: ctrl::CBFSafetyFilter + ctrl::L1AdaptiveController + ctrl::CLFController
 //         + ctrl::KalmanFilter + ctrl::ControllerMonitor
 //
-// docs/fusion_opportunity_backlog.md item B2: "the safety filter enforces constraints while
+// archive/docs/fusion_opportunity_backlog.md item B2: "the safety filter enforces constraints while
 // adaptation runs underneath". Building it turns up two things that framing hides.
 //
 // FIRST: a CBF is not a guarantee. It is a guarantee CONDITIONAL on the control-affine model

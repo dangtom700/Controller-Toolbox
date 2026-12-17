@@ -11336,7 +11336,7 @@ TEST_CASE("Fusion controllers self-register in the feature registry", "[registry
 }
 
 // ============================================================================
-// NetworkChannel - simulated master/slave link (docs/server_plc_fusion_plan.md)
+// NetworkChannel - simulated master/slave link (archive/docs/server_plc_fusion_plan.md)
 // ============================================================================
 
 namespace {

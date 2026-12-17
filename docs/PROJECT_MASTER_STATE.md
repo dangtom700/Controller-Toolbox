@@ -27,7 +27,7 @@
 
 | Track | What stays runnable | Dropped open items | Reference |
 |---|---|---|---|
-| **Server/PLC fusion demos** | `lib/NetworkChannel.h` (bound, 12 `[network]` tests) + `ex131`-`ex140`, all built and run by `run.py` | Fusion backlog `A3` (distributed MPC) - networked control lives on only as roadmap `DT3` | [`server_plc_fusion_plan.md`](server_plc_fusion_plan.md), [`fusion_opportunity_backlog.md`](fusion_opportunity_backlog.md) |
+| **Server/PLC fusion demos** | `lib/NetworkChannel.h` (bound, 12 `[network]` tests) + `ex131`-`ex140`, all built and run by `run.py` | Fusion backlog `A3` (distributed MPC) - networked control lives on only as roadmap `DT3` | [`../archive/docs/server_plc_fusion_plan.md`](../archive/docs/server_plc_fusion_plan.md), [`../archive/docs/fusion_opportunity_backlog.md`](../archive/docs/fusion_opportunity_backlog.md) |
 | **MATLAB-native studies** | `case-study/Boiler Control MATLAB/` (27 controllers x 8 scenarios, by hand via `run_all.m`); `MATLAB/+ctrlanalysis/` | `MTL-2` (second MATLAB study). `MATLAB/+ctrl/` was already frozen 2026-07-12 | [`MATLAB/HANDOFF.md`](../MATLAB/HANDOFF.md) |
 
 Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).

@@ -462,7 +462,7 @@ if rx is not None:
 
 Worked demos: `examples/ex131`-`ex135` (jitter-compensated MPC, dual-rate cascade,
 event-triggered estimation, bumpless redundancy, PLC-adaptive retuning). Design rationale and
-the pitfalls each demo uncovered are in `docs/server_plc_fusion_plan.md`.
+the pitfalls each demo uncovered are in `archive/docs/server_plc_fusion_plan.md`.
 
 ---
 

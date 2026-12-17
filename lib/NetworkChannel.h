@@ -59,7 +59,7 @@
  * Comparing a compensated against an uncompensated control loop is only meaningful when both
  * see the *same* channel trace, so always pair the two arms on one seed.
  *
- * @see docs/server_plc_fusion_plan.md - the design this component was built for.
+ * @see archive/docs/server_plc_fusion_plan.md - the design this component was built for.
  * @see AtomicParamBuffer.h - the other master/slave building block (opt-in, not in the umbrella).
  */
 

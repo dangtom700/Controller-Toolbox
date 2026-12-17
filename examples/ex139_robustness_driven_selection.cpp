@@ -3,7 +3,7 @@
 // Fusion: ctrl::nuGap + ctrl::robustStabilityRadius (MuAnalysis) + ctrl::findWorstCaseIAE
 //         (WorstCaseSearch) + ctrl::isQuadraticallyStable (LyapunovRobustness)
 //
-// docs/fusion_opportunity_backlog.md item B4. All four of these have solo examples - ex60, ex85,
+// archive/docs/fusion_opportunity_backlog.md item B4. All four of these have solo examples - ex60, ex85,
 // ex86, ex87 - and each answers a different question about one controller. What has never
 // existed is the thing an engineer actually wants: a repeatable PROCEDURE that takes a roster of
 // candidate tunings and an uncertainty set, scores every candidate on every axis, and returns a

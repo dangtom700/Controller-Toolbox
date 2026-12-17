@@ -50,7 +50,7 @@
 // None, the supervisor switches BACK, the loop re-engages on the lying measurement and the
 // residual stays at zero because the estimate now agrees with the lie. The reference must
 // stop tracking once a fault is flagged - the same "frozen reference model" rule ex135
-// hit from the other direction (docs/fusion_opportunity_backlog.md, lesson 4b).
+// hit from the other direction (archive/docs/fusion_opportunity_backlog.md, lesson 4b).
 
 #include <ControllerToolbox.h>
 
