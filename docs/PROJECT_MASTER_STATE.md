@@ -19,7 +19,7 @@
 | Track | State | Next item | Source of truth |
 |---|---|---|---|
 | **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | **LEAN** `lib/` consolidation ([spec](../archive/docs/superpowers/specs/2026-12-16-lean-lib-consolidation-design.md)), then the dynamic-inversion wrapper (last debt item), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), shipped specs in [`archive/docs/superpowers/specs/`](../archive/docs/superpowers/specs/) |
-| **Case studies** | 22 Complete, 3 Open placeholder, 6 Not started (31 tracked) | Triage the 3 placeholders (Dual-Arm IAUV, Residential Building Comfort SMPC, Underwater Glider): implement or record as deferred | [`case_study_status.md`](case_study_status.md) (auto) |
+| **Case studies** | **22 tracked, all Complete** (12 C++ + 10 Python). The 3 placeholders and 6 never-started studies were archived 2026-12-17 (`archive/case-study/`) | New studies via the `add-case-study` skill | [`case_study_status.md`](case_study_status.md) (auto) |
 | **Packaging** | Part 74 done: `find_package`, `add_subdirectory`, `pip install .` all verified out-of-tree | Fix `CTRL_BUILD_EMBEDDED_ONLY` install (`EmbeddedControllers.h` reaches `../BasicPID.h`, `../BasicSMC.h`) | [`DOCUMENTATION.md` s.2.3](DOCUMENTATION.md) |
 | **Docs** | Guidebook rewritten 2026-10-05; status docs consolidated onto this page 2026-12-16 | Keep this page current (Section 9) | [`index.md`](index.md), [`controller_design_guidebook.md`](controller_design_guidebook.md) |
 
@@ -86,7 +86,7 @@ OpenLoop row prints `Ks= nan` - a gain metric undefined for an open-loop control
 | Catch2 `TEST_CASE()` | **574** | across 18 files with cases; `test_catch2_advanced.cpp` holds most |
 | C++ examples | **141** `examples/ex*.cpp` | all include only the umbrella `ControllerToolbox.h` |
 | Python examples | **154** `examples/python/ex*.py` | 157 `.py` incl. 3 helpers |
-| Case studies | **31 tracked**: 22 Complete (12 C++ + 10 Python), 3 Open placeholder, 6 Not started | `docs/case_study_status.md`; `common/` + `Boiler Control MATLAB` excluded by design |
+| Case studies | **22 tracked, all Complete** (12 C++ + 10 Python); 9 unimplemented studies archived 2026-12-17 | `docs/case_study_status.md`; `common/` + `Boiler Control MATLAB` excluded by design |
 
 ---
 
@@ -456,7 +456,7 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | **MPC-PHI** | Algorithms | **Pre-existing modeling bug, found 2026-12-16 (LEAN step 2).** `DiscreteMPC` documents a cumulative incremental form (`u[k+j] = u[k+j-1] + du[k+j]`; its u-bounds use cumulative sums), but its `Phi` holds one-step *pulse* responses `C*A^(i-j)*B`. Direct simulation: prediction error 2.2e-16 for per-step pulses vs 0.24 for cumulative increments. For cumulative moves `Phi(i,j)` should be the step response `sum_{k<=i-j} C*A^k*B`. `LPMPC` copies the same construction. Closed-loop tracking still works (receding horizon applies only move 0), but predictions and the u-constraint tightening are inconsistent for `Nc > 1`. Fixing changes every MPC result - needs an owner decision, not part of LEAN. Guard test: `[mpc_prediction]`. **Owner decided 2026-12-16: fix to match the docs** - in progress on branch `fix/mpc-phi` (Part 76) | HIGH |
 | **DEBT-DI** | Algorithms | Dynamic-inversion feedforward wrapper - last tech-debt item; lifts the roadmap pause (0.3) | MED |
 | **ALG-P4/P5** | Algorithms | 6 roadmap designs open: `DT2`, `DT3`, `RC2` (Phase 4, `RC2` last), `NC5`, `OC3`, `ML4` (Phase 5). Each needs its own spec under `superpowers/specs/` first (Part 70 decision). **Paused** until DEBT-DI lands | MED |
-| **C2** | Case studies | 3 Open placeholder (Dual-Arm IAUV Motion Planning, Residential Building Comfort SMPC, Underwater Glider Trajectory Tracking) + 6 Not started - implement or record as deferred. Live list: `case_study_status.md`. Hybrid-Driven Soft Manipulator's `HANDOFF_PROMPT.md` was local-only (gitignored) and is lost; its README is the surviving plan | MED |
+| **C2** | Case studies | **Closed 2026-12-17 by archiving** (owner decision): the 3 Open placeholders (Dual-Arm IAUV Motion Planning, Residential Building Comfort SMPC, Underwater Glider Trajectory Tracking) and 6 Not started studies moved to `archive/case-study/`; their plant-to-controller guidance stays in `controller_selection_matrix.md` | - |
 | **ROB-1** | Case studies | Robustness (fault sweep + MC + WCET via `case-study/common/RobustnessStats.h`) is done for all C++ studies; Python-only studies have only what `config/analysis.json` provides | MED |
 | **PKG-EMB** | Packaging | `CTRL_BUILD_EMBEDDED_ONLY` install is incomplete (`EmbeddedControllers.h` includes `../BasicPID.h`, `../BasicSMC.h`, which pull in `ControllerRegistry.h`) | LOW |
 | **R1** | Algorithms | Edge-case contract matrix tests for every controller family | MED |
@@ -561,8 +561,7 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
    approval, implement via the `add-controller` checklist, full `run.py`. Then delete the pause
    note at `ALGORITHM_ROADMAP_PHASE3.md:65`.
 3. **ALG-P4** - `DT2` (RT profiling beyond WCET) is next in roadmap order; spec first.
-4. **C2** - triage the 3 Open-placeholder case studies; re-run `tools/case_study_tracker.py` after.
-5. **PKG-EMB** - make the embedded-only install self-contained.
+4. **PKG-EMB** - make the embedded-only install self-contained.
 
 ---
 

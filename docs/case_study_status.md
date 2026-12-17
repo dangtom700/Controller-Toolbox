@@ -15,14 +15,12 @@
 | Boiler Control | C++ | Yes | Complete | Fine | _ | [README](../case-study/Boiler Control/README.md) | Yes | Yes | Yes | Yes |
 | Bouyancy-Driven Airship in Vertical Plane | C++ | Yes | Complete | Fine | _ | [README](../case-study/Bouyancy-Driven Airship in Vertical Plane/README.md) | Yes | Yes | Yes | Yes |
 | Differential Drive Robot Tracking | C++ | Yes | Complete | Fine | _ | [README](../case-study/Differential Drive Robot Tracking/README.md) | Yes | Yes | Yes | Yes |
-| Dual-Arm IAUV Motion Planning | C++ | Yes | Open placeholder | No data | _ | [README](../case-study/Dual-Arm IAUV Motion Planning/README.md) | _ | _ | _ | _ |
 | High-Altitude Aerial Firefighting Bag Drop | Python | Yes | Complete | Fine | _ | [README](../case-study/High-Altitude Aerial Firefighting Bag Drop/README.md) | Yes | Yes | _ | Yes |
 | Multi-Body Floating Wind-Wave Platform | Python | Yes | Complete | Fine | _ | [README](../case-study/Multi-Body Floating Wind-Wave Platform/README.md) | Yes | Yes | Yes | Yes |
 | Non-Inverting Buck-Boost Converter | C++ | Yes | Complete | Fine | _ | [README](../case-study/Non-Inverting Buck-Boost Converter/README.md) | Yes | Yes | Yes | Yes |
 | Nonlinear Surface Ship Manoeuvring Control | Python | Yes | Complete | Fine | _ | [README](../case-study/Nonlinear Surface Ship Manoeuvring Control/README.md) | Yes | Yes | Yes | Yes |
 | PCM Thermal Energy Storage Control | Python | Yes | Complete | Fine | _ | [README](../case-study/PCM Thermal Energy Storage Control/README.md) | Yes | Yes | Yes | Yes |
 | Porous Fiber Plate Humidification System | C++ | Yes | Complete | Fine | _ | [README](../case-study/Porous Fiber Plate Humidification System/README.md) | Yes | Yes | Yes | Yes |
-| Residential Building Comfort SMPC | C++ | Yes | Open placeholder | No data | _ | [README](../case-study/Residential Building Comfort SMPC/README.md) | _ | _ | _ | _ |
 | Satellite Launch Vehicle Systems | Python | Yes | Complete | Fine | _ | [README](../case-study/Satellite Launch Vehicle Systems/README.md) | Yes | Yes | Yes | Yes |
 | Separate Meter In Separate Meter Out | C++ | Yes | Complete | Fine | _ | [README](../case-study/Separate Meter In Separate Meter Out/README.md) | Yes | Yes | Yes | Yes |
 | Solar Cooker with Reflector and Absorber | C++ | Yes | Complete | Fine | _ | [README](../case-study/Solar Cooker with Reflector and Absorber/README.md) | Yes | Yes | Yes | Yes |
@@ -30,5 +28,4 @@
 | Solar-Driven Cooling System with Photovoltaic Evaporative Chimney | C++ | Yes | Complete | Fine | _ | [README](../case-study/Solar-Driven Cooling System with Photovoltaic Evaporative Chimney/README.md) | Yes | Yes | Yes | Yes |
 | Tracking Control of Electro-Hydraulic Force Servo Systems | Python | Yes | Complete | Fine | _ | [README](../case-study/Tracking Control of Electro-Hydraulic Force Servo Systems/README.md) | Yes | Yes | Yes | Yes |
 | Tug Boat Numerical Simulation | C++ | Yes | Complete | Fine | _ | [README](../case-study/Tug Boat Numerical Simulation/README.md) | Yes | Yes | Yes | Yes |
-| Underwater Glider Trajectory Tracking | C++ | Yes | Open placeholder | No data | _ | [README](../case-study/Underwater Glider Trajectory Tracking/README.md) | _ | _ | _ | _ |
 | Vertical Drill String Mathematical Review 2025 | Python | Yes | Complete | Fine | _ | [README](../case-study/Vertical Drill String Mathematical Review 2025/README.md) | Yes | Yes | Yes | Yes |

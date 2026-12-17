@@ -97,8 +97,9 @@ for (int k = 0; k < 500; ++k) {
 |-- lib/embedded/    # Header-only embedded subset (BasicPID, BasicSMC, DiscreteIntegrator, ...)
 |-- examples/        # 126 single-file C++ demos
 |-- examples/python/ # 150+ Python companion scripts and binding demos
-|-- case-study/      # 21 complete physics studies (11 C++ + 10 Python-only)
-|                    #   + Boiler Control MATLAB (MATLAB-native) + 10 spec-only/placeholder stubs
+|-- case-study/      # 22 complete physics studies (12 C++ + 10 Python-only)
+|                    #   + Boiler Control MATLAB (MATLAB-native)
+|-- archive/         # Retired material (shipped plans, unstarted studies) - not built or run
 |-- tests/           # CTest-driven unit + integration tests (Catch2 v3)
 |-- bindings/        # pybind11 binding source files + smoke_test.py
 |-- ros2/            # ROS 2 package: ctrl_toolbox_ros2 (ControllerNode<T> lifecycle adapter)
@@ -174,13 +175,12 @@ Smith Predictor, MRAC, H-infinity, TubeMPC, ScenarioMPC, NonlinearMPC, Feedback
 Linearisation, EKF-LQR, MHE-LQR, SubspaceID-LQG, L1Adaptive, ILC, NeuralPID,
 DynaMBRL, CEM-MPC, Koopman-MPC, ESN, CBF safety filtering, ASMC, and gain-scheduled
 (manual, LPV, and automated gap-metric) variants, depending on the plant.
-Several spec-only stubs (README/PDF only, no real `sim/` content) remain as outstanding
-work -- see [docs/case_study_status.md](docs/case_study_status.md) for the live list and
-`CLAUDE.md`'s "Spec-only / placeholder stubs" section for per-study notes. A few directories
-scaffolded by `tools/new_case_study.py` still contain only placeholder dynamics and a single
-`OpenLoop` controller; `tools/case_study_tracker.py` reports these as "Open placeholder"
-(distinct from "On-going", which means real plant+controller code) -- check the study's own
-`README.md` before treating any study as complete.
+Every tracked study is complete - see [docs/case_study_status.md](docs/case_study_status.md)
+for the live list. Studies that were never implemented (spec-only stubs and
+`tools/new_case_study.py` scaffolds with placeholder dynamics) were moved to
+[archive/case-study/](archive/case-study/) on 2026-12-17. A newly scaffolded study shows as
+"Open placeholder" in `tools/case_study_tracker.py` until it has real plant and controller
+code - check the study's own `README.md` before treating it as complete.
 
 ---
 

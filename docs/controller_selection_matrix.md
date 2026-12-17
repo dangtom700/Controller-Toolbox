@@ -154,12 +154,12 @@ Shortlists implied by each plant's physics (fill these when building the roster;
 | Study (status) | Plant nature | Candidate shortlist | Estimator |
 |---|---|---|---|
 | **Building Energy Management System** (not started; archived 2026-12-17) | slow thermal, MIMO, hard comfort/energy limits, weather disturbance | `DiscreteMPC`, `ScenarioMPC`, `GainScheduledController`, PID | `KalmanFilter` |
-| **Residential Building Comfort SMPC** (placeholder) | stochastic thermal + comfort constraints (name = SMPC) | `ScenarioMPC` (primary), `TubeMPC`, `DiscreteMPC` | `KalmanFilter` |
-| **PCM Thermal Energy Storage Control** (placeholder) | phase-change thermal, slow, latent-heat nonlinearity, limits | `DiscreteMPC`, `GainScheduledController`, PID | `ExtendedKalmanFilter` |
-| **Satellite Launch Vehicle Systems** (placeholder) | unstable, fast, dynamics vary with flight phase | `GainScheduledController`, `DiscreteLQR`/`DiscreteH2`, `DiscreteHinf`, `DiscreteMPC` | `KalmanFilter` |
-| **Differential Drive Robot Tracking** (placeholder) | nonholonomic kinematics, nonlinear tracking | `BacksteppingController`, `FeedbackLinearisation`, `NonlinearMPC`, `DiscreteSMC` | `ExtendedKalmanFilter` |
-| **Underwater Glider Trajectory Tracking** (placeholder) | buoyancy-driven, slow, underactuated nonlinear | `BacksteppingController`, `NonlinearMPC`, `DiscreteSMC`, LQR(linearised) | `EKF`/`UKF` |
-| **Dual-Arm IAUV Motion Planning** (placeholder) | underwater vehicle-manipulator, coupled MIMO nonlinear | `PassivityBasedController`, `NonlinearMPC`, `BacksteppingController` | `UnscentedKalmanFilter` |
+| **Residential Building Comfort SMPC** (placeholder; archived 2026-12-17) | stochastic thermal + comfort constraints (name = SMPC) | `ScenarioMPC` (primary), `TubeMPC`, `DiscreteMPC` | `KalmanFilter` |
+| **PCM Thermal Energy Storage Control** | phase-change thermal, slow, latent-heat nonlinearity, limits | `DiscreteMPC`, `GainScheduledController`, PID | `ExtendedKalmanFilter` |
+| **Satellite Launch Vehicle Systems** | unstable, fast, dynamics vary with flight phase | `GainScheduledController`, `DiscreteLQR`/`DiscreteH2`, `DiscreteHinf`, `DiscreteMPC` | `KalmanFilter` |
+| **Differential Drive Robot Tracking** | nonholonomic kinematics, nonlinear tracking | `BacksteppingController`, `FeedbackLinearisation`, `NonlinearMPC`, `DiscreteSMC` | `ExtendedKalmanFilter` |
+| **Underwater Glider Trajectory Tracking** (placeholder; archived 2026-12-17) | buoyancy-driven, slow, underactuated nonlinear | `BacksteppingController`, `NonlinearMPC`, `DiscreteSMC`, LQR(linearised) | `EKF`/`UKF` |
+| **Dual-Arm IAUV Motion Planning** (placeholder; archived 2026-12-17) | underwater vehicle-manipulator, coupled MIMO nonlinear | `PassivityBasedController`, `NonlinearMPC`, `BacksteppingController` | `UnscentedKalmanFilter` |
 | **Underwater Robotic Manipulator Trajectory Tracking** (not started; archived 2026-12-17) | EL manipulator, coupled nonlinear | `PassivityBasedController`, `FeedbackLinearisation` (computed-torque), `DiscreteSMC`, `BacksteppingController` | `UnscentedKalmanFilter` |
 | **Heavy-Duty Parallel-Serial Hydraulic Manipulator VDC** (not started; archived 2026-12-17) | hydraulic, nonlinear, virtual-decomposition control | `PassivityBasedController`, `BacksteppingController`, `DiscreteSMC` | `EKF`/`UKF` |
 | **Hybrid-Driven Tendon-Pneumatic Soft Manipulator** (not started; archived 2026-12-17) | soft robot, highly nonlinear, hysteresis, uncertain | `NeuralNetworkController`, `DeePC`, `DiscreteSMC`, `L1AdaptiveController` | `ParticleFilter`/`UKF` |
