@@ -107,7 +107,7 @@ the 4-element state and the road height, and returns actuator force F_act [N].
 | 4 | SMC | `DiscreteSMC` | Sliding surface s = z_s + lambda*Ts*dz_s; lambda=5 rad/s; phi=0.005 m; K_sw=1200 N |
 | 5 | LQR | `DiscreteLQR` | Full 4-state Bryson-tuned; x_max=[0.025m, 0.5m/s, 0.025m, 1m/s]; u_max=2000N |
 | 6 | LQG | `DiscreteLQG` | KF measures z_s + z_u (2 outputs); same Bryson Q/R; process noise on wheel states |
-| 7 | MPC | `DiscreteMPC` | 2-state body model; Np=20, Nu=5; rho_y=1.0, rho_u=1e-7; u in [-2000,2000] N |
+| 7 | MPC | `DiscreteMPC` | 5-state model (quarter car + held road height); Np=60, Nu=5; rho_y=1.0, rho_u=1e-6; u, du in [-2000,2000] N |
 | 8 | MRAC | `MRACController` | sigma-modification; a_m=exp(-4*Ts)~0.980; gamma=0.01 (conservative for 4th-order coupling) |
 | 9 | FuzzyPID | `FuzzyPID` | e_scale=0.03m; de_scale=0.5m/s; u_scale=2000N; Ki=50 N/(m.s) |
 | 10 | TubeMPC | `TubeMPC` | 2-state body model; K=-K_lqr; wMax=[0.002m, 0.040m/s] (wheel coupling bound); Np=10, Nu=3 |
@@ -122,8 +122,14 @@ the 4-element state and the road height, and returns actuator force F_act [N].
 - **Sign conventions:** PID/FuzzyPID use `compute(-z_s)` (r-y with r=0); SMC uses
   `compute(z_s)` (y-ref convention); ADRC/MRAC use `compute(-z_s)` / `compute(z_s)` respectively.
 - **ADRC stability:** omega_o * Ts = 20 * 0.005 = 0.10 < 0.5 (backward-Euler stable).
-- **MPC and TubeMPC model:** Both use a 2-state reduced body model (z_s, dz_s) that
-  treats wheel dynamics as a disturbance; the full 4-state plant is used for simulation.
+- **MPC model (redone 2026-12-16, after the MPC-PHI fix):** the full 4-state quarter car plus
+  the road height z_r as a held fifth state (dz_r/dt = 0), so the measured road input enters the
+  prediction and the controller is offset-free under a constant road step. The earlier 2-state
+  body model only settled because the old pulse-form `Phi` under-predicted each move; with the
+  correct step-response `Phi` it oscillated against the unmodelled road load. Np=60 (0.3 s)
+  covers the wheel-hop and body modes; the sweep was flat for rho_u in 1e-7..1e-5.
+- **TubeMPC model:** a 2-state reduced body model (z_s, dz_s) that treats wheel dynamics as a
+  disturbance; the full 4-state plant is used for simulation.
 - **LQR/LQG matrix construction:** `makeFull4SS` assembles the exact continuous-time
   state-space from plant parameters and calls `ctrl::c2d(..., ZOH)` for discretization.
 - **TubeMPC K convention:** `u_tube = K*(x-x_nom)`. K = -K_lqr (LQR gain negated) per

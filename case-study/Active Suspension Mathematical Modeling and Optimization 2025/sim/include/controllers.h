@@ -123,7 +123,7 @@ public:
     std::string name() const override { return "MPC"; }
 private:
     std::unique_ptr<ctrl::DiscreteMPC> mpc_;
-    static ctrl::StateSpace buildBodySS(const PlantParams& p);
+    static ctrl::StateSpace buildModel(const PlantParams& p);  // 4-state plant + held road height
 };
 
 // ---------------------------------------------------------------------------
