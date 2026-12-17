@@ -25,3 +25,5 @@ case-study/**/*.csv
 case-study/**/HANDOFF_PROMPT.md
 .claude/settings.local.json
 build_debug/
+# run.py keyword-scan output: regenerated every run, false-positive prone (see docs/handoff.md)
+bug_report.txt
