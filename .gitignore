@@ -19,6 +19,8 @@ run_corrector_check.txt
 memory/
 /case-study/**/*.txt
 !/case-study/**/CMakeLists.txt
+/archive/case-study/**/*.txt
+!/archive/case-study/**/CMakeLists.txt
 !/tools/*.py
 data/
 case-study/**/*.csv

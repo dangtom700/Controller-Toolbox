@@ -14,13 +14,9 @@
 | Aircraft Engine Thermal Management | Python | Yes | Complete | Fine | _ | [README](../case-study/Aircraft Engine Thermal Management/README.md) | Yes | Yes | Yes | Yes |
 | Boiler Control | C++ | Yes | Complete | Fine | _ | [README](../case-study/Boiler Control/README.md) | Yes | Yes | Yes | Yes |
 | Bouyancy-Driven Airship in Vertical Plane | C++ | Yes | Complete | Fine | _ | [README](../case-study/Bouyancy-Driven Airship in Vertical Plane/README.md) | Yes | Yes | Yes | Yes |
-| Building Energy Management System | undetermined | Yes | Not started | No data | _ | - | _ | _ | _ | _ |
-| Data-Driven Sliding Mode Control of Soft Robot 2024 | undetermined | Yes | Not started | No data | _ | [README](../case-study/Data-Driven Sliding Mode Control of Soft Robot 2024/README.md) | _ | _ | _ | _ |
 | Differential Drive Robot Tracking | C++ | Yes | Complete | Fine | _ | [README](../case-study/Differential Drive Robot Tracking/README.md) | Yes | Yes | Yes | Yes |
 | Dual-Arm IAUV Motion Planning | C++ | Yes | Open placeholder | No data | _ | [README](../case-study/Dual-Arm IAUV Motion Planning/README.md) | _ | _ | _ | _ |
-| Heavy-Duty Parallel-Serial Hydraulic Manipulator VDC | undetermined | Yes | Not started | No data | _ | [README](../case-study/Heavy-Duty Parallel-Serial Hydraulic Manipulator VDC/README.md) | _ | _ | _ | _ |
 | High-Altitude Aerial Firefighting Bag Drop | Python | Yes | Complete | Fine | _ | [README](../case-study/High-Altitude Aerial Firefighting Bag Drop/README.md) | Yes | Yes | _ | Yes |
-| Hybrid-Driven Tendon-Pneumatic Soft Manipulator | undetermined | Yes | Not started | No data | _ | [README](../case-study/Hybrid-Driven Tendon-Pneumatic Soft Manipulator/README.md) | _ | _ | _ | _ |
 | Multi-Body Floating Wind-Wave Platform | Python | Yes | Complete | Fine | _ | [README](../case-study/Multi-Body Floating Wind-Wave Platform/README.md) | Yes | Yes | Yes | Yes |
 | Non-Inverting Buck-Boost Converter | C++ | Yes | Complete | Fine | _ | [README](../case-study/Non-Inverting Buck-Boost Converter/README.md) | Yes | Yes | Yes | Yes |
 | Nonlinear Surface Ship Manoeuvring Control | Python | Yes | Complete | Fine | _ | [README](../case-study/Nonlinear Surface Ship Manoeuvring Control/README.md) | Yes | Yes | Yes | Yes |
@@ -35,6 +31,4 @@
 | Tracking Control of Electro-Hydraulic Force Servo Systems | Python | Yes | Complete | Fine | _ | [README](../case-study/Tracking Control of Electro-Hydraulic Force Servo Systems/README.md) | Yes | Yes | Yes | Yes |
 | Tug Boat Numerical Simulation | C++ | Yes | Complete | Fine | _ | [README](../case-study/Tug Boat Numerical Simulation/README.md) | Yes | Yes | Yes | Yes |
 | Underwater Glider Trajectory Tracking | C++ | Yes | Open placeholder | No data | _ | [README](../case-study/Underwater Glider Trajectory Tracking/README.md) | _ | _ | _ | _ |
-| Underwater Robotic Manipulator Trajectory Tracking | undetermined | Yes | Not started | No data | _ | [README](../case-study/Underwater Robotic Manipulator Trajectory Tracking/README.md) | _ | _ | _ | _ |
-| Unmanned Surface Vehicle Wave-Predictive Attitude Control | undetermined | Yes | Not started | No data | _ | [README](../case-study/Unmanned Surface Vehicle Wave-Predictive Attitude Control/README.md) | _ | _ | _ | _ |
 | Vertical Drill String Mathematical Review 2025 | Python | Yes | Complete | Fine | _ | [README](../case-study/Vertical Drill String Mathematical Review 2025/README.md) | Yes | Yes | Yes | Yes |
