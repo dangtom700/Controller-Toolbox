@@ -101,7 +101,7 @@
 #include "NonlinearMPC.h"               ///< NonlinearMPC - RTI-based NMPC with time-varying condensed QP (Diehl 2005).
 #include "AdaptiveSmithPredictor.h"     ///< AdaptiveSmithPredictor - SmithPredictor with online cross-correlation delay estimation.
 #include "AutoTuner.h"                  ///< AutoTuner - CMA-ES black-box optimizer for controller parameter tuning.
-#include "AntiWindupWrapper.h"          ///< AntiWindupWrapper - generic anti-windup decorator (conditioning technique, Hanus 1987).
+#include "ControllerWrappers.h"       ///< AntiWindupWrapper (conditioning technique, Hanus 1987), ComputationalDelayWrapper (one-sample actuator delay, G3), EventTriggeredWrapper (deadband-triggered recompute).
 #include "TubeMPC.h"                    ///< TubeMPC - robust MPC with mRPI tube for bounded additive disturbances (Mayne 2005).
 #include "ParticleFilter.h"             ///< ParticleFilter - SIR particle filter for nonlinear/non-Gaussian state estimation.
 #include "IterativeLearningControl.h"   ///< ILC  - P-type, D-type and norm-optimal iterative learning control (Bristow 2006).
@@ -126,7 +126,6 @@
 #include "FaultClassifier.h"            ///< FaultClassifier - heuristic fault-type classifier over rolling residual statistics (Phase 3 DT4).
 #include "FTCSupervisor.h"              ///< FTCSupervisor - reconfigures a ControllerStack's active entry on classified fault (Phase 3 DT4).
 #include "ControllerMonitor.h"          ///< ControllerMonitor - CUSUM + EWMA SPC charts on live controller output or onState channels (M3/SPC).
-#include "ComputationalDelayWrapper.h"  ///< ComputationalDelayWrapper - one-sample actuator delay decorator for realistic digital loop simulation (G3).
 #include "GreyBoxEstimator.h"           ///< GreyBoxEstimator - nonlinear param estimation via Levenberg-Marquardt for user-supplied ODE f(x,u,p) (E1).
 #include "GPResidualModel.h"            ///< GPResidualModel - learn model-plant mismatch epsilon=y_true-y_model as GP; risk-aware MPC correction (E3).
 #include "HybridModel.h"               ///< HybridModel - plant combining physical ODE (RK4) + data-driven state correction f_data(x,u) (H1).
@@ -149,7 +148,6 @@
 #include "SKFit.h"                    ///< SKFit - Sanathanan-Koerner-reweighted complex-response fitting (Phase 3 FD1).
 #include "ComplexVectorFit.h"        ///< ComplexVectorFit - complex-conjugate-pole Vector Fitting (Phase 3 FD2).
 #include "ValueIterationSolver.h"    ///< ValueIterationSolver - grid-based dynamic programming / value iteration (Phase 4 OC2).
-#include "EventTriggeredWrapper.h"   ///< EventTriggeredWrapper - aperiodic-sampling decorator, recomputes only past a deadband.
 #include "LPSolver.h"                ///< LPSolver - two-phase simplex for bounded-variable LPs (Phase 3 OC4).
 #include "LPMPC.h"                   ///< LPMPC - SISO L1-cost linear MPC solved via LPSolver per step (Phase 3 OC4).
 #include "CodeGenC.h"                ///< CodeGenC - flat C99 code generation for a single tuned, step-based controller (Phase 4 DT1).
