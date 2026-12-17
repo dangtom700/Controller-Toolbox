@@ -42,7 +42,7 @@ set(CTRL_CORE_SOURCES
     RepetitiveController.cpp
     GeneralizedPredictiveControl.cpp
     LinearisationHelper.cpp
-    FeedbackLinearisation.cpp
+    NonlinearControllers.cpp
     MRACController.cpp
     BalancedTruncation.cpp
     ZeroPhaseTrackingFilter.cpp
@@ -62,7 +62,6 @@ set(CTRL_CORE_SOURCES
     NeuralPID.cpp
     NeuralNetworkController.cpp
     NNAdaptiveController.cpp
-    NonlinearIMC.cpp
     NARMAXIdentifier.cpp
     CEMController.cpp
     DeePC.cpp
@@ -83,9 +82,6 @@ set(CTRL_CORE_SOURCES
     SKFit.cpp
     ComplexVectorFit.cpp
     LFTSystem.cpp
-    BacksteppingController.cpp
-    PassivityBasedController.cpp
-    CLFController.cpp
     HammersteinWienerIdentifier.cpp
     SelfTuningRegulator.cpp
     MLEIdentifier.cpp

@@ -3,7 +3,7 @@
 #include "linearizer.h"
 #include <ControllerToolbox.h>
 #include "NonlinearMPC.h"
-#include "FeedbackLinearisation.h"
+#include "NonlinearControllers.h"
 #include "MovingHorizonEstimator.h"
 #include "LPVSystemID.h"
 #include "SubspaceID.h"

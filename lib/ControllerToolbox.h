@@ -88,10 +88,7 @@
 #include "FeedforwardController.h"        ///< Feedforward - G_ff(z)*r, combinable with feedback via ControllerStack.
 #include "MovingHorizonEstimator.h"       ///< MHE - moving horizon state estimator (condensed QP, box constraints on process noise).
 #include "LinearisationHelper.h"         ///< jacobianX/U, lineariseAtPoint - numerical Jacobians and ZOH linearisation at operating point.
-#include "FeedbackLinearisation.h"       ///< FeedbackLinearisationController - exact FL for affine-in-control SISO systems (relative degree 1).
-#include "BacksteppingController.h"      ///< BacksteppingController - recursive Lyapunov design for N-stage strict-feedback systems (Phase 3 NC1).
-#include "PassivityBasedController.h"    ///< PassivityBasedController - PD+ energy-shaping/damping-injection regulation for Euler-Lagrange systems (Phase 3 NC2).
-#include "CLFController.h"               ///< CLFController - CLF synthesis via Sontag's universal formula (Phase 3 NC4).
+#include "NonlinearControllers.h"         ///< FeedbackLinearisationController (exact FL, rel. degree 1), BacksteppingController (NC1), PassivityBasedController (PD+, NC2), CLFController (Sontag, NC4), NonlinearIMC (NC3).
 #include "HammersteinWienerIdentifier.h" ///< HammersteinWienerIdentifier - Hammerstein/Wiener structured nonlinear ID (Phase 3 SI5).
 #include "MRACController.h"              ///< MRAC - Lyapunov-based MRAC with sigma-modification and parameter projection.
 #include "BalancedTruncation.h"          ///< balancedTruncate, suggestOrder - H-infinity-bounded model order reduction.
@@ -117,7 +114,6 @@
 #include "NeuralPID.h"                  ///< NeuralPID - online neural network adapts Kp/Ki/Kd via backprop through linearised plant.
 #include "NeuralNetworkController.h"    ///< NeuralNetworkController - generic feedforward NN, fixed forward pass (Phase 3 ML1).
 #include "NNAdaptiveController.h"       ///< NNAdaptiveController - Lyapunov-stable online output-weight adaptation over ML1 (Phase 3 ML2).
-#include "NonlinearIMC.h"               ///< NonlinearIMC - nonlinear Internal Model Control, model-in-the-loop mismatch feedback (Phase 3 NC3).
 #include "NARMAXIdentifier.h"           ///< NARMAXIdentifier - polynomial NARMAX ID via orthogonal forward regression (Phase 3 SI4).
 #include "CEMController.h"              ///< CEM-MPC - Cross-Entropy Method MPC; derivative-free stochastic rollout optimisation.
 #include "DeePC.h"                      ///< DeePC - Data-Enabled Predictive Control; Hankel + ADMM, no system ID needed (Coulson 2019).
