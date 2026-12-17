@@ -84,8 +84,7 @@
 #include "RepetitiveController.h"         ///< RC  - plug-in periodic disturbance/reference cancellation.
 #include "GeneralizedPredictiveControl.h" ///< GPC - velocity-form MPC with reference trajectory (CARIMA).
 #include "GradientProjectionQP.h"         ///< Shared gradient-projection solver used by MPC and GPC.
-#include "FOPDTIdentifier.h"              ///< FOPDT - step-response identification (K, tau, theta) + IMC-PID tuning.
-#include "SOPDTIdentifier.h"              ///< SOPDT - second-order plus dead-time identification (K, tau1, tau2, theta) + IMC-PID tuning.
+#include "ProcessModelIdentifier.h"       ///< FOPDTIdentifier (K, tau, theta) + SOPDTIdentifier (K, tau1, tau2, theta) step-response identification with IMC-PID tuning.
 #include "FeedforwardController.h"        ///< Feedforward - G_ff(z)*r, combinable with feedback via ControllerStack.
 #include "MovingHorizonEstimator.h"       ///< MHE - moving horizon state estimator (condensed QP, box constraints on process noise).
 #include "LinearisationHelper.h"         ///< jacobianX/U, lineariseAtPoint - numerical Jacobians and ZOH linearisation at operating point.

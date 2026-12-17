@@ -36,8 +36,7 @@ set(CTRL_CORE_SOURCES
     MetricsAnalyzer.cpp
     SystemAnalysis.cpp
     hal/SimPlant.cpp
-    FOPDTIdentifier.cpp
-    SOPDTIdentifier.cpp
+    ProcessModelIdentifier.cpp
     MovingHorizonEstimator.cpp
     RecursiveLeastSquares.cpp
     RepetitiveController.cpp

@@ -2,7 +2,7 @@
 ex48_fopdt_identification.py
 First-Order Plus Dead-Time (FOPDT) step-response identification.
 
-Demonstrates the FOPDTIdentifier algorithm (lib/FOPDTIdentifier.h) using a
+Demonstrates the FOPDTIdentifier algorithm (lib/ProcessModelIdentifier.h) using a
 pure-Python implementation that mirrors the C++ graphical + optimization methods.
 Validates against the expected K, tau, theta for a synthetic response.
 
