@@ -125,10 +125,7 @@
 #include "DynaController.h"             ///< Dyna - model-based RL; SINDy error-dynamics fit + synthetic rollout planning (Sutton 1991).
 #include "ScenarioMPC.h"                ///< ScenarioMPC - stochastic MPC; N_s noise-trajectory average cost QP (Calafiore & Campi 2006).
 #include "BayesianOptimizer.h"          ///< BayesianOptimizer - GP surrogate + UCB/EI acquisition for expensive controller tuning (Srinivas 2010).
-#include "GeneticAlgorithm.h"           ///< GeneticAlgorithm - real-valued GA: BLX-alpha crossover, tournament selection, elitism (Storn & Price 1997).
-#include "ParticleSwarmOptimizer.h"     ///< ParticleSwarmOptimizer - Clerc-Kennedy PSO with velocity clamping (Clerc & Kennedy 2002).
-#include "DifferentialEvolution.h"      ///< DifferentialEvolution - DE/rand/1/bin with boundary reflection (Storn & Price 1997).
-#include "NelderMead.h"                 ///< NelderMead - reflect/expand/contract/shrink simplex search, no bounds/population needed (Phase 3 MO2).
+#include "Optimizers.h"                 ///< GeneticAlgorithm (BLX-alpha GA), ParticleSwarmOptimizer (Clerc-Kennedy PSO), DifferentialEvolution (DE/rand/1/bin), NelderMead (simplex) - one family file.
 #include "NSGA2.h"                      ///< NSGA2 - multi-objective (Pareto) evolutionary optimizer (Phase 3 MO1).
 #include "ConstrainedTuning.h"          ///< tuneConstrained - exterior-penalty nonlinear-constraint wrapper for any CostFn optimizer (Phase 3 MO3).
 #include "FaultClassifier.h"            ///< FaultClassifier - heuristic fault-type classifier over rolling residual statistics (Phase 3 DT4).

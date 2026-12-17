@@ -16,6 +16,7 @@
 #include <cmath>
 #include <functional>
 #include <numbers>
+#include <random>
 #include <vector>
 
 namespace ctrl::numerics {
@@ -151,6 +152,29 @@ inline std::vector<double> logFreqGrid(double Ts, int N, double omega_min)
     for (int i = 0; i < N; ++i)
         grid[i] = std::exp(log_min + (log_max - log_min) * i / (N - 1));
     return grid;
+}
+
+/**
+ * @brief Uniform random initial population for population-based optimizers (GA, DE).
+ *
+ * Draws pop[i][j] ~ U(lower[j], upper[j]) row by row and evaluates cost(pop[i]) right after
+ * each row - the exact RNG/evaluation order the GA and DE loops used, so seeded runs are
+ * unchanged. (PSO interleaves a velocity draw per gene, so it keeps its own loop.)
+ */
+template <class Rng, class Cost>
+inline void uniformPopulation(int N, int n, const Eigen::VectorXd& lower,
+                              const Eigen::VectorXd& upper, Rng& rng, const Cost& cost,
+                              std::vector<Eigen::VectorXd>& pop, std::vector<double>& fitness)
+{
+    pop.assign(N, Eigen::VectorXd(n));
+    fitness.assign(N, 0.0);
+    for (int i = 0; i < N; ++i) {
+        for (int j = 0; j < n; ++j) {
+            std::uniform_real_distribution<double> ud(lower[j], upper[j]);
+            pop[i][j] = ud(rng);
+        }
+        fitness[i] = cost(pop[i]);
+    }
 }
 
 } // namespace ctrl::numerics
