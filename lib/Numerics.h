@@ -11,12 +11,104 @@
  * the exact evaluation order.
  */
 
+#include <Eigen/Dense>
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <numbers>
 #include <vector>
 
 namespace ctrl::numerics {
+
+/// Condensed output-prediction matrices for linear MPC: Y = F*x + Phi*U (+ Gu*u_prev).
+struct Prediction
+{
+    Eigen::MatrixXd F;   ///< (Np*p) x n   free response, block row i = C*A^(i+1).
+    Eigen::MatrixXd Phi; ///< (Np*p) x (Nc*m) forced response to the decision sequence.
+    Eigen::MatrixXd Gu;  ///< (Np*p) x m   cumulative step response to u_prev (Delta-u form only; empty otherwise).
+};
+
+/**
+ * @brief Delta-u (velocity-form) prediction, as used by DiscreteMPC and LPMPC.
+ *
+ * Phi block (i, j) = C*A^(i-j)*B for j <= min(i, Nc-1); Gu block i = sum_{k=0..i} C*A^k*B.
+ * Operation order matches the original DiscreteMPC::buildPredictionMatrices exactly
+ * (A^k built as A*A^(k-1) from I; products evaluated as (C*A^k)*B).
+ */
+inline Prediction predictionDeltaU(const Eigen::MatrixXd &A, const Eigen::MatrixXd &B,
+                                   const Eigen::MatrixXd &C, int Np, int Nc)
+{
+    const int n = static_cast<int>(A.rows());
+    const int m = static_cast<int>(B.cols());
+    const int p = static_cast<int>(C.rows());
+
+    std::vector<Eigen::MatrixXd> Apow(static_cast<std::size_t>(Np) + 1);
+    Apow[0] = Eigen::MatrixXd::Identity(n, n);
+    for (int k = 1; k <= Np; ++k)
+        Apow[k] = A * Apow[k - 1];
+
+    Prediction out;
+    out.F.resize(Np * p, n);
+    for (int i = 0; i < Np; ++i)
+        out.F.block(i * p, 0, p, n) = C * Apow[i + 1];
+
+    out.Phi.resize(Np * p, Nc * m);
+    out.Phi.setZero();
+    for (int i = 0; i < Np; ++i)
+        for (int j = 0; j <= std::min(i, Nc - 1); ++j)
+            out.Phi.block(i * p, j * m, p, m) = C * Apow[i - j] * B;
+
+    out.Gu.resize(Np * p, m);
+    out.Gu.block(0, 0, p, m) = C * B;
+    for (int i = 1; i < Np; ++i)
+        out.Gu.block(i * p, 0, p, m) = out.Gu.block((i - 1) * p, 0, p, m) + C * Apow[i] * B;
+    return out;
+}
+
+/**
+ * @brief Absolute-input prediction with hold-last, as used by ScenarioMPC and TubeMPC.
+ *
+ * The last decision u[Nu-1] is held for steps Nu..Np-1, so its column block accumulates every
+ * later C*A^k*B contribution. Operation order matches the original ScenarioMPC/TubeMPC
+ * buildCondensedMatrices exactly (free-response powers start from A, not A*I). Gu is left empty.
+ */
+inline Prediction predictionHoldLast(const Eigen::MatrixXd &A, const Eigen::MatrixXd &B,
+                                     const Eigen::MatrixXd &C, int Np, int Nu)
+{
+    const int n  = static_cast<int>(A.rows());
+    const int m  = static_cast<int>(B.cols());
+    const int pp = static_cast<int>(C.rows());
+
+    Prediction out;
+    out.F.resize(Np * pp, n);
+    out.Phi.resize(Np * pp, Nu * m);
+    out.Phi.setZero();
+
+    Eigen::MatrixXd Ak(n, n);
+    Ak.setIdentity();
+    std::vector<Eigen::MatrixXd> CAkB(static_cast<std::size_t>(Np)); // CAkB[k] = C*A^k*B
+    for (int k = 0; k < Np; ++k) {
+        CAkB[k] = C * Ak * B;
+        Ak      = A * Ak;
+    }
+
+    Eigen::MatrixXd Aipow = A;
+    for (int i = 0; i < Np; ++i) {
+        out.F.block(i * pp, 0, pp, n) = C * Aipow;
+        Aipow = A * Aipow;
+    }
+
+    for (int j = 0; j < Nu; ++j) {
+        for (int i = j; i < Np; ++i)
+            out.Phi.block(i * pp, j * m, pp, m) += CAkB[i - j];
+        if (j == Nu - 1) {
+            for (int t = Nu; t < Np; ++t)
+                for (int i = t; i < Np; ++i)
+                    out.Phi.block(i * pp, j * m, pp, m) += CAkB[i - t];
+        }
+    }
+    return out;
+}
 
 /**
  * @brief 1-D golden-section search minimising @p f over [a, b], stopping when |b - a| <= tol.

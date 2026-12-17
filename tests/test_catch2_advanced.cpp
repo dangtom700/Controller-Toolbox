@@ -22,6 +22,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include "ControllerToolbox.h"
+#include "Numerics.h"   // internal helpers (lean-lib step 2 guard tests)
 #include "IterativeLearningControl.h"
 #include "SINDy.h"
 #include "KoopmanEDMD.h"
@@ -11630,4 +11631,73 @@ TEST_CASE("NetworkChannel: a lossy link degrades closed-loop tracking measurably
     REQUIRE(std::isfinite(iae_perfect));
     REQUIRE(std::isfinite(iae_lossy));
     REQUIRE(iae_lossy > iae_perfect);   // the link must actually cost something
+}
+
+// =============================================================================
+// numerics::predictionDeltaU / predictionHoldLast - oracle tests (lean-lib step 2)
+// Checked against direct simulation of x+ = A x + B u, y = C x on a non-symmetric
+// 2-state / 2-input / 2-output plant, independent of the code these helpers replaced.
+// =============================================================================
+
+namespace {
+struct PredPlant { Eigen::MatrixXd A, B, C; Eigen::VectorXd x0; };
+PredPlant makePredPlant()
+{
+    PredPlant s;
+    s.A.resize(2, 2); s.A << 0.9, 0.2, -0.1, 0.8;
+    s.B.resize(2, 2); s.B << 0.5, -0.3, 1.0, 0.4;
+    s.C.resize(2, 2); s.C << 1.0, 0.3, -0.2, 0.7;
+    s.x0.resize(2);   s.x0 << 0.7, -0.4;
+    return s;
+}
+} // namespace
+
+TEST_CASE("predictionDeltaU matches direct simulation of per-step input pulses",
+          "[numerics][mpc_prediction]")
+{
+    // Documents the CURRENT semantics shared by DiscreteMPC and LPMPC: decision j is a
+    // one-step pulse u_t = u_prev + dU_t (t < Nc), NOT a cumulative increment - see
+    // PROJECT_MASTER_STATE.md open item MPC-PHI before changing this expectation.
+    const auto s = makePredPlant();
+    const int Np = 7, Nc = 3, m = 2, p = 2;
+    const auto P = ctrl::numerics::predictionDeltaU(s.A, s.B, s.C, Np, Nc);
+    REQUIRE(P.F.rows() == Np * p);  REQUIRE(P.F.cols() == 2);
+    REQUIRE(P.Phi.rows() == Np * p); REQUIRE(P.Phi.cols() == Nc * m);
+    REQUIRE(P.Gu.rows() == Np * p);  REQUIRE(P.Gu.cols() == m);
+
+    Eigen::VectorXd u_prev(m); u_prev << 0.25, -0.1;
+    Eigen::VectorXd dU(Nc * m); dU << 0.3, 0.1, -0.5, 0.2, 0.2, -0.4;
+    const Eigen::VectorXd Yhat = P.F * s.x0 + P.Gu * u_prev + P.Phi * dU;
+
+    Eigen::VectorXd x = s.x0;
+    for (int t = 0; t < Np; ++t) {
+        Eigen::VectorXd u = u_prev;
+        if (t < Nc) u += dU.segment(t * m, m);
+        x = s.A * x + s.B * u;
+        const Eigen::VectorXd y = s.C * x;
+        for (int r = 0; r < p; ++r)
+            REQUIRE_THAT(Yhat(t * p + r), WithinAbs(y(r), 1e-12));
+    }
+}
+
+TEST_CASE("predictionHoldLast matches direct simulation with the last input held",
+          "[numerics][mpc_prediction]")
+{
+    const auto s = makePredPlant();
+    const int Np = 7, Nu = 3, m = 2, p = 2;
+    const auto P = ctrl::numerics::predictionHoldLast(s.A, s.B, s.C, Np, Nu);
+    REQUIRE(P.F.rows() == Np * p);   REQUIRE(P.Phi.cols() == Nu * m);
+    REQUIRE(P.Gu.size() == 0);
+
+    Eigen::VectorXd U(Nu * m); U << 0.3, 0.1, -0.5, 0.2, 0.2, -0.4;
+    const Eigen::VectorXd Yhat = P.F * s.x0 + P.Phi * U;
+
+    Eigen::VectorXd x = s.x0;
+    for (int t = 0; t < Np; ++t) {
+        const int j = std::min(t, Nu - 1);           // hold-last: u_t = U_{min(t, Nu-1)}
+        x = s.A * x + s.B * U.segment(j * m, m);
+        const Eigen::VectorXd y = s.C * x;
+        for (int r = 0; r < p; ++r)
+            REQUIRE_THAT(Yhat(t * p + r), WithinAbs(y(r), 1e-12));
+    }
 }

@@ -1,4 +1,5 @@
 #include "LPMPC.h"
+#include "Numerics.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -36,30 +37,15 @@ LPMPC::LPMPC(const StateSpace &plant, const LPMPCParams &params)
 // ---------------------------------------------------------------------------
 void LPMPC::buildCondensedMatrices()
 {
-    const int n  = plant_.stateSize();
     const int Np = p_.Np;
     const int Nc = p_.Nc;
 
-    // Powers of A: Apow[k] = A^k
-    std::vector<Eigen::MatrixXd> Apow(static_cast<size_t>(Np) + 1);
-    Apow[0] = Eigen::MatrixXd::Identity(n, n);
-    for (int k = 1; k <= Np; ++k)
-        Apow[static_cast<size_t>(k)] = plant_.A * Apow[static_cast<size_t>(k - 1)];
-
-    F_.resize(Np, n);
-    for (int i = 0; i < Np; ++i)
-        F_.row(i) = plant_.C * Apow[static_cast<size_t>(i + 1)];
-
-    Phi_.resize(Np, Nc);
-    Phi_.setZero();
-    for (int i = 0; i < Np; ++i)
-        for (int j = 0; j <= std::min(i, Nc - 1); ++j)
-            Phi_(i, j) = (plant_.C * Apow[static_cast<size_t>(i - j)] * plant_.B)(0, 0);
-
-    Gu_.resize(Np);
-    Gu_(0) = (plant_.C * plant_.B)(0, 0);
-    for (int i = 1; i < Np; ++i)
-        Gu_(i) = Gu_(i - 1) + (plant_.C * Apow[static_cast<size_t>(i)] * plant_.B)(0, 0);
+    {
+        auto pred = numerics::predictionDeltaU(plant_.A, plant_.B, plant_.C, Np, Nc);
+        F_   = std::move(pred.F);
+        Phi_ = std::move(pred.Phi);
+        Gu_  = pred.Gu.col(0);
+    }
 
     // LP variable layout: [DeltaU (Nc); t_y (Np); t_u (Nc)].
     const int colDU = 0, colTy = Nc, colTu = Nc + Np;

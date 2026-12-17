@@ -1,5 +1,6 @@
 #include "DiscreteMPC.h"
 #include "GradientProjectionQP.h"
+#include "Numerics.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -32,35 +33,10 @@ namespace ctrl
     // ---------------------------------------------------------------------------
     void DiscreteMPC::buildPredictionMatrices()
     {
-        const int n  = plant_.stateSize();
-        const int m  = plant_.inputSize();
-        const int p  = plant_.outputSize();
-        const int Np = p_.Np;
-        const int Nc = p_.Nc;
-
-        // Powers of A: Apow[k] = A^k
-        std::vector<Eigen::MatrixXd> Apow(Np + 1);
-        Apow[0] = Eigen::MatrixXd::Identity(n, n);
-        for (int k = 1; k <= Np; ++k)
-            Apow[k] = plant_.A * Apow[k - 1];
-
-        // F: (Np.p) * n
-        F_.resize(Np * p, n);
-        for (int i = 0; i < Np; ++i)
-            F_.block(i * p, 0, p, n) = plant_.C * Apow[i + 1];
-
-        // Phi: (Np.p) * (Nc.m)
-        Phi_.resize(Np * p, Nc * m);
-        Phi_.setZero();
-        for (int i = 0; i < Np; ++i)
-            for (int j = 0; j <= std::min(i, Nc - 1); ++j)
-                Phi_.block(i * p, j * m, p, m) = plant_.C * Apow[i - j] * plant_.B;
-
-        // Gu: (Np.p) * m  - cumulative step response for u_prev offset
-        Gu_.resize(Np * p, m);
-        Gu_.block(0, 0, p, m) = plant_.C * plant_.B;
-        for (int i = 1; i < Np; ++i)
-            Gu_.block(i * p, 0, p, m) = Gu_.block((i - 1) * p, 0, p, m) + plant_.C * Apow[i] * plant_.B;
+        auto pred = numerics::predictionDeltaU(plant_.A, plant_.B, plant_.C, p_.Np, p_.Nc);
+        F_   = std::move(pred.F);
+        Phi_ = std::move(pred.Phi);
+        Gu_  = std::move(pred.Gu);
     }
 
     // ---------------------------------------------------------------------------
