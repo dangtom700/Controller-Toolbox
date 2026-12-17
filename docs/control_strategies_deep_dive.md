@@ -214,7 +214,7 @@ public:
 };
 ```
 
-**Status:** [FUTURE]. No existing example; closest is `AtomicParamBuffer` for non-RT parameter updates.
+**Status:** [EXISTS] - `lib/EventTriggeredWrapper.h` (`IController` decorator; example `ex117_event_triggered_wrapper`). Note the sketch above calls `inner_->lastOutput()`, which `IController` does not have - the shipped class keeps its own held output instead.
 
 **Self-contained?** Yes - wraps any controller without requiring an observer.
 
@@ -302,7 +302,7 @@ Eigen::MatrixXd solveDLyapunov(const Eigen::MatrixXd& A, const Eigen::MatrixXd& 
 // Then:  svd(sqrtm(Pc) * Po * sqrtm(Pc))  ->  Hankel singular values
 ```
 
-**Status:** [FUTURE] - `lib/BalancedTruncation.h` proposed in [Section 5](#5-proposed-toolbox-extensions).
+**Status:** [EXISTS] - `lib/BalancedTruncation.h`: `balancedTruncate(sys, r)` + `suggestOrder()` (example `ex58_balanced_truncation`).
 
 **Prefers over using the full model when:** The high-order model is required for physical fidelity (FEM, CFD-linearised) but real-time QP (MPC) would be infeasible at the full order.
 
@@ -354,7 +354,7 @@ Design Lyapunov functions `V1, V2, ..., V_n` recursively. At each step, the next
 // Step n: u = (alpha_n - fn(x) - (...)) / gn(x)
 ```
 
-**Status:** [FUTURE] - no current implementation. Proposed as `lib/BacksteppingController.h` in Section 5.
+**Status:** [EXISTS] - `lib/BacksteppingController.h` (roadmap NC1; example `ex97_backstepping`).
 
 ---
 
@@ -374,7 +374,7 @@ where g\perp is the interconnection matrix for energy shaping and kd > 0 is the 
 
 **C++ / Eigen:** Requires symbolic manipulation or offline solution of the PDE; online component is a function evaluation + damping injection.
 
-**Status:** [FUTURE] - not implemented. Requires a port-Hamiltonian system description interface not currently in the toolbox.
+**Status:** [FUTURE] (deferred) - not implemented. Requires a port-Hamiltonian system description interface not currently in the toolbox. The regulation case is covered by `lib/PassivityBasedController.h` (NC2).
 
 ---
 
@@ -453,7 +453,7 @@ ctrl::TransferFunction G_inv(A_coeffs, B_coeffs, Ts);
 - `FeedforwardController` with static gain covers the DC case.
 - Dynamic inversion is not yet wrapped as a dedicated class.
 
-**Status:** [EXISTS partial] - static feedforward in `FeedforwardController`. Dynamic inversion [PLANNED] as a `StateSpace`-based wrapper.
+**Status:** [EXISTS partial] - static feedforward in `FeedforwardController`. Dynamic inversion [PLANNED] as a `StateSpace`-based wrapper - the last open tech-debt item, see `docs/PROJECT_MASTER_STATE.md`.
 
 ---
 
@@ -566,7 +566,7 @@ The plant's natural response is completely replaced by the designer's chosen lin
 
 **Do NOT use:** Systems with uncertain zeros near the unit circle, gas turbines or chemical reactors where model error is structural, or any plant with non-minimum-phase zeros.
 
-**Toolbox status:** [FUTURE] - requires a user-supplied `f(x)` and `g(x)` functor. Proposed as `lib/FeedbackLinearisation.h` in Section 5.
+**Toolbox status:** [EXISTS] - `lib/FeedbackLinearisation.h`, takes user-supplied `f(x)` and `g(x)` functors (example `ex56_feedback_linearisation`).
 
 ---
 
@@ -604,7 +604,7 @@ theta.(t) = -Gamma . e_m . Pᵀ B_m omega       (Lyapunov-based, guaranteed stab
 
 **Do NOT use:** Plants with unstable zeros, rapidly changing plants (faster than the adaptation rate Gamma), or when exact y_m tracking carries safety-critical timing constraints that cannot tolerate transient bursting.
 
-**Toolbox status:** [FUTURE] - `RecursiveLeastSquares` provides the parameter update infrastructure; the Lyapunov/MIT gradient law is not yet wrapped. Proposed as `lib/MRACController.h` in Section 5.
+**Toolbox status:** [EXISTS] - `lib/MRACController.h` (Lyapunov adaptation with sigma-modification; `compute(y_plant)`, NOT error; example `ex57_mrac`). `L1AdaptiveController` is the filtered variant.
 
 ---
 
@@ -734,10 +734,10 @@ Use the following table to select the level of interference. Start at the top an
 | Structured parametric uncertainty (quantified) | Hinf / mu-synthesis | `DiscreteHinf::solveMuSyn()` | Conservative (gamma larger than needed) |
 | Plant operates in qualitatively different modes | Hybrid supervisory | `ControllerStack::Supervisory` | Bumpless transfer, dwell-time stability |
 | Must guarantee zero steady-state error for sinusoid | Repetitive or RC + IMP | `RepetitiveController` | Requires stable primary controller |
-| Plant gain drift is large or structural | MRAC | [FUTURE] `MRACController` | Persistent excitation, bursting |
+| Plant gain drift is large or structural | MRAC | [EXISTS] `MRACController` | Persistent excitation, bursting |
 | Unknown static cost optimum | Extremum Seeking | `ExtremumSeeker` | Persistent dither, local minima |
 | Strong nonlinearity, robust disturbance rejection | SMC | `DiscreteSMC` | Chattering, sensor noise |
-| High-order model from FEM/CFD | Balanced truncation first | [FUTURE] `BalancedTruncation` | Truncation error vs. controller order |
+| High-order model from FEM/CFD | Balanced truncation first | [EXISTS] `BalancedTruncation` | Truncation error vs. controller order |
 
 ---
 
@@ -768,7 +768,7 @@ Start: Can a well-tuned PID achieve the specs?
        |- Plant parameters vary significantly over time
        |   |- Slow drift (minutes) -> RLS + GPC::setPlant() (adaptive)
        |   |- Fast switching (seconds) -> Gain scheduling (ControllerStack::Weighted)
-       |   |- Model reference required -> [FUTURE] MRACController
+       |   |- Model reference required -> [EXISTS] MRACController
        |       [Deep - controller adapts its own structure/gains]
        |
        |- Structured parametric uncertainty (model set known)
@@ -776,7 +776,7 @@ Start: Can a well-tuned PID achieve the specs?
        |       [Deep - worst-case performance guaranteed across model set]
        |
        |- Strong nonlinearity, bounded disturbances
-       |   |- Known structure, smooth model -> Feedback Linearisation [FUTURE]
+       |   |- Known structure, smooth model -> Feedback Linearisation [EXISTS]
        |   |- Known structure, disturbance-dominated -> SMC (DiscreteSMC)
        |   |- Unknown structure -> Fuzzy+SMC or UKF+SMC (ex51, ex69)
        |       [Deepest - natural plant dynamics partially or fully cancelled]

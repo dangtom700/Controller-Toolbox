@@ -391,21 +391,8 @@ Returns
 ZPETCResult with filter StateSpace and diagnostics.
 )doc");
 
-    // -----------------------------------------------------------------------
-    // RepetitiveController
-    // -----------------------------------------------------------------------
-    // TODO: bind RepetitiveController
-    // Constructor takes shared_ptr<IController> inner, period_steps, learning_gain, Q
-    // Key methods: compute(error), reset(), stability() -> bool, learning_gain()
-
-    // -----------------------------------------------------------------------
-    // DiscreteHinf  (optional - CTRL_HAS_HINF)
-    // -----------------------------------------------------------------------
-#if defined(CTRL_HAS_HINF)
-    // TODO: bind HinfResult struct and DiscreteHinf
-    // Key challenge: HinfResult contains two StateSpace objects (K and CL)
-    // TODO: bind MixedSensitivity helper class
-#endif
+    // RepetitiveController, HinfResult, DiscreteHinf and MixedSensitivity are
+    // bound in advanced_bindings.cpp (not here).
 
     // -----------------------------------------------------------------------
     // Gap metric + LPV identification + gain scheduling  (Part 20)
