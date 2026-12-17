@@ -18,8 +18,9 @@ classes, ~50 of them `IController` subclasses) exposed through one flat `pybind1
 exercised by ~140 C++ + ~150 Python examples and ~30 tracked case studies. **Exact counts, the last
 verified `run.py`, and which tracks are active vs frozen live only in
 [`docs/PROJECT_MASTER_STATE.md`](docs/PROJECT_MASTER_STATE.md)** - do not restate them here (they
-drifted three times). Frozen tracks (code kept, no new work): server/PLC fusion demos
-(`NetworkChannel`, ex131-ex140) and the MATLAB-native studies. Almost every algorithm implements both its math and a single base interface
+drifted three times). Frozen track (code kept, no new work): server/PLC fusion demos
+(`NetworkChannel`, ex131-ex140). Retired material - shipped plans, never-implemented studies, the
+MATLAB track - lives in `archive/` (not built or run; rules in `archive/README.md`). Almost every algorithm implements both its math and a single base interface
 (`IController`) in one class; the only deliberate split is the stateless `DiscreteLQR` +
 `LQRAdapter`. Cross-cutting behaviour (anti-windup, delay, gain scheduling, dead-time, multi-loop
 supervision) is added by **composition wrappers that are themselves `IController`s**, so they
@@ -88,7 +89,7 @@ conda run -n soft_robotics -- python bindings/smoke_test.py
 - `bindings/` - the **C++<->Python boundary** (NOT `python/`): one flat `pybind11` module `ctrl_toolbox`. Entry `bindings/module.cpp`; dispatch to `plantmodel/controllers/estimation/advanced/analysis_bindings.cpp`. `[Ref: bindings/module.cpp:18]`
 - `examples/` - ~140 single-file C++ demos `exNN_*.cpp` (print PASS/FAIL); `examples/python/` (~150 scripts); `examples/embedded/`.
 - `tests/` - Catch2 suites + legacy hand-rolled + per-study regressions (~570 `TEST_CASE()`, most of them in `test_catch2_advanced.cpp`). `[Ref: tests/CMakeLists.txt]`
-- `case-study/<Study>/` - C++ (`*_sim` exe, run by `run.py` **Phase 5**) or Python-only (`sim/main.py`, **Phase 7**). Live per-study status: `docs/case_study_status.md` (auto-generated). Two dirs are excluded from `tools/case_study_tracker.py` by design: `case-study/common/` (shared code, not a study) and `Boiler Control MATLAB` (MATLAB-native: `matlab/` + `config/` + `logs/`, no `sim/`; run by hand via `run_all.m`, **not** by `run.py`). The tracker is **scoped to C++/Python only** - don't "fix" it to classify MATLAB studies.
+- `case-study/<Study>/` - C++ (`*_sim` exe, run by `run.py` **Phase 5**) or Python-only (`sim/main.py`, **Phase 7**). Live per-study status: `docs/case_study_status.md` (auto-generated). `case-study/common/` (shared code, not a study) is excluded from `tools/case_study_tracker.py` by design. The tracker is **scoped to C++/Python only** - don't "fix" it to classify MATLAB studies (the one MATLAB-native study is archived: `archive/case-study/Boiler Control MATLAB/`).
 - `tools/` - post-hoc analysis pipeline only (metrics, compare_controllers, monte_carlo, fault_sweep, wcet_report, generate_report, case_study_tracker - never hand-edit `docs/case_study_status.md`).
 - `ros2/`, `docs/`, `cheatsheet/`, `scripts/`, `benchmark/`, `data/`, `cmake/` (minimal - just a config template).
 

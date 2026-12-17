@@ -98,7 +98,6 @@ for (int k = 0; k < 500; ++k) {
 |-- examples/        # 126 single-file C++ demos
 |-- examples/python/ # 150+ Python companion scripts and binding demos
 |-- case-study/      # 22 complete physics studies (12 C++ + 10 Python-only)
-|                    #   + Boiler Control MATLAB (MATLAB-native)
 |-- archive/         # Retired material (shipped plans, unstarted studies) - not built or run
 |-- tests/           # CTest-driven unit + integration tests (Catch2 v3)
 |-- bindings/        # pybind11 binding source files + smoke_test.py
@@ -156,19 +155,11 @@ links are auto-tracked in [docs/case_study_status.md](docs/case_study_status.md)
 | [Satellite Launch Vehicle Systems](case-study/Satellite%20Launch%20Vehicle%20Systems/) | Pitch-plane rigid-body SLV, aerodynamically unstable + time-varying | 12 | 5 -> 60 |
 | [Aircraft Engine Thermal Management](case-study/Aircraft%20Engine%20Thermal%20Management/) | 3-state FTMS intermediate circulation loop [TT, m1, m2], effectiveness-NTU heat exchangers, 60s lumped transport delay, RK4 Ts=0.5s | 12 | 5 -> 60 |
 
-**MATLAB-native study (run by hand, not by `run.py`):**
-
-| Study | Plant | Controllers | Scenarios x Runs |
-|---|---|---|---|
-| [Boiler Control MATLAB](case-study/Boiler%20Control%20MATLAB/) | Nonlinear Bell-Astrom boiler-turbine, MATLAB twin of the C++ study | 27 | 8 -> 216 |
-
-Built directly on the R2026a toolbox stack (`quadprog` MPC/GPC/NMPC, `mixsyn` H-infinity,
-`n4sid` subspace-ID LQG, EKF/UKF, gain scheduling) rather than on `lib/` -- see
-[MATLAB/HANDOFF.md](MATLAB/HANDOFF.md) Section 0 for the decision record. It is fully self-contained
-(its own `config/`, `matlab/`, `logs/`) and never writes into the C++ study's `logs/`. Run with
-`matlab -batch "addpath('case-study/Boiler Control MATLAB/matlab'); run_all()"`. It is tracked by
-hand: `tools/case_study_tracker.py` is scoped to the C++ and Python studies that `run.py` drives,
-and skips MATLAB-native studies by design.
+**MATLAB track (archived 2026-12-17):** the MATLAB-native twin of the boiler study (27
+controllers x 8 scenarios on the R2026a toolbox stack) and the `MATLAB/` package now live in
+[archive/case-study/Boiler Control MATLAB/](archive/case-study/Boiler%20Control%20MATLAB/) and
+[archive/MATLAB/](archive/MATLAB/HANDOFF.md). They are not maintained, but stay runnable by hand:
+`matlab -batch "addpath('archive/case-study/Boiler Control MATLAB/matlab'); run_all()"`.
 
 Controllers span the full stack: PID, LQR, LQG, MPC, GPC-RLS, SMC, ADRC, Fuzzy-PID,
 Smith Predictor, MRAC, H-infinity, TubeMPC, ScenarioMPC, NonlinearMPC, Feedback

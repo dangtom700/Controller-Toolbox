@@ -21,6 +21,10 @@ memory/
 !/case-study/**/CMakeLists.txt
 /archive/case-study/**/*.txt
 !/archive/case-study/**/CMakeLists.txt
+# archived studies keep the same run-output rules as case-study/
+/archive/case-study/**/logs/
+/archive/case-study/**/*.csv
+/archive/case-study/**/HANDOFF_PROMPT.md
 !/tools/*.py
 data/
 case-study/**/*.csv

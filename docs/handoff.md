@@ -26,7 +26,7 @@ every other doc now points at the dashboard instead of restating numbers. Two du
 are easy to get wrong:
 
 - **The tracker is scoped to C++ and Python studies only.** MATLAB-native studies
-  (`case-study/Boiler Control MATLAB/`, now a frozen track) are **deliberately excluded** by
+  (the one there was is archived: `archive/case-study/Boiler Control MATLAB/`) are **deliberately excluded** by
   `is_matlab_study()`, alongside `common/`. They have no `sim/` framework, are not run by any
   `run.py` phase, and are driven by hand via `run_all.m`, so the tracker's language / 4-tier
   status / placeholder-fingerprint axes are meaningless for them. Exclusion is by shape (no `sim/`,

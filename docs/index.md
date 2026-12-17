@@ -71,7 +71,7 @@ Code and data stay in the repo and keep running; the plans below are reference o
 |---|---|
 | [archive/docs/server_plc_fusion_plan.md](../archive/docs/server_plc_fusion_plan.md) | Server/PLC master-slave fusions - `lib/NetworkChannel.h` + `ex131`-`ex135`, `ex140`; all stages done |
 | [archive/docs/fusion_opportunity_backlog.md](../archive/docs/fusion_opportunity_backlog.md) | Controller-fusion backlog - `ex135`-`ex140` built, A3 dropped (networked control lives on as roadmap `DT3`). Keeps the 15 demo-design pitfalls and the recorded `clusterByGap` / `L1AdaptiveController` / `LyapunovRobustness` / UKF limits |
-| [MATLAB/HANDOFF.md](../MATLAB/HANDOFF.md) | MATLAB track - `case-study/Boiler Control MATLAB/` (27 controllers x 8 scenarios, run by hand via `run_all.m`); second MATLAB study (MTL-2) dropped |
+| [archive/MATLAB/HANDOFF.md](../archive/MATLAB/HANDOFF.md) | MATLAB track, **archived 2026-12-17** - `archive/case-study/Boiler Control MATLAB/` (27 controllers x 8 scenarios, still runnable by hand via `run_all.m`); second MATLAB study (MTL-2) dropped |
 
 ## Historical / internal records
 

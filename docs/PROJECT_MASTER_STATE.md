@@ -28,7 +28,7 @@
 | Track | What stays runnable | Dropped open items | Reference |
 |---|---|---|---|
 | **Server/PLC fusion demos** | `lib/NetworkChannel.h` (bound, 12 `[network]` tests) + `ex131`-`ex140`, all built and run by `run.py` | Fusion backlog `A3` (distributed MPC) - networked control lives on only as roadmap `DT3` | [`../archive/docs/server_plc_fusion_plan.md`](../archive/docs/server_plc_fusion_plan.md), [`../archive/docs/fusion_opportunity_backlog.md`](../archive/docs/fusion_opportunity_backlog.md) |
-| **MATLAB-native studies** | `case-study/Boiler Control MATLAB/` (27 controllers x 8 scenarios, by hand via `run_all.m`); `MATLAB/+ctrlanalysis/` | `MTL-2` (second MATLAB study). `MATLAB/+ctrl/` was already frozen 2026-07-12 | [`MATLAB/HANDOFF.md`](../MATLAB/HANDOFF.md) |
+| **MATLAB-native studies** | **Archived 2026-12-17** (owner decision): `archive/case-study/Boiler Control MATLAB/` + `archive/MATLAB/` - not maintained, still runnable by hand via `run_all.m` (their relative paths survive the move) | `MTL-2` (second MATLAB study). `MATLAB/+ctrl/` was already frozen 2026-07-12 | [`archive/MATLAB/HANDOFF.md`](../archive/MATLAB/HANDOFF.md) |
 
 Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
 
@@ -86,7 +86,7 @@ OpenLoop row prints `Ks= nan` - a gain metric undefined for an open-loop control
 | Catch2 `TEST_CASE()` | **574** | across 18 files with cases; `test_catch2_advanced.cpp` holds most |
 | C++ examples | **141** `examples/ex*.cpp` | all include only the umbrella `ControllerToolbox.h` |
 | Python examples | **154** `examples/python/ex*.py` | 157 `.py` incl. 3 helpers |
-| Case studies | **22 tracked, all Complete** (12 C++ + 10 Python); 9 unimplemented studies archived 2026-12-17 | `docs/case_study_status.md`; `common/` + `Boiler Control MATLAB` excluded by design |
+| Case studies | **22 tracked, all Complete** (12 C++ + 10 Python); 9 unimplemented studies archived 2026-12-17 | `docs/case_study_status.md`; `common/` excluded by design |
 
 ---
 
@@ -352,10 +352,9 @@ Controller Toolbox/
 |   |                             logs to tools/generate_all_reports.log (gitignored)
 |   |-- study_protocol.py        documentation-as-code: the run_single/run_with_fault/grey_box_model
 |                                  hook contract every Python case study's sim/main.py must honour
-|-- case-study/               33 directories total (31 tracked) -- status is AUTO-TRACKED, never hand-list here.
-|   |                          "Boiler Control MATLAB" (2026-07-12 pivot) is MATLAB-native
-|   |                          (config/ + matlab/ + logs/, NO sim/) and is deliberately EXCLUDED
-|   |                          from the tracker, which is scoped to C++/Python (Section 6, MTL-1).
+|-- case-study/               22 studies + common/ -- status is AUTO-TRACKED, never hand-list here.
+|   |                          The tracker is scoped to C++/Python (Section 6, MTL-1); the MATLAB-
+|   |                          native twin is archived (archive/case-study/Boiler Control MATLAB/).
 |   |                          common/RobustnessStats.h (Part 64): header-only FaultSpec/MetricStats
 |   |                          shared by every C++ study's robustness_main.cpp; not a case study
 |   |                          itself (excluded from the tracker, see tools/case_study_tracker.py above).
