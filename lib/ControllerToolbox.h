@@ -144,8 +144,7 @@
 #include "LyapunovRobustness.h"        ///< LyapunovRobustness - common quadratic Lyapunov function for polytopic uncertainty (Robustness Phase 5).
 #include "FreqDomainIdentifier.h"      ///< FreqDomainIdentifier - Levy's method frequency-domain system identification (Phase 4 Iteration 2).
 #include "ResonantController.h"       ///< ResonantController - single-harmonic internal-model corrector; composes via ControllerStack(Additive).
-#include "NotchFilter.h"              ///< NotchFilter - fixed-design biquad notch filter (Bristow-Johnson cookbook); no IController base.
-#include "PhaseLockedLoop.h"          ///< PhaseLockedLoop - single-input SOGI-PLL phase/frequency estimator; no IController base.
+#include "SignalConditioning.h"       ///< NotchFilter (biquad notch, Bristow-Johnson cookbook) + PhaseLockedLoop (SOGI-PLL phase/frequency estimator); no IController base.
 #include "CorrelationID.h"            ///< CorrelationID - cross-correlation impulse-response identification (Phase 3 SI2).
 #include "SKFit.h"                    ///< SKFit - Sanathanan-Koerner-reweighted complex-response fitting (Phase 3 FD1).
 #include "ComplexVectorFit.h"        ///< ComplexVectorFit - complex-conjugate-pole Vector Fitting (Phase 3 FD2).

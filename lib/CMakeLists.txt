@@ -76,8 +76,7 @@ set(CTRL_CORE_SOURCES
     MuAnalysis.cpp
     FreqDomainIdentifier.cpp
     ResonantController.cpp
-    NotchFilter.cpp
-    PhaseLockedLoop.cpp
+    SignalConditioning.cpp
     CorrelationID.cpp
     SKFit.cpp
     ComplexVectorFit.cpp
