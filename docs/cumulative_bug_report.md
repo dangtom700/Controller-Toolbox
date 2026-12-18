@@ -1790,3 +1790,96 @@ normally.
 compile targets, smoke test passed, 193/193 executables, 154/154 Python examples, 10/10 Python case
 studies, 574 TEST_CASE names balanced, exit 0. The 76 `bug_report.txt` indicators are keyword false
 positives (details in `PROJECT_MASTER_STATE.md` section 1). LEAN is closed.
+
+## Part 76 - MPC-PHI: DiscreteMPC predicts with the step response; reference preview - 2026-12-17
+
+Goal: close the open item `MPC-PHI` (Part 75 item 6). `DiscreteMPC` documents an incremental
+model - each move persists, `u[k+t] = u[k-1] + sum_{j<=t} du[k+j]` - but
+`numerics::predictionDeltaU` built `Phi` from one-step pulses `C.A^(i-j).B`, so the optimiser
+planned as if every move vanished after one sample. Owner decision: fix the code to match the
+docs. Branch `fix/mpc-phi` (merged `9b2ee87`), one commit per change, each test-first.
+
+1. **The fix** (`bc7c1e3`): `Phi(i,j) = Gu(i-j) = sum_{l<=i-j} C.A^l.B`. Only `DiscreteMPC` and
+   `LPMPC` use `predictionDeltaU`; GPC, MHE, NMPC, TubeMPC and ScenarioMPC do not (they share
+   only the QP solver). What drove every retune below: **the old pulse `Phi` made the MPC more
+   aggressive**, because each move looked like a one-sample blip. The same `rho_u` now gives a
+   softer controller, so studies needed a smaller move weight or a better model.
+2. **Follow-ups the correct `Phi` exposed** (same commit):
+   - `GradientProjectionQP`: FISTA with gradient adaptive restart (O'Donoghue & Candes 2015). The
+     step-response Hessian is ~40x worse conditioned (smoke-test plant: cond 7.8 -> 337); plain
+     FISTA needed 2286 iterations, restarted 243. This is a **second, separate cause of output
+     changes**: every QP user (GPC, MHE, NMPC, TubeMPC, ScenarioMPC) lands on a slightly different
+     iterate. Examples: ex28 `QP_ok` No -> Yes; Boiler GPC-RLS Monte Carlo P(unstable) 0.067 -> 0.
+   - `MPCParams::qpMaxIter` default 200 -> 500 (owner decision). A larger budget was ruled out as
+     the cause of any regression: outputs are identical from 500 to 3000 iterations.
+   - `LPMPC`: epigraph slacks get data-sized bounds instead of 1e9 (false Infeasible, ex119 k=158).
+3. **New API - reference preview** (`fb8fb09`, owner decision after PCM could not be fixed
+   otherwise): `DiscreteMPC::computeRefPreview(x, r_preview)`, Python `compute_ref_preview`. Row
+   `i` of `r_preview` (`L x p`) is `r[k+1+i]`; fewer than `Np` rows hold the last row; a one-row
+   preview equals `computeRef`. A wrong shape throws `std::invalid_argument` (`ValueError`). Both
+   entry points share one private solve, so `computeRef` is unchanged bit for bit (all 60
+   Buck-boost simulator rows compared). Catch2 `[mpc][preview]` (3 cases) and a smoke-test check.
+   `DOCUMENTATION.md` also corrects `computeRef`: it takes `r[k]` and returns `u[k]` (not Delta u).
+4. **Case studies retuned or remodelled** (old library -> now, primary metric; every other
+   controller's rows unchanged in each study):
+
+   | Study | Change | Result |
+   |---|---|---|
+   | Active Suspension (`2ce5b44`) | 5-state offset-free model (quarter car + measured road), Np 60, Nc 5, rho_u 1e-6 | IAE_zs S1 0.0292 -> 0.0034, S5 0.1152 -> 0.0252; more actuator force (S1 302 -> 377 N RMS) |
+   | SMISMO (`0ecf39e`) | rho_u 0.01 -> 0.07 | s01 0.5051 -> 0.1267, s04 0.1107 -> 0.0497; energy at most +2% |
+   | Wind-Wave (`2c336c7`) | rho_u 1e-8 -> 1e-3, Np 10 -> 12 | IAE -0.1..-16%; s01 mean power -9.4 MW -> -0.3 MW |
+   | Buck-boost (`c532c31`) | boost small-signal model in boost mode (rho_u 2e5 there); bumpless seeding on mode switch and rebuild | IAE S2 0.6695 -> 0.0143, S5 0.4286 -> 0.0291; saturation lower in every scenario |
+   | PCM (`2283c82`) | reference preview of the known SoC schedule | IAE s01 4.74 -> 2.21, s04 3.13 -> 1.30 (-17..-58%); cost within +1.4% |
+
+   PCM: QP budget, weights (best still +10% in s03), an offset-free model (s04/s05 +16..21%) and
+   windup were each tested and rejected before the preview. The cause was lag at every turn of a
+   moving reference that `computeRef` holds constant over the horizon.
+5. **Improved with no study change:** Satellite -32..-75%, Electro-hydraulic -14..-32%, Stewart
+   -24.5%, Tug, Airship, Drill String, Ship -2..-7%; toolbox_examples Ex05 drift fixed; ex03,
+   ex18, ex37, ex50, ex119, simulate_all.
+6. **Two pre-existing bugs found while comparing** (fixed on `chore/consolidate-2026-12`):
+   ex56 stepped the plant with the output instead of the state (`ss_step_copy` returns
+   `(y, x_next)`; every design scored ISE 50) - `92038c1`; Bag Drop seeded its Monte Carlo with
+   Python's salted `hash()` (CEP 0.51..0.75 between runs), now `zlib.crc32` - `037b583`.
+7. **Debt left, by owner decision:**
+   - Wind-Wave **KoopmanMPC** s01 +15.9%; best retune (rho_u 1e-4) still +1.7% on a narrow
+     optimum that may be overfit - left as is.
+   - Examples with untuned MPC weights: `ex22_full_pipeline_robustness` mean overshoot
+     5.3% -> 9.3% (ISE and cost improve); `ex101_rl_mpc_stitching.py` RL switching agent +21%
+     (each fixed-weight MPC improved, e.g. 1.234 -> 0.735); `ex65_mhe_mpc_dual.py` 1.258 -> 1.267;
+     `ex21_boiler_turbine_case_study` adaptive +0.6%.
+   - **WCET:** MPC compute per step about x2 (`realtime_all` 125 -> 241 us) from the larger QP
+     budget and the harder Hessian; `docs/deployment.md` notes it.
+
+Verification on `fix/mpc-phi` (sectioned, owner instruction - no multi-hour `run.py`): every
+executable run and compared with `run_20261216_210935.log`, 154/154 Python examples, 10/10 Python
+case studies (each confirmed to load the branch's module), all Catch2 and legacy runners green.
+Windows Defender quarantined `tune_controllers.exe` once during that run (reported as blocked;
+Defender settings were not changed); a later relink ran normally. Post-merge check (merge
+`9b2ee87` built in a Release tree, sectioned): 184/184 targets (`compile.bat`/`compile.sh` agree),
+22/22 test runners (Catch2 434 cases in `test_catch2_advanced`), smoke test, NaN-guard and
+TEST_CASE-name scans (573), 185/185 executables, 154/154 Python examples, 10/10 Python case
+studies - all pass. `tune_controllers.exe` ran normally.
+
+## Part 77 - `archive/`: retired material moved out of the active tree - 2026-12-17
+
+Goal (owner): keep algorithms, case studies, packaging and docs; move what is finished or never
+started out of the way, slowly and reversibly. New root `archive/` keeps each item's old relative
+path; `archive/README.md` holds the rules (not built, not run, how to restore). Seven batches,
+one commit each:
+
+1. `fd69d1a` - retired docs: `docs/archived/`, compact bug reports Parts 1-50, three shipped
+   plans, 21 shipped specs and 6 plans; 117 references in 49 files relinked.
+2. `e9c57b9` - `generated/` (ex120's run output, committed by mistake) untracked and ignored;
+   one-off `scripts/fix_examples_bindings.py` archived.
+3. `34675d7` - the frozen fusion track's plans.
+4. `1433a71` - six never-started case studies (source PDF only).
+5. `6f518f5` - three never-implemented scaffolds; closes open item C2. Tracker: 22 studies, all
+   Complete.
+6. `53de86b` - the MATLAB track (`MATLAB/`, `case-study/Boiler Control MATLAB/`); both
+   `analyze.m` scripts verified from the new paths with MATLAB R2026a.
+7. `22edf1b` - `lib/NetworkChannel.h`, its Python binding (public API removal, owner decision)
+   and 12 `[network]` Catch2 cases, plus examples ex131-ex140: compile targets 194 -> 184.
+
+Nothing in `lib/` other than `NetworkChannel` moved; no other class or Python name changed.
+LEAN-2 (family merges, IMC unification, binary-size experiment) will be recorded as Part 78.

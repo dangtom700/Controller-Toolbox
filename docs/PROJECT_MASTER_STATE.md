@@ -1,13 +1,13 @@
 # Controller Toolbox -- Project Status (living dashboard)
 
-> **This is the one living status page.** Last reconciled **2026-12-16** on branch
+> **This is the one living status page.** Last reconciled **2026-12-17** on branch
 > `chore/consolidate-2026-12`. Every other doc (CLAUDE.md, README, handoff.md, index.md) points
 > here instead of restating counts -- hand-copied counts drifted three times (Part 62, 2026-07-24,
 > 2026-12-16). Per-study status is the auto-generated `docs/case_study_status.md`
 > (`python tools/case_study_tracker.py`); this page defers to it and never lists studies by hand.
 
 **Project:** Discrete-Time Controller Toolbox (C++20 / Eigen / pybind11 / Catch2)
-**Latest Part:** 74 (library-only packaging, 2026-09-28). Part log: `docs/cumulative_bug_report.md`.
+**Latest Part:** 77 (Part 76 MPC-PHI fix + reference preview, Part 77 `archive/`, 2026-12-17). Part log: `docs/cumulative_bug_report.md`.
 **Maintained by:** Claude Code. **Update cadence:** end of every major iteration (Section 9).
 
 ---
@@ -18,7 +18,7 @@
 
 | Track | State | Next item | Source of truth |
 |---|---|---|---|
-| **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | **LEAN** `lib/` consolidation ([spec](../archive/docs/superpowers/specs/2026-12-16-lean-lib-consolidation-design.md)), then the dynamic-inversion wrapper (last debt item), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), shipped specs in [`archive/docs/superpowers/specs/`](../archive/docs/superpowers/specs/) |
+| **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | **LEAN-2** (LEAN and MPC-PHI closed, Parts 75-76), then the dynamic-inversion wrapper (last debt item), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), shipped specs in [`archive/docs/superpowers/specs/`](../archive/docs/superpowers/specs/) |
 | **Case studies** | **22 tracked, all Complete** (12 C++ + 10 Python). The 3 placeholders and 6 never-started studies were archived 2026-12-17 (`archive/case-study/`) | New studies via the `add-case-study` skill | [`case_study_status.md`](case_study_status.md) (auto) |
 | **Packaging** | Part 74 done: `find_package`, `add_subdirectory`, `pip install .` all verified out-of-tree | Fix `CTRL_BUILD_EMBEDDED_ONLY` install (`EmbeddedControllers.h` reaches `../BasicPID.h`, `../BasicSMC.h`) | [`DOCUMENTATION.md` s.2.3](DOCUMENTATION.md) |
 | **Docs** | Guidebook rewritten 2026-10-05; status docs consolidated onto this page 2026-12-16 | Keep this page current (Section 9) | [`index.md`](index.md), [`controller_design_guidebook.md`](controller_design_guidebook.md) |
@@ -41,6 +41,7 @@ Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
 | Event-triggered wrapper, `MuAnalysis` RealScalar G-scaling, `monte_carlo.py` parallel workers, `DiscreteH2` D11 | **Done** (verified in source 2026-12-16) |
 | Full `run.py` re-verification on the new toolchain (also closes fusion-plan Stage 4) | **Done 2026-12-16** - all 8 phases green (Section 1) |
 | **LEAN `lib/`** - shared `Numerics.h` (golden-section, log frequency grid, condensed MPC prediction, optimizer population init) + 5 family files (`Optimizers.h`, `ProcessModelIdentifier`, `NonlinearControllers`, `SignalConditioning`, `ControllerWrappers.h`); -16 files, no public-name changes | **Done 2026-12-16** (steps 1-8, each bit-exact vs a seeded snapshot + targeted tests; Part 75); final full `run.py` green (Section 1) |
+| **MPC-PHI** - `DiscreteMPC`/`LPMPC` prediction matches the documented incremental model; reference preview added | **Done 2026-12-17** (Part 76); remaining MPC debt is item `MPC-DEBT` (Section 6) |
 | **Dynamic-inversion feedforward wrapper** (`control_strategies_deep_dive.md:443-456`) | **Open** - spec first under `superpowers/specs/`, then the `add-controller` checklist. Lifts the roadmap pause when it lands |
 
 ---
@@ -64,6 +65,11 @@ column text; the MATLAB study skip). Defender blocked nothing in this run. The p
 | 7 Python case studies | **10 / 10** |
 | 8 Status + report | tracker unchanged (22 / 3 / 6); `docs/report.html` - 2529 runs across 23 studies (incl. the MATLAB twin) |
 
+**Since then (sectioned, not a full `run.py` - owner instruction 2026-12-17):** the MPC-PHI merge
+`9b2ee87` (with `archive/` batches 1-7) was built in a Release tree and verified in chunks:
+184/184 targets, 22/22 test runners, smoke test, source scans, 185/185 executables, 154/154 Python
+examples, 10/10 Python case studies (Part 76). Expected output changes are listed in Part 76.
+
 **Toolchain of that run:** MSYS2 UCRT64 GCC 16.1.0, CMake 4.3.4, Ninja 1.13.2, conda
 `soft_robotics` Python 3.12.13; pybind11 v2.13.6 / Catch2 v3.5.4 / nlohmann_json v3.11.3 via
 FetchContent, Eigen 3.4 (system). First green run on GCC 16 / CMake 4 - no source changes were
@@ -77,14 +83,14 @@ repo's pre-move path (`Desktop/project/Controller-Toolbox`; rebuilt from scratch
 Judge by the `EXIT 0 - PASSED` lines and per-phase summaries. (Cosmetic: Differential Drive's
 OpenLoop row prints `Ks= nan` - a gain metric undefined for an open-loop controller.)
 
-**Structural counts** (from the working tree, 2026-12-16):
+**Structural counts** (from the working tree, 2026-12-17, after the MPC-PHI merge and `archive/`):
 
 | Suite | Count | How counted |
 |-------|-------|-------------|
-| `lib/` sources | **115 `.h` + 88 `.cpp`** (after LEAN; 125 + 94 at the baseline run) | `ls lib/*.h lib/*.cpp` (flat; `embedded/`, `hal/` excluded) |
+| `lib/` sources | **114 `.h` + 88 `.cpp`** (after LEAN and the `NetworkChannel.h` archive; 125 + 94 at the baseline run) | `ls lib/*.h lib/*.cpp` (flat; `embedded/`, `hal/` excluded) |
 | `IController` subclasses | **50** | distinct `class X ... : public IController` in `lib/` (older docs said 51) |
-| Catch2 `TEST_CASE()` | **574** | across 18 files with cases; `test_catch2_advanced.cpp` holds most |
-| C++ examples | **141** `examples/ex*.cpp` | all include only the umbrella `ControllerToolbox.h` |
+| Catch2 `TEST_CASE()` | **573** | 574 - 12 archived `[network]` + 11 from MPC-PHI; across 18 files with cases; `test_catch2_advanced.cpp` holds most |
+| C++ examples | **131** `examples/ex*.cpp` (ex131-ex140 archived) | all include only the umbrella `ControllerToolbox.h` |
 | Python examples | **154** `examples/python/ex*.py` | 157 `.py` incl. 3 helpers |
 | Case studies | **22 tracked, all Complete** (12 C++ + 10 Python); 9 unimplemented studies archived 2026-12-17 | `docs/case_study_status.md`; `common/` excluded by design |
 
@@ -452,7 +458,8 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | ID | Track | Description | Priority |
 |----|-------|-------------|----------|
 | **LEAN** | Algorithms | Behaviour-preserving `lib/` consolidation per the 2026-12-16 spec; old per-class headers removed (owner call). **Closed 2026-12-16** - final full `run.py` green (Section 1, Part 75) | - |
-| **MPC-PHI** | Algorithms | **Pre-existing modeling bug, found 2026-12-16 (LEAN step 2).** `DiscreteMPC` documents a cumulative incremental form (`u[k+j] = u[k+j-1] + du[k+j]`; its u-bounds use cumulative sums), but its `Phi` holds one-step *pulse* responses `C*A^(i-j)*B`. Direct simulation: prediction error 2.2e-16 for per-step pulses vs 0.24 for cumulative increments. For cumulative moves `Phi(i,j)` should be the step response `sum_{k<=i-j} C*A^k*B`. `LPMPC` copies the same construction. Closed-loop tracking still works (receding horizon applies only move 0), but predictions and the u-constraint tightening are inconsistent for `Nc > 1`. Fixing changes every MPC result - needs an owner decision, not part of LEAN. Guard test: `[mpc_prediction]`. **Owner decided 2026-12-16: fix to match the docs** - in progress on branch `fix/mpc-phi` (Part 76) | HIGH |
+| **MPC-PHI** | Algorithms | `DiscreteMPC`/`LPMPC` predicted with one-step pulses while documenting persistent moves. **Closed 2026-12-17** (merge `9b2ee87`, Part 76): step-response `Phi`, FISTA adaptive restart, `qpMaxIter` 500, new `computeRefPreview`; Active Suspension, SMISMO, Wind-Wave, Buck-boost and PCM MPCs retuned or remodelled. Guard tests `[mpc_prediction]`, `[mpc][preview]` | - |
+| **MPC-DEBT** | Algorithms | Left after MPC-PHI by owner decision (Part 76 item 7): Wind-Wave KoopmanMPC s01 +15.9%; untuned example weights `ex22_full_pipeline_robustness` (overshoot 5.3 -> 9.3%), `ex101_rl_mpc_stitching.py` (+21%), `ex65_mhe_mpc_dual.py`, `ex21_boiler_turbine_case_study` (+0.6%); MPC compute per step ~x2 (`realtime_all` 125 -> 241 us) | LOW |
 | **DEBT-DI** | Algorithms | Dynamic-inversion feedforward wrapper - last tech-debt item; lifts the roadmap pause (0.3) | MED |
 | **ALG-P4/P5** | Algorithms | 6 roadmap designs open: `DT2`, `DT3`, `RC2` (Phase 4, `RC2` last), `NC5`, `OC3`, `ML4` (Phase 5). Each needs its own spec under `superpowers/specs/` first (Part 70 decision). **Paused** until DEBT-DI lands | MED |
 | **C2** | Case studies | **Closed 2026-12-17 by archiving** (owner decision): the 3 Open placeholders (Dual-Arm IAUV Motion Planning, Residential Building Comfort SMPC, Underwater Glider Trajectory Tracking) and 6 Not started studies moved to `archive/case-study/`; their plant-to-controller guidance stays in `controller_selection_matrix.md` | - |
@@ -547,15 +554,16 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | 2026-12-16 | **One file per class *or per family*** (extends the `DiscreteSMC.h` / `TunerSuite.h` precedent); old per-class headers of merged families are removed, not forwarded; a feature flag is always a file boundary | Owner wants fewer small files; all examples use the umbrella header, so removal only touches lib internals, 3 binding/test includes, and docs |
 | 2026-12-16 | `*.bat`/`*.cmd` forced to CRLF via `.gitattributes` | An LF-only `compile.bat` (since 2026-09-03) made cmd.exe mis-parse it (`setlocal` -> `tlocal`), silently blocking every `run.py` since |
 | 2026-12-17 | **`archive/`** at the repo root holds retired material (shipped plans/specs, superseded reports, dead generated output); `docs/archived/` folded into it. Moved files keep their relative path under `archive/`; living docs are relinked, the history journal is not | Owner call: keep the working tree lean without deleting history. Running code (frozen tracks included) moves only by explicit decision, since it changes the build and `run.py` counts. Rules: [`archive/README.md`](../archive/README.md) |
+| 2026-12-17 | **MPC-PHI fixed to match the docs** (`Phi` = step response) rather than the docs changed to the pulse model; studies whose MPC regressed were retuned or remodelled one by one, never by loosening a test | Owner call 2026-12-16. The pulse model planned as if every move vanished after one sample |
+| 2026-12-17 | `DiscreteMPC::computeRefPreview` - a separately named method (not a `computeRef` overload: both would take an `Eigen::VectorXd`), row `i` = `r[k+1+i]`, short previews hold the last row (MATLAB `mpcmove` convention) | Owner call after four other PCM fixes failed; a known reference schedule needs preview |
 
 ---
 
 ## 8. Next Immediate Steps
 
-1. **MPC-PHI** - fix in progress on `fix/mpc-phi` (owner decision 2026-12-16): step-response
-   `Phi`, LPMPC slack bounds, FISTA adaptive restart, `MPCParams::qpMaxIter` 200 -> 500, Active
-   Suspension MPC redone; then a full `run.py`, Part 76, merge. LEAN is closed (Part 75). Then
-   LEAN-2 (approved plan: 11 family merges, FOPDT IMC rule, binary-size experiment).
+1. **LEAN-2** (approved plan: 11 family merges, FOPDT IMC rule unified on `StepResponseTuner`,
+   binary-size experiment) on a new branch from `chore/consolidate-2026-12`; record as Part 78.
+   MPC-PHI is closed (Part 76, merged 2026-12-17); `archive/` is Part 77.
 2. **DEBT-DI** - write the dynamic-inversion feedforward spec under `superpowers/specs/`, get owner
    approval, implement via the `add-controller` checklist, full `run.py`. Then delete the pause
    note at `ALGORITHM_ROADMAP_PHASE3.md:65`.
