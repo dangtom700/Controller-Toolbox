@@ -42,13 +42,13 @@ namespace ctrl {
  *
  * This is the classical single-shot fit behind MATLAB's `invfreqz`. It does not
  * iteratively reweight the residual (see Sanathanan-Koerner iteration in
- * `VectorFitting.h`, which fits only a real magnitude profile to real poles -
+ * `VectorFitting` (below), which fits only a real magnitude profile to real poles -
  * generalising it to a full complex-response fit is a deferred follow-up, see
  * `docs/algorithm_backlog.md`), so Levy's fit carries a known high-frequency
  * bias relative to SK/Vector-Fitting variants.
  *
  * @see Levy, "Complex curve fitting", IRE Trans. Automatic Control (1959).
- * @see VectorFitting.h for the SK-iteration / real-pole magnitude-fitting sibling.
+ * @see VectorFitting (below) for the SK-iteration / real-pole magnitude-fitting sibling.
  */
 
 /**
@@ -139,7 +139,7 @@ public:
  * `VectorFitting`'s real-pole/magnitude-only SK machinery (`VectorFitting::buildSKSystem`
  * is private and not applicable to a full complex-response, general num/den fit).
  *
- * @see FreqDomainIdentifier.h for the unweighted (iteration-0-equivalent) Levy fit.
+ * @see FreqDomainIdentifier (above) for the unweighted (iteration-0-equivalent) Levy fit.
  * @see archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md
  */
 
@@ -310,7 +310,7 @@ private:
  * Generalizes VectorFitting::fitMagnitude's real-pole/magnitude-only Sanathanan-Koerner loop to
  * (a) a full complex (magnitude+phase) target response and (b) complex-conjugate pole pairs, with
  * explicit pole/residue tracking - the one combination this codebase doesn't otherwise cover
- * (SKFit.h already fits a general complex response, but only ever returns polynomial
+ * (SKFit already fits a general complex response, but only ever returns polynomial
  * coefficients, not explicit pole locations).
  *
  * Basis convention matches TransferFunction's native form (H(zinv) = N(zinv)/D(zinv), D[0]=1,
@@ -321,8 +321,8 @@ private:
  *
  * @see Gustavsen & Semlyen, "Rational approximation of frequency domain responses by vector
  *      fitting," IEEE Trans. Power Del. 14(3), 1999.
- * @see VectorFitting.h for the real-pole/magnitude-only sibling this generalizes.
- * @see SKFit.h for the complex-response sibling (Phase 3 FD1) - same input, but returns only
+ * @see VectorFitting (above) for the real-pole/magnitude-only sibling this generalizes.
+ * @see SKFit (above) for the complex-response sibling (Phase 3 FD1) - same input, but returns only
  *      polynomial coefficients, no explicit pole/residue tracking.
  * @see archive/docs/superpowers/specs/2026-06-25-complex-vector-fit-design.md
  */

@@ -756,12 +756,12 @@ public:
  * - `FALLBACK` - tuner is not meaningful for this controller; default/zero parameters
  *                are returned, `result.success == false`, strong warning emitted.
  *
- * @note The hard compile-time errors (ControllerTraits `static_assert`) in
- *       ControllerTuner.h remain unchanged; they fire when calling typed template
+ * @note The hard compile-time errors (ControllerTraits `static_assert`) of the
+ *       typed tuners above remain unchanged; they fire when calling typed template
  *       wrappers such as `tuneFor<C>()`. TunerSuite takes a different path: it
  *       accepts a runtime CtrlKind tag and never blocks compilation.
  *
- * @see ControllerTuner.h for compile-time-safe typed wrappers.
+ * @see RelayAutoTuner, StepResponseTuner, ... (above) for the compile-time-safe typed wrappers.
  * @see Astrom & Hagglund, "Advanced PID Control" (2006).
  * @see Bryson & Ho, "Applied Optimal Control" (1975).
  * @see Gao, "Active Disturbance Rejection Control," ACC (2003).

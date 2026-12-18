@@ -317,7 +317,7 @@ private:
  *  compute() takes the plant output y (not the error), matching MRACController. The last
  *  layer of the supplied network must be Linear with a single output.
  *
- * @see MRACController.h (sigma-modification convention), NeuralControllers.h (ML1 core).
+ * @see MRACController above (sigma-modification convention), NeuralControllers.h (ML1 core).
  * @see docs/ALGORITHM_ROADMAP_PHASE3.md (ML2)
  */
 

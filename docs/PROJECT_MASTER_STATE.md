@@ -7,7 +7,7 @@
 > (`python tools/case_study_tracker.py`); this page defers to it and never lists studies by hand.
 
 **Project:** Discrete-Time Controller Toolbox (C++20 / Eigen / pybind11 / Catch2)
-**Latest Part:** 77 (Part 76 MPC-PHI fix + reference preview, Part 77 `archive/`, 2026-12-17). Part log: `docs/cumulative_bug_report.md`.
+**Latest Part:** 78 (LEAN-2: 12 more family files, one FOPDT IMC rule, GCC Release `-O2`, 2026-12-18; Part 77 `archive/`, 2026-12-17). Part log: `docs/cumulative_bug_report.md`.
 **Maintained by:** Claude Code. **Update cadence:** end of every major iteration (Section 9).
 
 ---
@@ -18,7 +18,7 @@
 
 | Track | State | Next item | Source of truth |
 |---|---|---|---|
-| **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | **LEAN-2** (LEAN and MPC-PHI closed, Parts 75-76), then the dynamic-inversion wrapper (last debt item), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), shipped specs in [`archive/docs/superpowers/specs/`](../archive/docs/superpowers/specs/) |
+| **Algorithms** | 26 of 32 roadmap designs shipped. **Roadmap paused** (owner note, `ALGORITHM_ROADMAP_PHASE3.md:65`) until tech debt is paid off - see 0.3. | The dynamic-inversion wrapper `DEBT-DI` (last debt item; LEAN, MPC-PHI and LEAN-2 closed, Parts 75, 76, 78), then roadmap `DT2` | [`ALGORITHM_ROADMAP_PHASE3.md`](ALGORITHM_ROADMAP_PHASE3.md), [`algorithm_backlog.md`](algorithm_backlog.md), shipped specs in [`archive/docs/superpowers/specs/`](../archive/docs/superpowers/specs/) |
 | **Case studies** | **22 tracked, all Complete** (12 C++ + 10 Python). The 3 placeholders and 6 never-started studies were archived 2026-12-17 (`archive/case-study/`) | New studies via the `add-case-study` skill | [`case_study_status.md`](case_study_status.md) (auto) |
 | **Packaging** | Part 74 done: `find_package`, `add_subdirectory`, `pip install .` all verified out-of-tree | Fix `CTRL_BUILD_EMBEDDED_ONLY` install (`EmbeddedControllers.h` reaches `../BasicPID.h`, `../BasicSMC.h`) | [`DOCUMENTATION.md` s.2.3](DOCUMENTATION.md) |
 | **Docs** | Guidebook rewritten 2026-10-05; status docs consolidated onto this page 2026-12-16 | Keep this page current (Section 9) | [`index.md`](index.md), [`controller_design_guidebook.md`](controller_design_guidebook.md) |
@@ -42,6 +42,7 @@ Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
 | Full `run.py` re-verification on the new toolchain (also closes fusion-plan Stage 4) | **Done 2026-12-16** - all 8 phases green (Section 1) |
 | **LEAN `lib/`** - shared `Numerics.h` (golden-section, log frequency grid, condensed MPC prediction, optimizer population init) + 5 family files (`Optimizers.h`, `ProcessModelIdentifier`, `NonlinearControllers`, `SignalConditioning`, `ControllerWrappers.h`); -16 files, no public-name changes | **Done 2026-12-16** (steps 1-8, each bit-exact vs a seeded snapshot + targeted tests; Part 75); final full `run.py` green (Section 1) |
 | **MPC-PHI** - `DiscreteMPC`/`LPMPC` prediction matches the documented incremental model; reference preview added | **Done 2026-12-17** (Part 76); remaining MPC debt is item `MPC-DEBT` (Section 6) |
+| **LEAN-2** - 12 more family files (`AdaptiveControllers`, `FaultTolerance`, `FeedforwardControllers`, `FrequencyDomainFit`, `GaussianProcessModels`, `NeuralControllers`, `NonlinearKalmanFilters`, `PeriodicControllers`; `SmithPredictor`, `HybridModel`, `GapMetric`, `ControllerTuner` absorb a sibling); `lib/` 202 -> 170 files; one FOPDT IMC rule; GCC Release `-O2` (`.pyd` -15.4%) | **Done 2026-12-18** (branch `chore/lean-2`, Part 78); every merge bit-exact vs a 2457-line hex snapshot; sectioned verification (Section 1) |
 | **Dynamic-inversion feedforward wrapper** (`control_strategies_deep_dive.md:443-456`) | **Open** - spec first under `superpowers/specs/`, then the `add-controller` checklist. Lifts the roadmap pause when it lands |
 
 ---
@@ -83,13 +84,13 @@ repo's pre-move path (`Desktop/project/Controller-Toolbox`; rebuilt from scratch
 Judge by the `EXIT 0 - PASSED` lines and per-phase summaries. (Cosmetic: Differential Drive's
 OpenLoop row prints `Ks= nan` - a gain metric undefined for an open-loop controller.)
 
-**Structural counts** (from the working tree, 2026-12-17, after the MPC-PHI merge and `archive/`):
+**Structural counts** (from the working tree, 2026-12-18, after LEAN-2):
 
 | Suite | Count | How counted |
 |-------|-------|-------------|
-| `lib/` sources | **114 `.h` + 88 `.cpp`** (after LEAN and the `NetworkChannel.h` archive; 125 + 94 at the baseline run) | `ls lib/*.h lib/*.cpp` (flat; `embedded/`, `hal/` excluded) |
+| `lib/` sources | **96 `.h` + 74 `.cpp`** (after LEAN-2; 114 + 88 after LEAN and the `NetworkChannel.h` archive; 125 + 94 at the baseline run) | `ls lib/*.h lib/*.cpp` (flat; `embedded/`, `hal/` excluded) |
 | `IController` subclasses | **50** | distinct `class X ... : public IController` in `lib/` (older docs said 51) |
-| Catch2 `TEST_CASE()` | **573** | 574 - 12 archived `[network]` + 11 from MPC-PHI; across 18 files with cases; `test_catch2_advanced.cpp` holds most |
+| Catch2 `TEST_CASE()` | **574** | 574 - 12 archived `[network]` + 11 from MPC-PHI + 1 LEAN-2 (FOPDT/StepResponseTuner IMC equivalence); across 18 files with cases; `test_catch2_advanced.cpp` holds most |
 | C++ examples | **131** `examples/ex*.cpp` (ex131-ex140 archived) | all include only the umbrella `ControllerToolbox.h` |
 | Python examples | **154** `examples/python/ex*.py` | 157 `.py` incl. 3 helpers |
 | Case studies | **22 tracked, all Complete** (12 C++ + 10 Python); 9 unimplemented studies archived 2026-12-17 | `docs/case_study_status.md`; `common/` excluded by design |
@@ -410,6 +411,7 @@ Controller Toolbox/
 | Bindings | pybind11, target `ctrl_toolbox` |
 | Test framework | Catch2 (v3) |
 | Toolchain last verified | MSYS2 UCRT64 GCC 16.1.0, CMake 4.3.4, Ninja 1.13.2 (2026-12-16, Section 1) |
+| Release optimisation | **`-O2`** with GCC since LEAN-2 (Part 78; `CTRL_RELEASE_O3=ON` restores `-O3`). Measured on GCC 16.1 UCRT64, median of 3 interleaved `bench_controllers` rounds: cp312 `ctrl_toolbox.pyd` 9,511,424 -> 8,046,592 bytes (-15.4%); hex snapshot (2457 lines) bit-identical; Catch2 435/435; MPC/QP rows worst +2.4%, geomean -7.9%. Rejected: `-ffunction-sections -fdata-sections` + `--gc-sections` (only -0.06% more on the `.pyd`, `libcontroller_toolbox.a` +19%). |
 | Build type | **Release** via `compile.bat` (`-DCMAKE_BUILD_TYPE=Release`). NOTE: `DiscreteHinf.cpp` requires Release on MinGW (Debug hits PE/COFF "too many sections" limit). |
 
 ### CMake key flags
@@ -421,6 +423,7 @@ CTRL_HAS_FUZZY             # FuzzyLogic
 CTRL_HAS_HINF              # DiscreteHinf
 CTRL_HAS_FUNCTION_APPROX   # FunctionApproximator
 CTRL_BUILD_BENCHMARKS      # benchmark/bench_controllers.cpp; OFF by default
+CTRL_RELEASE_O3            # OFF: GCC Release uses -O2 (Part 78); ON keeps CMake's -O3
 ```
 
 ### Critical parameter constraints
@@ -460,6 +463,7 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | **LEAN** | Algorithms | Behaviour-preserving `lib/` consolidation per the 2026-12-16 spec; old per-class headers removed (owner call). **Closed 2026-12-16** - final full `run.py` green (Section 1, Part 75) | - |
 | **MPC-PHI** | Algorithms | `DiscreteMPC`/`LPMPC` predicted with one-step pulses while documenting persistent moves. **Closed 2026-12-17** (merge `9b2ee87`, Part 76): step-response `Phi`, FISTA adaptive restart, `qpMaxIter` 500, new `computeRefPreview`; Active Suspension, SMISMO, Wind-Wave, Buck-boost and PCM MPCs retuned or remodelled. Guard tests `[mpc_prediction]`, `[mpc][preview]` | - |
 | **MPC-DEBT** | Algorithms | Left after MPC-PHI by owner decision (Part 76 item 7): Wind-Wave KoopmanMPC s01 +15.9%; untuned example weights `ex22_full_pipeline_robustness` (overshoot 5.3 -> 9.3%), `ex101_rl_mpc_stitching.py` (+21%), `ex65_mhe_mpc_dual.py`, `ex21_boiler_turbine_case_study` (+0.6%); MPC compute per step ~x2 (`realtime_all` 125 -> 241 us) | LOW |
+| **LEAN-2** | Algorithms | Family merges, IMC unification, binary-size experiment. **Closed 2026-12-18** (Part 78). Behaviour change: `FOPDTIdentifier::imcTuning` now uses `StepResponseTuner`'s IMC rule `Kp = (2tau+theta)/(2K(lambda+theta))` - about 17% lower Kp than the old Chien-Fruehauf form (`ex48_fopdt_identification.py` 0.7535 -> 0.6279); Ti, Td unchanged. `SOPDTIdentifier::imcTuning` unchanged. Not yet merged to `main` | - |
 | **DEBT-DI** | Algorithms | Dynamic-inversion feedforward wrapper - last tech-debt item; lifts the roadmap pause (0.3) | MED |
 | **ALG-P4/P5** | Algorithms | 6 roadmap designs open: `DT2`, `DT3`, `RC2` (Phase 4, `RC2` last), `NC5`, `OC3`, `ML4` (Phase 5). Each needs its own spec under `superpowers/specs/` first (Part 70 decision). **Paused** until DEBT-DI lands | MED |
 | **C2** | Case studies | **Closed 2026-12-17 by archiving** (owner decision): the 3 Open placeholders (Dual-Arm IAUV Motion Planning, Residential Building Comfort SMPC, Underwater Glider Trajectory Tracking) and 6 Not started studies moved to `archive/case-study/`; their plant-to-controller guidance stays in `controller_selection_matrix.md` | - |
@@ -555,15 +559,16 @@ Python import is flat: `import ctrl_toolbox as ctrl` -- no submodule hierarchy.
 | 2026-12-16 | `*.bat`/`*.cmd` forced to CRLF via `.gitattributes` | An LF-only `compile.bat` (since 2026-09-03) made cmd.exe mis-parse it (`setlocal` -> `tlocal`), silently blocking every `run.py` since |
 | 2026-12-17 | **`archive/`** at the repo root holds retired material (shipped plans/specs, superseded reports, dead generated output); `docs/archived/` folded into it. Moved files keep their relative path under `archive/`; living docs are relinked, the history journal is not | Owner call: keep the working tree lean without deleting history. Running code (frozen tracks included) moves only by explicit decision, since it changes the build and `run.py` counts. Rules: [`archive/README.md`](../archive/README.md) |
 | 2026-12-17 | **MPC-PHI fixed to match the docs** (`Phi` = step response) rather than the docs changed to the pulse model; studies whose MPC regressed were retuned or remodelled one by one, never by loosening a test | Owner call 2026-12-16. The pulse model planned as if every move vanished after one sample |
+| 2026-12-18 | **One FOPDT IMC rule** - `FOPDTIdentifier::imcTuning` adopts `StepResponseTuner`'s (`PIDTuningRule::IMC`) Kp; a Catch2 test pins both APIs to identical Kp/Ki/Kd. Each API keeps its own N, Kb and limit conventions | Owner call (LEAN-2): one rule name, one set of gains. The dropped form is the more aggressive published variant |
+| 2026-12-18 | **GCC Release builds use `-O2`**, not CMake's default `-O3`; opt-out `CTRL_RELEASE_O3`. Section garbage collection (`--gc-sections`) rejected | Measured (Section 4): `.pyd` -15.4%, results bit-identical, MPC/QP no slower. GC added 0.06%. Scoped to GCC, the only compiler measured |
 | 2026-12-17 | `DiscreteMPC::computeRefPreview` - a separately named method (not a `computeRef` overload: both would take an `Eigen::VectorXd`), row `i` = `r[k+1+i]`, short previews hold the last row (MATLAB `mpcmove` convention) | Owner call after four other PCM fixes failed; a known reference schedule needs preview |
 
 ---
 
 ## 8. Next Immediate Steps
 
-1. **LEAN-2** (approved plan: 11 family merges, FOPDT IMC rule unified on `StepResponseTuner`,
-   binary-size experiment) on a new branch from `chore/consolidate-2026-12`; record as Part 78.
-   MPC-PHI is closed (Part 76, merged 2026-12-17); `archive/` is Part 77.
+1. **Merge `chore/lean-2`** (Part 78) once the owner approves; it is verified in sections, not
+   by one full `run.py` (owner instruction 2026-12-17).
 2. **DEBT-DI** - write the dynamic-inversion feedforward spec under `superpowers/specs/`, get owner
    approval, implement via the `add-controller` checklist, full `run.py`. Then delete the pause
    note at `ALGORITHM_ROADMAP_PHASE3.md:65`.

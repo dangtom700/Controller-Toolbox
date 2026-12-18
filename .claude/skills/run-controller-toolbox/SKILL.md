@@ -137,7 +137,7 @@ conda run -n soft_robotics python tools/check_nan_guard.py
   `build/tests/test_catch2_advanced.exe "[smc]"`.
 - **An inherited `build/` directory may be configured `Debug`, not `Release`.** Check with
   `grep CMAKE_BUILD_TYPE build/CMakeCache.txt`. This repo's canonical config is
-  `-DCMAKE_BUILD_TYPE=Release` (`-O3 -DNDEBUG`, no `-g`). A `Debug` config compiles with `-g` and
+  `-DCMAKE_BUILD_TYPE=Release` (`-O2 -DNDEBUG` with GCC since Part 78 - `CTRL_RELEASE_O3=ON` for `-O3` - no `-g`). A `Debug` config compiles with `-g` and
   no optimization, and rebuilding a heavy Eigen-template translation unit (e.g. `lib/DiscreteHinf.cpp`)
   under `-g` overflows MinGW's assembler COFF section table:
   ```
@@ -146,7 +146,7 @@ conda run -n soft_robotics python tools/check_nan_guard.py
   ```
   with **no other diagnostic printed** - it looks like a silent/mysterious build failure. The fix
   is not a source change: reconfigure with `-DCMAKE_BUILD_TYPE=Release` (verified in this session -
-  the identical file compiles clean under `-O3 -DNDEBUG`, no `-g`).
+  the identical file compiles clean under Release `-O2` or `-O3` with `-DNDEBUG`, no `-g`).
 - **`bug_report.txt` can be a false positive on a fully-green run.** `run.py`'s report generator
   keyword-scans the log for failure words - and one of them is `nan`, which legitimately appears
   in the *passing* Phase 2 banner (`Phase 2 - NaN-guard scan` / `NaN-guard scan PASSED`). So a
