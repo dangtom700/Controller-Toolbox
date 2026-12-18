@@ -208,7 +208,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `DiscreteLeadLag` | DiscreteLeadLag.h | `compute(e)` |
 | `ExtremumSeeker` | ExtremumSeeker.h | `compute(J)` -- NOT error |
 | `SmithPredictor` | SmithPredictor.h | `compute(r - y)` |
-| `AdaptiveSmithPredictor` | AdaptiveSmithPredictor.h | `compute(r - y)` |
+| `AdaptiveSmithPredictor` | SmithPredictor.h | `compute(r - y)` |
 | `FeedbackLinearisation` | NonlinearControllers.h | `compute(e)` + `setState(x)` |
 | `MRACController` | MRACController.h | `compute(y_plant)` -- NOT error |
 | `RepetitiveController` | PeriodicControllers.h | `compute(e)` |

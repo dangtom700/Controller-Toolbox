@@ -66,7 +66,7 @@ Full inventory + sign conventions: `docs/DOCUMENTATION.md` (API reference) and t
   blend). This is the closest built-in to a "cascade/combiner" - there is no separate
   `Cascade` class; outer/inner loop composition is hand-wired in the case study's
   controller file (see Section 4) or via `ControllerStack::Additive`.
-- **`AdaptiveSmithPredictor`** (`lib/AdaptiveSmithPredictor.h`) - `SmithPredictor` +
+- **`AdaptiveSmithPredictor`** (`lib/SmithPredictor.h`) - `SmithPredictor` +
   online cross-correlation delay estimation.
 
 No `Cascade`, `Observer+SF` combinator class, or `TLCS` base class exists in `lib/` -

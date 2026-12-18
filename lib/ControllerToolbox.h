@@ -60,7 +60,7 @@
 #include "DiscreteMPC.h"      ///< MPC - condensed receding-horizon QP.
 #include "DiscreteLQR.h"      ///< LQR - DARE optimal gain, LQRAdapter.
 #include "ExtremumSeeker.h"   ///< ESC - perturbation-based extremum seeking.
-#include "SmithPredictor.h"   ///< Smith predictor - dead-time compensation.
+#include "SmithPredictor.h"        ///< SmithPredictor (integer / fractional dead-time compensation) + AdaptiveSmithPredictor (online delay estimation) - one family file.
 #include "DiscreteLeadLag.h"  ///< Lead / Lag / Lead-Lag - Tustin biquad compensator.
 #include "DiscreteSMC.h"      ///< SMC - first-order sliding mode, boundary layer.
 #include "DiscreteADRC.h"     ///< ADRC - ESO + PD, active disturbance rejection.
@@ -97,7 +97,6 @@
 #include "LPVSystemID.h"                ///< identifyLPV, identifyLPVFromIO, LPVModel - polynomial LPV system identification.
 #include "AutoGainScheduler.h"          ///< buildAutoGainScheduler, findEquilibrium, OperatingPoint - automated gain-scheduling pipeline.
 #include "NonlinearMPC.h"               ///< NonlinearMPC - RTI-based NMPC with time-varying condensed QP (Diehl 2005).
-#include "AdaptiveSmithPredictor.h"     ///< AdaptiveSmithPredictor - SmithPredictor with online cross-correlation delay estimation.
 #include "AutoTuner.h"                  ///< AutoTuner - CMA-ES black-box optimizer for controller parameter tuning.
 #include "ControllerWrappers.h"       ///< AntiWindupWrapper (conditioning technique, Hanus 1987), ComputationalDelayWrapper (one-sample actuator delay, G3), EventTriggeredWrapper (deadband-triggered recompute).
 #include "TubeMPC.h"                    ///< TubeMPC - robust MPC with mRPI tube for bounded additive disturbances (Mayne 2005).

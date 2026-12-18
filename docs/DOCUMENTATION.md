@@ -909,7 +909,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Algorithm:** linearise along warm-started trajectory, build time-varying condensed QP (Theta matrix), solve via FISTA. Theta built with `Phi = Phi * A_list[k]` (right-multiply, k descending from j to 0).
 - **Note:** `lastOutput()` is NOT a virtual override.
 
-#### `AdaptiveSmithPredictor` ([AdaptiveSmithPredictor.h](../lib/AdaptiveSmithPredictor.h)) *Part 22*
+#### `AdaptiveSmithPredictor` ([SmithPredictor.h](../lib/SmithPredictor.h)) *Part 22*
 - **Purpose:** SmithPredictor with online dead-time estimation via cross-correlation `R_uy(tau) = sum u[k-tau]*y[k]`. Rebuilds SP when delay estimate changes.
 - **Params:** `AdaptiveSPParams {maxDelaySteps, estimateInterval, bufferLen}`.
 - **Usage:** `setPlantOutput(y)` before `compute(r-y)` each step (if not called, uses `y approx= -error` for r=0 regulation).

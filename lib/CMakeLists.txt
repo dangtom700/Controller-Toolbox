@@ -49,7 +49,6 @@ set(CTRL_CORE_SOURCES
     GapMetric.cpp
     LPVSystemID.cpp
     NonlinearMPC.cpp
-    AdaptiveSmithPredictor.cpp
     TubeMPC.cpp
     ParticleFilter.cpp
     IterativeLearningControl.cpp
