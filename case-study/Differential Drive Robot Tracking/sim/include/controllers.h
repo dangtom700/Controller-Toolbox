@@ -270,7 +270,7 @@ private:
 //                  with-momentum weight updates. Study-local because ctrl::FuzzySystem fixes
 //                  rule weights at addRule() and exposes no mutator, and
 //                  ctrl::NNAdaptiveController has no Gaussian/RBF activation
-//                  (lib/NeuralNetworkController.h:38).
+//                  (lib/NeuralControllers.h:53).
 //     - u2SMC    : ctrl::AdaptiveSMC with c_de = 0 and input e2 + 0.8*e3, giving the paper's
 //                  s = e2 + 0.8 e3, u = -K*sat(s/Phi) and its adaptive Ks verbatim.
 //     - DOB      : first-order dhat' = L*(y - yhat) plus a gamma-filtered clamp.

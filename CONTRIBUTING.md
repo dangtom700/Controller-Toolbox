@@ -66,7 +66,11 @@ remaining manual steps below since they touch shared files the script doesn't ow
   sibling of an existing family, add it to that family file instead of creating a new pair:
   `Optimizers.h` (derivative-free tuners), `ProcessModelIdentifier.{h,cpp}` (step-response
   models), `NonlinearControllers.{h,cpp}`, `SignalConditioning.{h,cpp}`, `ControllerWrappers.h`
-  (IController decorators); precedent `DiscreteSMC.h`, `TunerSuite.h`. A `CTRL_ENABLE_*` feature
+  (IController decorators), and the LEAN-2 families `AdaptiveControllers`, `FaultTolerance`,
+  `FeedforwardControllers`, `FrequencyDomainFit`, `GaussianProcessModels`, `NeuralControllers`,
+  `NonlinearKalmanFilters` (`CTRL_ENABLE_ADVANCED_KALMAN`), `PeriodicControllers`,
+  `SmithPredictor`, `HybridModel`, `GapMetric` (all `.{h,cpp}`); precedent `DiscreteSMC.h`,
+  `ControllerTuner.h` (also holds `TunerSuite`). A `CTRL_ENABLE_*` feature
   flag is always a file boundary - never mix flagged and unflagged classes in one file.
   Shared numerical helpers (golden section, frequency grids, MPC prediction matrices, population
   init) live in `lib/Numerics.h` - reuse them instead of adding another file-local copy.

@@ -23,13 +23,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Workflow-wide environment.
-env:
-  # Force JS actions (checkout/upload-artifact/cache, still shipping a Node 20
-  # runtime) onto Node 24, clearing the deprecation warnings. Becomes the runner
-  # default on 2026-06-16; this opt-in is redundant after that, harmless before.
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-
 jobs:
   # ===========================================================================
   # GATE: fast Linux-only compile + ctest before spending runner quota on the
@@ -226,7 +219,7 @@ jobs:
           retention-days: 30
 
       # ── ASAN/UBSAN (linux-x86_64 only) ────────────────────────────────
-      # The Debug+ASan build recompiles all ~155 targets with unstripped debug
+      # The Debug+ASan build recompiles every target with unstripped debug
       # symbols and sanitizer instrumentation (much larger objects/binaries than
       # the preceding Release build/build_py). GitHub-hosted ubuntu-latest only
       # has ~14GB free, and by this point the runner already holds the finished

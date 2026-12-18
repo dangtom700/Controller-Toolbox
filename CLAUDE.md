@@ -69,6 +69,7 @@ conda run -n soft_robotics -- python bindings/smoke_test.py
   `CTRL_ENABLE_HINF`, `CTRL_ENABLE_SUBSPACE`, `CTRL_ENABLE_FUZZY`, `CTRL_ENABLE_FUNCTION_APPROX`,
   `CTRL_ENABLE_ADVANCED_KALMAN`. Build-mode flags (root): `CTRL_BUILD_EMBEDDED_ONLY`,
   `CTRL_FETCH_EIGEN_IF_MISSING`, `CTRL_BUILD_PYTHON_BINDINGS`, `CTRL_BUILD_BENCHMARKS`,
+  `CTRL_RELEASE_O3` (OFF: GCC Release builds use `-O2`, not CMake's default `-O3` - Part 78),
   `CTRL_BUILD_TESTS` (gates tests/examples/scripts/case-study + nlohmann_json; defaults ON only
   when this repo is the top-level project, and pyproject.toml / the vcpkg port force it OFF).
 - **Using the library elsewhere** (install + `find_package`, `add_subdirectory`, `pip install`):
@@ -82,7 +83,7 @@ conda run -n soft_robotics -- python bindings/smoke_test.py
 
 **WARNING - the conventional `include/`, `src/`, `python/` directories do NOT exist here.** Map:
 
-- `lib/` - **flat** core engine; one file per class **or per family** - `lib/ClassName.{h,cpp}`, or a family file such as `Optimizers.h`, `NonlinearControllers.{h,cpp}`, `ControllerWrappers.h` (no subpackages, ~200 files). `[Ref: lib/]`
+- `lib/` - **flat** core engine; one file per class **or per family** - `lib/ClassName.{h,cpp}`, or a family file such as `Optimizers.h`, `NonlinearControllers.{h,cpp}`, `ControllerWrappers.h` (no subpackages, ~170 files). `[Ref: lib/]`
   - `lib/embedded/` - header-only, no-Eigen, no-virtual MCU subset (`DiscreteIntegrator`, `FixedRateFilter`, `RingBuffer`, umbrella `EmbeddedControllers.h`). `BasicPID.h`/`BasicSMC.h` live in `lib/` itself and `EmbeddedControllers.h` reaches them via `../` - so `CTRL_BUILD_EMBEDDED_ONLY`'s install (which copies only `lib/embedded/`) is currently incomplete.
   - `lib/hal/` - hardware abstraction (`ISensor`/`IActuator`/`ITimer`/`IScheduler`, Sim*/Safe*, FreeRTOS/Zephyr schedulers).
   - `lib/ControllerToolbox.h` - umbrella include; `lib/Features.h` - runtime feature registry (`ctrl.features()`).

@@ -11,7 +11,7 @@
  * loop is reconfigured onto the backup controller, individual steps can keep flickering between
  * SensorBias/SensorNoise/ActuatorLoss as the still-oscillating closed loop's residual statistics
  * vary - FTCSupervisor::compute() already ignores any classification with no registered response
- * rather than reconfiguring on every flicker (see FTCSupervisor.cpp), so the *active controller*
+ * rather than reconfiguring on every flicker (see FaultTolerance.cpp), so the *active controller*
  * stays latched on the backup. This example checks that reliably-true property (the supervisor
  * detects the fault at least once and latches onto the healthy backup, with a bounded/stable
  * trajectory throughout), not that every single step classifies identically.

@@ -2,7 +2,7 @@
 ex27 - Nelder-Mead Optimisation of PID via ISE
 ================================================
 Goal     : Implement the same Nelder-Mead simplex (alpha=1, gamma=2, rho=0.5, sigma=0.5)
-           used in lib/TunerSuite.cpp and optimise PID gains to minimise ISE
+           used in lib/ControllerTuner.cpp and optimise PID gains to minimise ISE
            on the closed-loop step response. Verify the optimised ISE is lower
            than the initial-guess ISE.
 
@@ -44,7 +44,7 @@ def cost_ise(params):
         y[k] = ss_step(plant, u)
     return ise(1.0 - y, Ts)
 
-# Nelder-Mead (matches C++ TunerSuite.cpp parameters)
+# Nelder-Mead (matches C++ ControllerTuner.cpp parameters)
 def nelder_mead(f, x0, bounds, max_evals=300, tol=1e-5):
     alpha, gamma, rho, sigma = 1.0, 2.0, 0.5, 0.5
     n = len(x0)

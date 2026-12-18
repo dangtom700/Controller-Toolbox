@@ -7,12 +7,11 @@
 #include "IterativeLearningControl.h"
 #include "SINDy.h"
 #include "KoopmanEDMD.h"
-#include "L1AdaptiveController.h"
+#include "AdaptiveControllers.h"
 #include "CBFSafetyFilter.h"
-#include "GaussianProcess.h"
-#include "GPResidualModel.h"
+#include "GaussianProcessModels.h"
 #include "EchoStateNetwork.h"
-#include "NeuralPID.h"
+#include "NeuralControllers.h"
 #include "CEMController.h"
 #include "DynaController.h"
 #include "ScenarioMPC.h"
@@ -20,7 +19,6 @@
 #include "Optimizers.h"
 #include "HybridModel.h"
 #include "HybridMPC.h"
-#include "HybridModelTrainer.h"
 
 namespace py = pybind11;
 

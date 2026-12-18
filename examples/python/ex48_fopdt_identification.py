@@ -94,7 +94,8 @@ def imc_tuning(K, tau, theta, lambda_c, pi_only=False):
     """Return PID parameters from IMC tuning rules."""
     Ti = tau + 0.5 * theta
     Td = 0.0 if pi_only else (tau * theta) / (2.0 * tau + theta)
-    Kp = Ti / (K * (lambda_c + 0.5 * theta))
+    # Same IMC rule as C++ FOPDTIdentifier::imcTuning / StepResponseTuner IMC (LEAN-2, Part 78).
+    Kp = (2.0 * tau + theta) / (2.0 * K * (lambda_c + theta))
     Ki = Kp / Ti if Ti > 1e-12 else 0.0
     Kd = Kp * Td
     return {"Kp": Kp, "Ki": Ki, "Kd": Kd, "Ti": Ti, "Td": Td}

@@ -60,17 +60,15 @@
 #include "DiscreteMPC.h"      ///< MPC - condensed receding-horizon QP.
 #include "DiscreteLQR.h"      ///< LQR - DARE optimal gain, LQRAdapter.
 #include "ExtremumSeeker.h"   ///< ESC - perturbation-based extremum seeking.
-#include "SmithPredictor.h"   ///< Smith predictor - dead-time compensation.
+#include "SmithPredictor.h"        ///< SmithPredictor (integer / fractional dead-time compensation) + AdaptiveSmithPredictor (online delay estimation) - one family file.
 #include "DiscreteLeadLag.h"  ///< Lead / Lag / Lead-Lag - Tustin biquad compensator.
 #include "DiscreteSMC.h"      ///< SMC - first-order sliding mode, boundary layer.
 #include "DiscreteADRC.h"     ///< ADRC - ESO + PD, active disturbance rejection.
 #include "KalmanFilter.h"     ///< Kalman filter - optimal linear state estimator.
 #include "DiscreteLQG.h"      ///< LQG - LQR + Kalman (output-feedback optimal).
 #include "ControllerTraits.h" ///< Compile-time controller \leftrightarrow tuner compatibility metadata.
-#include "ControllerTuner.h"  ///< RelayAutoTuner, StepResponseTuner, LQRWeightTuner, MPCHorizonTuner,
-                              ///<   ZieglerNicholsTuner, CohenCoonTuner, LoopShapingTuner, KalmanWeightTuner.
+#include "ControllerTuner.h"       ///< RelayAutoTuner, StepResponseTuner, LQR/MPC/Kalman weight tuners, ZN/Cohen-Coon/loop-shaping (compile-time tuneFor<C>) + TunerSuite (runtime CtrlKind facade) - one family file, both APIs kept.
 #include "ControllerStack.h"  ///< Supervisory / Additive / Weighted controller stacks.
-#include "TunerSuite.h"       ///< All tuning methods (runtime soft-warning dispatch, Nelder-Mead).
 #include "MetricsAnalyzer.h"  ///< Time-domain step-response metric extraction.
 #include "SystemAnalysis.h"   ///< Frequency-domain and stability analysis.
 // #include "hal/HAL.h"          ///< ISensor, IActuator, SimPlant, SimSensor, SimActuator, SafeSensor, StdTimer.
@@ -80,25 +78,23 @@
 #include "SelfTuningRegulator.h"          ///< SelfTuningRegulator - RLS-driven minimum-variance/pole-placement STR (Phase 3 OC1).
 #include "MLEIdentifier.h"                ///< MLEIdentifier - batch MLE/MAP ARX identification, Gaussian/Laplace noise (Phase 3 SI1).
 #include "SetMembershipEstimator.h"       ///< SetMembershipEstimator - bounded-error ellipsoidal state estimation (Phase 3 EF2).
-#include "RepetitiveController.h"         ///< RC  - plug-in periodic disturbance/reference cancellation.
+#include "PeriodicControllers.h"   ///< ResonantController (single-harmonic internal-model corrector; composes via ControllerStack(Additive)) + RepetitiveController (plug-in periodic disturbance/reference cancellation) - one family file.
 #include "GeneralizedPredictiveControl.h" ///< GPC - velocity-form MPC with reference trajectory (CARIMA).
 #include "GradientProjectionQP.h"         ///< Shared gradient-projection solver used by MPC and GPC.
 #include "ProcessModelIdentifier.h"       ///< FOPDTIdentifier (K, tau, theta) + SOPDTIdentifier (K, tau1, tau2, theta) step-response identification with IMC-PID tuning.
-#include "FeedforwardController.h"        ///< Feedforward - G_ff(z)*r, combinable with feedback via ControllerStack.
+#include "FeedforwardControllers.h" ///< FeedforwardController (state-space reference prefilter, header-only) + TwoDOFController (feedback trim + (r,d) feedforward map, shared saturation/anti-windup) + LearningFeedforwardController (ILC-learned feedforward across trials) - one family file.
 #include "MovingHorizonEstimator.h"       ///< MHE - moving horizon state estimator (condensed QP, box constraints on process noise).
 #include "LinearisationHelper.h"         ///< jacobianX/U, lineariseAtPoint - numerical Jacobians and ZOH linearisation at operating point.
 #include "NonlinearControllers.h"         ///< FeedbackLinearisationController (exact FL, rel. degree 1), BacksteppingController (NC1), PassivityBasedController (PD+, NC2), CLFController (Sontag, NC4), NonlinearIMC (NC3).
 #include "HammersteinWienerIdentifier.h" ///< HammersteinWienerIdentifier - Hammerstein/Wiener structured nonlinear ID (Phase 3 SI5).
-#include "MRACController.h"              ///< MRAC - Lyapunov-based MRAC with sigma-modification and parameter projection.
+#include "AdaptiveControllers.h"   ///< MRACController (Lyapunov MRAC, sigma-mod + projection) + L1AdaptiveController (bounded-transient, LP filter) + NNAdaptiveController (online output-weight adaptation over NeuralNetworkController) - one family file.
 #include "BalancedTruncation.h"          ///< balancedTruncate, suggestOrder - H-infinity-bounded model order reduction.
 #include "ZeroPhaseTrackingFilter.h"     ///< designZPETC, transmissionZeros - causal zero-phase feedforward prefilter.
 #include "GainScheduledController.h"    ///< GainScheduledController - p-scheduled IController wrapper (LinearBlend / NearestNeighbor).
-#include "GapMetric.h"                  ///< nuGap, nuGapMatrix, chordalDist, freqResponseGrid - nu-gap metric for gain scheduling.
-#include "LinearModelCluster.h"         ///< clusterByGap, suggestGapThreshold, ClusterResult - nu-gap agglomerative clustering.
+#include "GapMetric.h"             ///< Vinnicombe nu-gap metric (nuGap, nuGapMatrix) + gap-based model clustering (clusterByGap, suggestGapThreshold) - one family file.
 #include "LPVSystemID.h"                ///< identifyLPV, identifyLPVFromIO, LPVModel - polynomial LPV system identification.
 #include "AutoGainScheduler.h"          ///< buildAutoGainScheduler, findEquilibrium, OperatingPoint - automated gain-scheduling pipeline.
 #include "NonlinearMPC.h"               ///< NonlinearMPC - RTI-based NMPC with time-varying condensed QP (Diehl 2005).
-#include "AdaptiveSmithPredictor.h"     ///< AdaptiveSmithPredictor - SmithPredictor with online cross-correlation delay estimation.
 #include "AutoTuner.h"                  ///< AutoTuner - CMA-ES black-box optimizer for controller parameter tuning.
 #include "ControllerWrappers.h"       ///< AntiWindupWrapper (conditioning technique, Hanus 1987), ComputationalDelayWrapper (one-sample actuator delay, G3), EventTriggeredWrapper (deadband-triggered recompute).
 #include "TubeMPC.h"                    ///< TubeMPC - robust MPC with mRPI tube for bounded additive disturbances (Mayne 2005).
@@ -106,13 +102,10 @@
 #include "IterativeLearningControl.h"   ///< ILC  - P-type, D-type and norm-optimal iterative learning control (Bristow 2006).
 #include "SINDy.h"                      ///< SINDy - sparse identification of nonlinear dynamics (Brunton 2016); STLS regression.
 #include "KoopmanEDMD.h"                ///< Koopman/EDMD - Extended Dynamic Mode Decomposition; linear lifting for nonlinear MPC/LQR.
-#include "L1AdaptiveController.h"       ///< L1 Adaptive - bounded-transient adaptive control with LP filter (Hovakimyan 2010).
 #include "CBFSafetyFilter.h"            ///< CBF - Control Barrier Function safety filter; 1-QP wrapper for any IController (Ames 2017).
-#include "GaussianProcess.h"            ///< GP - Gaussian Process Regression; SE kernel, Cholesky inference, fixed-budget online.
+#include "GaussianProcessModels.h" ///< GaussianProcess (SE-kernel GPR, Cholesky, fixed-budget online) + GPResidualModel (GP model-plant mismatch, corrected prediction + variance) + GPMPC (GP-uncertainty input-bound tightening for NonlinearMPC) - one family file.
 #include "EchoStateNetwork.h"           ///< ESN - Echo State Network; random reservoir, ridge-regression readout (Jaeger 2001).
-#include "NeuralPID.h"                  ///< NeuralPID - online neural network adapts Kp/Ki/Kd via backprop through linearised plant.
-#include "NeuralNetworkController.h"    ///< NeuralNetworkController - generic feedforward NN, fixed forward pass (Phase 3 ML1).
-#include "NNAdaptiveController.h"       ///< NNAdaptiveController - Lyapunov-stable online output-weight adaptation over ML1 (Phase 3 ML2).
+#include "NeuralControllers.h"     ///< NeuralNetworkController (fixed feedforward forward pass, Phase 3 ML1) + NeuralPID (online neural gain adaptation) - one family file.
 #include "NARMAXIdentifier.h"           ///< NARMAXIdentifier - polynomial NARMAX ID via orthogonal forward regression (Phase 3 SI4).
 #include "CEMController.h"              ///< CEM-MPC - Cross-Entropy Method MPC; derivative-free stochastic rollout optimisation.
 #include "DeePC.h"                      ///< DeePC - Data-Enabled Predictive Control; Hankel + ADMM, no system ID needed (Coulson 2019).
@@ -122,46 +115,34 @@
 #include "Optimizers.h"                 ///< GeneticAlgorithm (BLX-alpha GA), ParticleSwarmOptimizer (Clerc-Kennedy PSO), DifferentialEvolution (DE/rand/1/bin), NelderMead (simplex) - one family file.
 #include "NSGA2.h"                      ///< NSGA2 - multi-objective (Pareto) evolutionary optimizer (Phase 3 MO1).
 #include "ConstrainedTuning.h"          ///< tuneConstrained - exterior-penalty nonlinear-constraint wrapper for any CostFn optimizer (Phase 3 MO3).
-#include "FaultClassifier.h"            ///< FaultClassifier - heuristic fault-type classifier over rolling residual statistics (Phase 3 DT4).
-#include "FTCSupervisor.h"              ///< FTCSupervisor - reconfigures a ControllerStack's active entry on classified fault (Phase 3 DT4).
+#include "FaultTolerance.h"        ///< MismatchDetector (CUSUM on estimator innovations, header-only) + FaultClassifier (sensor bias/noise, actuator loss/stuck) + FTCSupervisor (fault-driven switching of a Supervisory ControllerStack) - one family file.
 #include "ControllerMonitor.h"          ///< ControllerMonitor - CUSUM + EWMA SPC charts on live controller output or onState channels (M3/SPC).
 #include "GreyBoxEstimator.h"           ///< GreyBoxEstimator - nonlinear param estimation via Levenberg-Marquardt for user-supplied ODE f(x,u,p) (E1).
-#include "GPResidualModel.h"            ///< GPResidualModel - learn model-plant mismatch epsilon=y_true-y_model as GP; risk-aware MPC correction (E3).
-#include "HybridModel.h"               ///< HybridModel - plant combining physical ODE (RK4) + data-driven state correction f_data(x,u) (H1).
+#include "HybridModel.h"           ///< HybridModel (physics + learned residual, RK4) + HybridModelTrainer (Ridge / GP / ESN residual fitting) - one family file.
 #include "HybridMPC.h"                 ///< HybridMPC - NonlinearMPC variant using HybridModel; online ridge-regression data update every N steps (H2).
-#include "GPMPC.h"                     ///< GPMPC - GP-uncertainty-aware input-bound tightening for NonlinearMPC (ML3).
-#include "HybridModelTrainer.h"        ///< HybridModelTrainer - off-line trainer for f_data: Ridge / GP marginal / ESN cross-validation (H4).
-#include "VectorFitting.h"             ///< VectorFitting - SK iterative rational magnitude fitting; used by DiscreteHinf::solveMuSyn (T3 full DK-iteration).
+#include "FrequencyDomainFit.h"    ///< FreqDomainIdentifier (Levy LS) + SKFit (Sanathanan-Koerner) + VectorFitting (real-pole magnitude fit) + ComplexVectorFit (complex-pair vector fitting) - one family file.
 #include "BasicPID.h"                  ///< BasicPID<Scalar> - header-only template PID for embedded/float targets; no virtual dispatch, no Eigen (M4).
 #include "BasicSMC.h"                  ///< BasicSMC<Scalar> - header-only template SMC for embedded/float targets; no virtual dispatch, no Eigen (M4).
-#include "MismatchDetector.h"          ///< MismatchDetector - CUSUM on KF/MHE innovation for real-time model-plant mismatch detection (D1).
 #include "RobustnessAnalysis.h"        ///< RobustnessAnalysis - Monte-Carlo closed-loop robustness: spawn perturbed plants, aggregate stability/margin/sensitivity stats (Robustness Phase 1).
 #include "MuAnalysis.h"                ///< MuAnalysis - structured singular value (mu) D-scaling upper bound, peakMu, robustStabilityRadius (Robustness Phase 3).
 #include "LFTSystem.h"                 ///< LFTSystem - general multi-block LFT/Delta channel-gather for mu-analysis (Phase 3 RC1).
 #include "WorstCaseSearch.h"           ///< WorstCaseSearch - CMA-ES worst-case parameter search over plant uncertainty (Robustness Phase 4).
 #include "LyapunovRobustness.h"        ///< LyapunovRobustness - common quadratic Lyapunov function for polytopic uncertainty (Robustness Phase 5).
-#include "FreqDomainIdentifier.h"      ///< FreqDomainIdentifier - Levy's method frequency-domain system identification (Phase 4 Iteration 2).
-#include "ResonantController.h"       ///< ResonantController - single-harmonic internal-model corrector; composes via ControllerStack(Additive).
 #include "SignalConditioning.h"       ///< NotchFilter (biquad notch, Bristow-Johnson cookbook) + PhaseLockedLoop (SOGI-PLL phase/frequency estimator); no IController base.
 #include "CorrelationID.h"            ///< CorrelationID - cross-correlation impulse-response identification (Phase 3 SI2).
-#include "SKFit.h"                    ///< SKFit - Sanathanan-Koerner-reweighted complex-response fitting (Phase 3 FD1).
-#include "ComplexVectorFit.h"        ///< ComplexVectorFit - complex-conjugate-pole Vector Fitting (Phase 3 FD2).
 #include "ValueIterationSolver.h"    ///< ValueIterationSolver - grid-based dynamic programming / value iteration (Phase 4 OC2).
 #include "LPSolver.h"                ///< LPSolver - two-phase simplex for bounded-variable LPs (Phase 3 OC4).
 #include "LPMPC.h"                   ///< LPMPC - SISO L1-cost linear MPC solved via LPSolver per step (Phase 3 OC4).
 #include "CodeGenC.h"                ///< CodeGenC - flat C99 code generation for a single tuned, step-based controller (Phase 4 DT1).
 #include "CascadeController.h"       ///< CascadeController - series inner/outer composition; outer output becomes the inner setpoint.
 #include "DisturbanceObserverController.h" ///< DisturbanceObserverController - Q-filter DOB wrapping any IController (Ohishi 1987).
-#include "TwoDOFController.h"        ///< TwoDOFController - functional feedforward + feedback trim (2-DOF structure).
-#include "LearningFeedforwardController.h" ///< LearningFeedforwardController - two-phase ILC layered on a nominal feedback loop.
 
 // Optional modules - controlled by CTRL_ENABLE_* cmake options (all ON by default).
 // When building without CMake, define CTRL_HAS_* manually to enable the relevant headers,
 // or define CTRL_DISABLE_* (legacy) to suppress them.
 
 #if defined(CTRL_HAS_ADVANCED_KALMAN) || (!defined(CTRL_DISABLE_ADVANCED_KALMAN))
-#include "ExtendedKalmanFilter.h"          ///< EKF - nonlinear state estimation (analytical/numerical Jacobians).
-#include "UnscentedKalmanFilter.h"         ///< UKF - sigma-point nonlinear estimation (no Jacobians).
+#include "NonlinearKalmanFilters.h" ///< ExtendedKalmanFilter (analytical/numerical Jacobians, DAE projection) + UnscentedKalmanFilter (sigma-point, no Jacobians) - one family file.
 #include "RecursiveGreyBoxEstimator.h"     ///< RecursiveGreyBoxEstimator - online param tracking via augmented-state UKF (E2).
 #endif
 

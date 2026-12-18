@@ -285,14 +285,14 @@ cmake --build build --target docs
 | [DiscreteLeadLag.h](../lib/DiscreteLeadLag.h) | Tustin-discretised lead-lag biquad |
 | [SmithPredictor.h](../lib/SmithPredictor.h) | Dead-time compensator wrapper (integer + fractional Pade delay) |
 | [ExtremumSeeker.h](../lib/ExtremumSeeker.h) | Perturbation-based ESC |
-| [RepetitiveController.h](../lib/RepetitiveController.h) | Internal-model repetitive control (IMP with Q-filter) |
-| [FeedforwardController.h](../lib/FeedforwardController.h) | Static / dynamic feedforward (reference model + gain) |
+| [PeriodicControllers.h](../lib/PeriodicControllers.h) | Internal-model repetitive control (IMP with Q-filter) |
+| [FeedforwardControllers.h](../lib/FeedforwardControllers.h) | Static / dynamic feedforward (reference model + gain) |
 | [GeneralizedPredictiveControl.h](../lib/GeneralizedPredictiveControl.h) | GPC (CARIMA predictor, RLS online adaptation, `setPlant()`) |
 | [DiscreteHinf.h](../lib/DiscreteHinf.h) | H-infinity (gamma iteration, mixed sensitivity) + mu-synthesis DK-iteration |
 | [FuzzyLogic.h](../lib/FuzzyLogic.h) | Mamdani/TS inference engine, `FuzzyPD`, `FuzzyPID`, `FuzzySupervisor` |
 | [KalmanFilter.h](../lib/KalmanFilter.h) | Standalone linear Kalman filter (predict / update / step) |
-| [ExtendedKalmanFilter.h](../lib/ExtendedKalmanFilter.h) | EKF with user-supplied Jacobians or numerical differentiation |
-| [UnscentedKalmanFilter.h](../lib/UnscentedKalmanFilter.h) | UKF with scaled sigma-point parametrisation (alpha, beta, kappa) |
+| [NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h) | EKF with user-supplied Jacobians or numerical differentiation |
+| [NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h) | UKF with scaled sigma-point parametrisation (alpha, beta, kappa) |
 | [MovingHorizonEstimator.h](../lib/MovingHorizonEstimator.h) | MHE via condensed QP; box constraints on process noise |
 | [ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h) | FOPDT step-response identification (graphical + golden-section) |
 | [ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h) | SOPDT step-response identification + Rivera 1986 IMC-PID tuning |
@@ -302,7 +302,7 @@ cmake --build build --target docs
 | [GradientProjectionQP.h](../lib/GradientProjectionQP.h) | Projected gradient QP solver (shared by MPC, GPC, MHE) |
 | [ControllerStack.h](../lib/ControllerStack.h) | Supervisory / Additive / Weighted composition |
 | [ControllerTuner.h](../lib/ControllerTuner.h) | Per-family tuners (Relay, FOPDT, Bryson, MPC, ...) |
-| [TunerSuite.h](../lib/TunerSuite.h) | Unified runtime-dispatched tuner with soft warnings |
+| [ControllerTuner.h](../lib/ControllerTuner.h) | Unified runtime-dispatched tuner with soft warnings |
 | [ControllerTraits.h](../lib/ControllerTraits.h) | Compile-time traits for tuner <-> controller compatibility |
 | [MetricsAnalyzer.h](../lib/MetricsAnalyzer.h) | Time-domain step-response metrics |
 | [SystemAnalysis.h](../lib/SystemAnalysis.h) | Poles, margins, H-infinity norm, Lyapunov |
@@ -675,14 +675,14 @@ SISO TF -> controllable canonical SS conversion.
 - **Methods:** `currentEstimate()` -> integrator state theta.
 - **Convergence:** ESC does not declare convergence; user must implement a stagnation window.
 
-#### `RepetitiveController` ([RepetitiveController.h](../lib/RepetitiveController.h))
+#### `RepetitiveController` ([PeriodicControllers.h](../lib/PeriodicControllers.h))
 - **Purpose:** Internal Model Principle (IMP) controller for periodic reference/disturbance rejection. Stores one period of correction signal in a circular buffer and blends it with current error via a Q-filter.
 - **Parameters (`RepetitiveParams`):** `periodSteps` (period length in samples), `gain`, `qCutoff` (Q-filter cutoff, stability robustness knob).
 - **Inputs:** `compute(error)` - standard error `e = r - y`.
 - **Returns:** Control correction `u_rc[k]` to add to a primary controller's output.
 - **Methods:** `compute(e)`, `reset()`, `bufferSize()`.
 
-#### `FeedforwardController` ([FeedforwardController.h](../lib/FeedforwardController.h))
+#### `FeedforwardController` ([FeedforwardControllers.h](../lib/FeedforwardControllers.h))
 - **Purpose:** Reference feedforward - applies a **pre-designed discrete `StateSpace` filter** `G_ff(z)` to the reference: `u_ff[k] = G_ff(z) * r[k]`. Combine additively with a feedback controller (via `ControllerStack::Additive`) to form a 2-DOF structure.
 - **Constructor:** `FeedforwardController(const StateSpace &ff_model)` - **there is no `FeedforwardParams` struct and no scalar `gain` field**; `Ts` is taken from `ff_model.Ts`. (Earlier revisions of this entry described a `FeedforwardParams{gain, referenceModel}` API that has never existed - corrected in Part 73.)
 - **Inputs:** `compute(r)` - the **reference**, not the tracking error. MIMO via `computeVec(r)`.
@@ -775,13 +775,13 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
   - `step(y, u_prev, u_current)` -- plain-reference overload; explicit current input for `D != 0` plants. Preferred from Python bindings (the default overload uses `std::optional<std::reference_wrapper<...>>` which pybind11 cannot auto-convert).
 - **Floor:** `R_noise` has an automatic floor of `1e-12` per diagonal element to avoid division by zero.
 
-#### `ExtendedKalmanFilter` ([ExtendedKalmanFilter.h](../lib/ExtendedKalmanFilter.h))
+#### `ExtendedKalmanFilter` ([NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h))
 - **Purpose:** EKF for nonlinear state estimation. Linearises the dynamics and measurement functions around the current estimate at each step.
 - **Constructor:** `(n, p, f, h, Fjac, Hjac, Q, R, Ts)` -- `n` states, `p` outputs, nonlinear functions `f(x,u)` and `h(x,u)`, Jacobian functions `Fjac(x,u)` and `Hjac(x,u)` (or pass `nullptr` for numerical differentiation with scaled epsilon).
 - **Methods:** `predict(u)`, `update(y, u)`, `step(y, u_prev)`, `state()`, `covariance()`, `setState(x)`, `reset()`.
 - **Numerical Jacobian:** When `Fjac = nullptr`, finite differences use `eps = max(1e-5 * |x_i|, 1e-8)` per element to handle heterogeneous state magnitudes (see [test_catch2_pilot.cpp] P12-17 fix).
 
-#### `UnscentedKalmanFilter` ([UnscentedKalmanFilter.h](../lib/UnscentedKalmanFilter.h))
+#### `UnscentedKalmanFilter` ([NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h))
 - **Purpose:** UKF using the unscented transform (2n+1 sigma points) for higher-order nonlinear estimation accuracy without Jacobians.
 - **Constructor:** `(n, p, f, h, Q, R, Ts, MatrixXd(), alpha, beta, kappa)`.
 - **Methods:** `predict(u)`, `update(y, u)`, `state()`, `covariance()`, `setState(x)`, `reset()`.
@@ -800,6 +800,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Purpose:** Identifies a First-Order Plus Dead-Time (FOPDT) model from open-loop step response data.
 - **Methods:** `identify(t, y, stepMag, method)` -> `FOPDTModel {K, tau, theta, fitRMSE}`; `evaluate(model, t, stepMag)` -> simulated response.
 - **Methods:** Graphical (ZN tangent + 63.2% crossing) or optimization (golden-section on theta and tau).
+- **IMC-PID:** `static imcTuning(model, lambdaC, Ts, piOnly=false)` -> `PIDParams` with `Kp = (2*tau + theta) / (2*K*(lambdaC + theta))`, `Ti = tau + theta/2`, `Td = tau*theta/(2*tau + theta)` (0 when `piOnly`). Same gains as `StepResponseTuner::computePIDParams(..., PIDTuningRule::IMC, lambdaC)` since LEAN-2 (Part 78); before that this method used `Kp = (tau + theta/2) / (K*(lambdaC + theta/2))`. Throws if `lambdaC <= 0`.
 - **Integration:** Result feeds directly into `StepResponseTuner::computePIDParams()` for IMC, ZN, Cohen-Coon, AMIGO tuning.
 
 #### `SOPDTIdentifier` ([ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h))
@@ -811,7 +812,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Optimization:** Nested golden-section search on `(theta, tau1, tau2)` minimising RMSE.
 - **IMC-PID (Rivera 1986):** `tau_eq = tau1+tau2`, `Kp = tau_eq / (K*(lambdaC + theta/2))`, `Ti = tau_eq`, `Td = tau1*tau2/tau_eq`.
 
-#### `MRACController` ([MRACController.h](../lib/MRACController.h))
+#### `MRACController` ([AdaptiveControllers.h](../lib/AdaptiveControllers.h))
 - **Purpose:** Discrete-time Model Reference Adaptive Control -- SISO, first-order reference model. Forces plant output to track y_m[k+1] = a_m*y_m + b_m*r via two-parameter Lyapunov adaptation with sigma-modification and Euclidean projection.
 - **Constructor:** `(MRACParams, Ts)`.
 - **Convention:** `compute(y_plant)` takes plant output (ADRC convention, not error). Call `setReference(r)` before each `compute()`.
@@ -842,7 +843,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
   - `jacobianU(f, x0, u0, eps=1e-4)` -> MatrixXd df/du (m evaluations).
   - `lineariseAtPoint(f, x0, u0, Ts)` -> discrete StateSpace (ZOH, C=I, D=0).
   - `lineariseAtPoint(f, h, x0, u0, Ts)` -> discrete StateSpace with custom output h(x,u).
-- **Note:** The `StateFunc`/`MeasFunc` type aliases are identical to those in `ExtendedKalmanFilter.h` -- safe to include both (C++ redeclaration of identical alias is valid).
+- **Note:** The `StateFunc`/`MeasFunc` type aliases are identical to those in `NonlinearKalmanFilters.h` -- safe to include both (C++ redeclaration of identical alias is valid).
 - **Typical use:** Compute A, B at operating point -> `c2d(ZOH)` -> `DiscreteLQR` design -> apply gain to nonlinear plant.
 
 #### `BalancedTruncation` ([BalancedTruncation.h](../lib/BalancedTruncation.h))
@@ -869,11 +870,11 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Methods:** `n4sid(y, u, n, i)` -> `StateSpace`; `suggestOrder(y, u, maxOrder)` -> recommended model order from singular value elbow detection.
 - **Inputs:** `y` (p x N output data matrix), `u` (m x N input data matrix), `n` (model order), `i` (block-row factor, typically n <= i <= 2n).
 
-#### `FreqDomainIdentifier` ([FreqDomainIdentifier.h](../lib/FreqDomainIdentifier.h))
+#### `FreqDomainIdentifier` ([FrequencyDomainFit.h](../lib/FrequencyDomainFit.h))
 - **Purpose:** Frequency-domain SISO identification via Levy's method (1959) - fits a discrete `TransferFunction` directly to complex frequency-response samples (the inverse of `SystemAnalysis::getFrequencyResponse`). This is the classical single-shot fit behind MATLAB `invfreqz`.
 - **Method:** `static fitLevy(freqs, response, num_order, den_order, Ts) -> FreqDomainFitResult { tf, rmse, full_rank }`.
 - **Inputs:** `freqs` [rad/s] and complex `response` `H(e^{j.omega.Ts})` (same length); numerator/denominator orders; `Ts`. Throws if lengths differ or the system is underdetermined (`freqs.size() < num_order + 1 + den_order`).
-- **Note:** Levy's fit carries a known high-frequency bias; for SK-iteration / real-pole magnitude fitting see [VectorFitting.h](../lib/VectorFitting.h).
+- **Note:** Levy's fit carries a known high-frequency bias; for SK-iteration / real-pole magnitude fitting see [FrequencyDomainFit.h](../lib/FrequencyDomainFit.h).
 
 #### `GainScheduledController` ([GainScheduledController.h](../lib/GainScheduledController.h)) *Part 20+23*
 - **Purpose:** IController wrapper that interpolates between a sorted list of (p, IController) schedule points.
@@ -887,7 +888,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Functions:** `nuGap(P1, P2, freq_points=200)` -> scalar in [0,1]; `nuGapMatrix(models)` -> N x N symmetric distance matrix; `freqResponseGrid(sys, omega)`.
 - **Limitation:** SISO only; throws `invalid_argument` for MIMO plants.
 
-#### `LinearModelCluster` ([LinearModelCluster.h](../lib/LinearModelCluster.h)) *Part 20*
+#### `LinearModelCluster` ([GapMetric.h](../lib/GapMetric.h)) *Part 20*
 - **Purpose:** Single-linkage agglomerative clustering of plant models by nu-gap distance.
 - **Functions:** `clusterByGap(gapMatrix, threshold)` -> `ClusterResult {labels, representatives, maxIntraGap, numClusters, threshold}`; `suggestGapThreshold(gapMatrix)`.
 
@@ -909,7 +910,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Algorithm:** linearise along warm-started trajectory, build time-varying condensed QP (Theta matrix), solve via FISTA. Theta built with `Phi = Phi * A_list[k]` (right-multiply, k descending from j to 0).
 - **Note:** `lastOutput()` is NOT a virtual override.
 
-#### `AdaptiveSmithPredictor` ([AdaptiveSmithPredictor.h](../lib/AdaptiveSmithPredictor.h)) *Part 22*
+#### `AdaptiveSmithPredictor` ([SmithPredictor.h](../lib/SmithPredictor.h)) *Part 22*
 - **Purpose:** SmithPredictor with online dead-time estimation via cross-correlation `R_uy(tau) = sum u[k-tau]*y[k]`. Rebuilds SP when delay estimate changes.
 - **Params:** `AdaptiveSPParams {maxDelaySteps, estimateInterval, bufferLen}`.
 - **Usage:** `setPlantOutput(y)` before `compute(r-y)` each step (if not called, uses `y approx= -error` for r=0 regulation).
@@ -966,7 +967,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 #### `ZieglerNicholsTuner`, `CohenCoonTuner`, `LoopShapingTuner`, `KalmanWeightTuner`
 Standalone heuristics; each exposes `tuneImpl(...)` (unchecked) and `tuneFor<C>(...)` (template wrapper enforcing compile-time `ControllerTraits<C>` compatibility - produces actionable error messages for incompatible types).
 
-#### `TunerSuite` ([TunerSuite.h](../lib/TunerSuite.h))
+#### `TunerSuite` ([ControllerTuner.h](../lib/ControllerTuner.h))
 - **Purpose:** Unified front-end dispatching to the eight tuning families with **runtime soft-warnings** (IDEAL -> no warning; SOFT -> diagnostic + `result.warned == true`; FALLBACK -> default params + `success == false`).
 - **Methods:** `relayZN`, `imcPID`, `cohenCoon`, `bryson`, `kalmanNoise`, `mpcHorizon`, `loopShaping`, `optimise` (Nelder-Mead ISE/ITAE black-box).
 - **Helpers:** `makeISECost`, `makeITAECost` - factory for cost functions used by `optimise`.
@@ -1054,7 +1055,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Dictionaries:** `PolyDeg1`, `PolyDeg2`, `RBF` (radial basis), and combinations.
 - **Methods:** `fit(X, U, Y)` -> `StateSpace` (full lifting); `fitProjected()` -> `StateSpace` restricted to the original state coordinates. The output drops directly into `DiscreteMPC` or `DiscreteLQR`.
 
-#### `L1AdaptiveController` ([L1AdaptiveController.h](../lib/L1AdaptiveController.h)) *Part 31*
+#### `L1AdaptiveController` ([AdaptiveControllers.h](../lib/AdaptiveControllers.h)) *Part 31*
 - **Purpose:** L1 adaptive control - state predictor + low-pass-filtered adaptation law; guarantees bounded transient performance independent of adaptation gain (Hovakimyan & Cao 2010).
 - **Usage (Python/C++):** `set_reference(r)` then `compute(y_plant)` - **not** `compute(r - y)`.
 - **Key params:** `a_m` (model pole), `b_m` (model gain), `Gamma` (adaptation rate), `omega_c` (LP filter cutoff), `sigma_max` (projection bound). Constraint: `a_m` must give a stable reference model.
@@ -1085,7 +1086,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Methods:** `compute(e)`, `setPlantOutput(y)`, `reset()`, `isHealthy()`, `disturbanceEstimate()`, `nominalOutput()`, `lastOutput()`, `innerController()`.
 - **Constraints:** throws `std::invalid_argument` if `inner` is null, `Ts <= 0`, `omega_q <= 0`, `qOrder` not in `{1,2}`, `|gainDC| < 1e-12`, the model is not SISO, or `dMin >= dMax` / `uMin >= uMax`.
 
-#### `TwoDOFController` ([TwoDOFController.h](../lib/TwoDOFController.h)) *Part 73*
+#### `TwoDOFController` ([FeedforwardControllers.h](../lib/FeedforwardControllers.h)) *Part 73*
 - **Purpose:** Two-degree-of-freedom control with a **functional** feedforward: `u = clamp(u_ff(r, d) + feedback.compute(e))`. Covers the case neither existing neighbour can - `FeedforwardController` needs a designed `StateSpace G_ff(z)` driven by `r`, and `PIDParams::b_weight` is setpoint weighting inside one PID. Use this when the feedforward is a physics inversion or a measured exogenous signal.
 - **Parameters (`TwoDOFParams`):** `uMin`/`uMax`, `antiWindup` (back-calculate the feedback path while the total is clamped).
 - **Constructor:** `TwoDOFController(feedback, ff, params, Ts)` where `ff` is `ctrl::FeedforwardFn = std::function<double(double r, double d)>`.
@@ -1095,7 +1096,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Numerical safety:** a feedforward callable returning a non-finite value contributes `0.0` for that step rather than poisoning the command path.
 - **Constraints:** throws `std::invalid_argument` if `feedback` is null, `ff` is empty, `Ts <= 0`, or `uMin >= uMax`.
 
-#### `LearningFeedforwardController` ([LearningFeedforwardController.h](../lib/LearningFeedforwardController.h)) *Part 73*
+#### `LearningFeedforwardController` ([FeedforwardControllers.h](../lib/FeedforwardControllers.h)) *Part 73*
 - **Purpose:** Two-phase iterative-learning feedforward on top of a nominal feedback controller. Owns a `ctrl::ILC` by value and encapsulates the trial state machine (step index, wrap at `trialLength`, `ILC::updateFeedforward()` at the boundary, switch from recording to applying).
 - **Parameters (`LearningFFParams`):** `trialLength` (**must equal `ILC::Params::N`**), `learnTrials` (recording-only trials before the feedforward is applied), `autoAdvance`, `uMin`/`uMax`.
 - **Constructor:** `LearningFeedforwardController(nominal, ilc_params, params, Ts)`.
@@ -1115,7 +1116,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Scaling gotcha:** `fuzzy.e_scale` normalises the **sliding surface** `s`, and `fuzzy.de_scale` normalises `s_dot`, not the tracking error. Set them to the typical magnitudes of those signals.
 - **Constraints:** throws `std::invalid_argument` if `Ts <= 0`, `fuzzy.u_scale <= 0`, `phiMin <= 0`, `Kmin >= Kmax`, `phiMin >= phiMax`, or either span `<= -1`. With `gainSpan = phiSpan = 0` the output matches `DiscreteSMC` sample for sample.
 
-#### `GaussianProcess` ([GaussianProcess.h](../lib/GaussianProcess.h)) *Part 31*
+#### `GaussianProcess` ([GaussianProcessModels.h](../lib/GaussianProcessModels.h)) *Part 31*
 - **Purpose:** Gaussian Process Regression with squared-exponential kernel and Cholesky inference (Rasmussen & Williams 2006). Fixed-budget online mode evicts oldest point at `N_max`.
 - **Methods:** `train(X, y)`, `predict(x*)` -> `{mean, variance}`. Kernel params: `sigma_f` (signal std), `ell` (length scale), `sigma_n` (noise std).
 - **Note:** Not an `IController`; used as a surrogate for GP-MPC or inside `BayesianOptimizer`.
@@ -1125,7 +1126,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Methods:** `train(U, Y, washout)` fits `W_out`; `step(u)` -> `y_hat`. Returns a `StateFunc` for use in predictive controllers.
 - **Key param:** `spectral_radius` - must be `< 1` for echo state property (typically 0.9).
 
-#### `NeuralPID` ([NeuralPID.h](../lib/NeuralPID.h)) *Part 31*
+#### `NeuralPID` ([NeuralControllers.h](../lib/NeuralControllers.h)) *Part 31*
 - **Purpose:** Online neural PID - 3-layer network `[e, ė, \inte] -> [Kp, Ki, Kd]` adapts weights each step via backprop through the linearised plant Jacobian.
 - **Params (`NeuralPIDParams`):** `n_hidden`, `lr`, `Ts`, `plant_gain`, `max_weight_norm`, `uMin/uMax`, `Kp0/Ki0/Kd0`. **Note:** `Ts` IS a field of `NeuralPIDParams` (unlike `PIDParams` where Ts is a constructor arg).
 - **Constructor:** `NeuralPID(params)` - single-arg, no separate Ts.

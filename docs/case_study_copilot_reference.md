@@ -43,11 +43,11 @@ Representative classes (constructor + step method):
 | `ExtremumSeeker` | `ExtremumSeeker.h` | `(const ExtremumSeekerParams&, double Ts)` | `compute(J)` - cost, NOT error |
 | `DiscreteLeadLag` | `DiscreteLeadLag.h` | `(const LeadLagParams&, double Ts)` | `compute(error)` |
 | `SmithPredictor` | `SmithPredictor.h` | `(shared_ptr<IController> inner, StateSpace delayModel, int delaySteps)` | `compute(r - y)` |
-| `RepetitiveController` | `RepetitiveController.h` | params + Ts | `compute(error)` |
+| `RepetitiveController` | `PeriodicControllers.h` | params + Ts | `compute(error)` |
 | `GeneralizedPredictiveControl` | `GeneralizedPredictiveControl.h` | params | `compute(error)` |
 | `NonlinearMPC` / `TubeMPC` | `NonlinearMPC.h` / `TubeMPC.h` | plant + params | `computeRef(x, y_ref)` |
 | `KalmanFilter` | `KalmanFilter.h` | `(StateSpace, Q_noise, R_noise, P0=...)` | `predict(u)` / `update(y, u)` |
-| `MRACController` | `MRACController.h` | params | `compute(y_plant)` - NOT error |
+| `MRACController` | `AdaptiveControllers.h` | params | `compute(y_plant)` - NOT error |
 | `FeedbackLinearisation` | `NonlinearControllers.h` | params | `compute(e)` + `setState(x)` |
 
 Full inventory + sign conventions: `docs/DOCUMENTATION.md` (API reference) and the
@@ -66,7 +66,7 @@ Full inventory + sign conventions: `docs/DOCUMENTATION.md` (API reference) and t
   blend). This is the closest built-in to a "cascade/combiner" - there is no separate
   `Cascade` class; outer/inner loop composition is hand-wired in the case study's
   controller file (see Section 4) or via `ControllerStack::Additive`.
-- **`AdaptiveSmithPredictor`** (`lib/AdaptiveSmithPredictor.h`) - `SmithPredictor` +
+- **`AdaptiveSmithPredictor`** (`lib/SmithPredictor.h`) - `SmithPredictor` +
   online cross-correlation delay estimation.
 
 No `Cascade`, `Observer+SF` combinator class, or `TLCS` base class exists in `lib/` -

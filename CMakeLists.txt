@@ -9,6 +9,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # crashes on paths with spaces on Windows. Harmless on older CMake versions.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
+# Release builds with GCC use -O2 instead of CMake's default -O3 (LEAN-2, Part 78): on GCC 16.1
+# (MinGW UCRT64) the Python module is 15% smaller, results are bit-identical and the MPC/QP
+# benchmark paths are no slower. Directory-scoped, so a parent project's own targets are untouched.
+option(CTRL_RELEASE_O3 "Keep CMake's default -O3 for GCC Release builds (default: -O2)" OFF)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND NOT CTRL_RELEASE_O3)
+    string(REPLACE "-O3" "-O2" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+endif()
+
 # Absolute path to the root data/ directory, injected as a compile definition so
 # all CSV-generating binaries write to the same place regardless of CWD at runtime.
 add_compile_definitions(PROJECT_DATA_DIR="${CMAKE_SOURCE_DIR}/data")

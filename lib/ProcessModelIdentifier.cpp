@@ -145,7 +145,8 @@ PIDParams FOPDTIdentifier::imcTuning(const FOPDTModel &m, double lambdaC,
 
     const double Ti = tau + 0.5 * th;
     const double Td = piOnly ? 0.0 : (tau * th) / (2.0 * tau + th);
-    const double Kp = Ti / (m.K * (lambdaC + 0.5 * th));
+    // Same IMC rule as StepResponseTuner (PIDTuningRule::IMC); unified in LEAN-2 (Part 78).
+    const double Kp = (2.0 * tau + th) / (2.0 * m.K * (lambdaC + th));
     return pidFromIdeal(Kp, Ti, Td);
 }
 

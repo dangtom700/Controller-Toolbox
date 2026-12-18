@@ -59,7 +59,7 @@ deletions are doc-comment lines replaced in `lib/DiscreteSMC.h` (see 0.4), not r
 | Class / file | v1 -> v2 status | Notes |
 |---|---|---|
 | `lib/IController.h` | **Signature extended** (additive) | New `enum class SignConvention` + new `virtual SignConvention signConvention() const` (default `Unspecified`). Defined `lib/IController.h:29-54` (enum), `:60-66` (method). Non-breaking: pure-virtual set unchanged. |
-| `lib/FreqDomainIdentifier.{h,cpp}` | **`[v2+ Feature]`** | New: Levy's-method frequency-domain TF identification. `lib/FreqDomainIdentifier.h:52-72`. |
+| `lib/FreqDomainIdentifier.{h,cpp}` | **`[v2+ Feature]`** | New: Levy's-method frequency-domain TF identification. `lib/FrequencyDomainFit.h:69-89`. |
 | `lib/LyapunovRobustness.h` | **`[v2+ Feature]`** | New: common quadratic Lyapunov search for polytopic uncertainty. `lib/LyapunovRobustness.h:88` (`findCommonLyapunov`). |
 | `lib/WorstCaseSearch.h` | **`[v2+ Feature]`** | New: CMA-ES worst-case parameter search. `lib/WorstCaseSearch.h:144,172,202` (`findWorstCaseSensitivity/IAE/`). |
 | `lib/SystemAnalysis.{h,cpp}` | **Method added** (additive) | New `static std::vector<Eigen::VectorXd> getSingularValues(...)` for MIMO singular values. `lib/SystemAnalysis.h:143-144`. |
@@ -67,10 +67,10 @@ deletions are doc-comment lines replaced in `lib/DiscreteSMC.h` (see 0.4), not r
 | `lib/DiscreteSMC.h` | **Doc-bug fix + sign API** | Class docs corrected to `e = y - r` (v1 incorrectly documented `e = r - y`); `signConvention()` override added. See 0.4. |
 | `lib/DiscretePID.h`, `DiscreteMPC.h`, `NonlinearMPC.h`, `SmithPredictor.h` | **Sign API added** | `signConvention() -> TrackingErrorRMinusY`. +2 lines each. |
 | `lib/ExtremumSeeker.h` | **Sign API added** | `-> CostSignal`. |
-| `lib/L1AdaptiveController.h`, `MRACController.h` | **Sign API added** | `-> PlantOutput`. |
+| `lib/AdaptiveControllers.h`, `AdaptiveControllers.h` | **Sign API added** | `-> PlantOutput`. |
 | `lib/DiscreteADRC.h`, `DiscreteLQR.h`, `FeedbackLinearisation.h`, `GeneralizedPredictiveControl.h` | **Sign API added** | `-> Other` (reference supplied out-of-band, or convention is plant-dependent). |
 | `lib/ControllerToolbox.h` | **Umbrella updated** | +3 includes for the new files. `lib/ControllerToolbox.h:131-133`. |
-| `lib/CMakeLists.txt` | **Build wiring** | `FreqDomainIdentifier.cpp` added to the core source list. |
+| `lib/CMakeLists.txt` | **Build wiring** | `FrequencyDomainFit.cpp` added to the core source list. |
 | (any lib class) | **`[DEPRECATED]`** | **None.** Zero lib files deleted v1->v2; no public class or method was removed. |
 
 ### 0.3 The headline v2 change: runtime sign-convention introspection

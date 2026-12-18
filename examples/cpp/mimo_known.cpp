@@ -82,7 +82,7 @@ run_sim(std::function<Eigen::VectorXd(const Eigen::VectorXd& /*y*/,
 }
 
 // =========================================================================
-// Nelder-Mead minimiser (identical parameters to lib/TunerSuite.cpp)
+// Nelder-Mead minimiser (identical parameters to lib/ControllerTuner.cpp)
 // =========================================================================
 static std::vector<double>
 nelder_mead(std::function<double(const std::vector<double>&)> f,

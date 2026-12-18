@@ -1,7 +1,7 @@
 #pragma once
 #include "PlantModel.h"
 #include "GradientProjectionQP.h"
-#include "MismatchDetector.h"
+#include "FaultTolerance.h"
 #include <Eigen/Dense>
 
 /**

@@ -32,54 +32,44 @@ set(CTRL_CORE_SOURCES
     DiscreteLQG.cpp
     ControllerTuner.cpp
     ControllerStack.cpp
-    TunerSuite.cpp
     MetricsAnalyzer.cpp
     SystemAnalysis.cpp
     hal/SimPlant.cpp
     ProcessModelIdentifier.cpp
     MovingHorizonEstimator.cpp
     RecursiveLeastSquares.cpp
-    RepetitiveController.cpp
+    PeriodicControllers.cpp
     GeneralizedPredictiveControl.cpp
     LinearisationHelper.cpp
     NonlinearControllers.cpp
-    MRACController.cpp
+    AdaptiveControllers.cpp
     BalancedTruncation.cpp
     ZeroPhaseTrackingFilter.cpp
     GapMetric.cpp
     LPVSystemID.cpp
     NonlinearMPC.cpp
-    AdaptiveSmithPredictor.cpp
     TubeMPC.cpp
     ParticleFilter.cpp
     IterativeLearningControl.cpp
     SINDy.cpp
     KoopmanEDMD.cpp
-    L1AdaptiveController.cpp
     CBFSafetyFilter.cpp
-    GaussianProcess.cpp
+    GaussianProcessModels.cpp
     EchoStateNetwork.cpp
-    NeuralPID.cpp
-    NeuralNetworkController.cpp
-    NNAdaptiveController.cpp
+    NeuralControllers.cpp
     NARMAXIdentifier.cpp
     CEMController.cpp
     DeePC.cpp
     DynaController.cpp
     ScenarioMPC.cpp
     GreyBoxEstimator.cpp
-    GPResidualModel.cpp
     HybridMPC.cpp
-    HybridModelTrainer.cpp
-    VectorFitting.cpp
+    HybridModel.cpp
+    FrequencyDomainFit.cpp
     RobustnessAnalysis.cpp
     MuAnalysis.cpp
-    FreqDomainIdentifier.cpp
-    ResonantController.cpp
     SignalConditioning.cpp
     CorrelationID.cpp
-    SKFit.cpp
-    ComplexVectorFit.cpp
     LFTSystem.cpp
     HammersteinWienerIdentifier.cpp
     SelfTuningRegulator.cpp
@@ -87,24 +77,20 @@ set(CTRL_CORE_SOURCES
     SetMembershipEstimator.cpp
     NSGA2.cpp
     ConstrainedTuning.cpp
-    FaultClassifier.cpp
-    FTCSupervisor.cpp
-    GPMPC.cpp
+    FaultTolerance.cpp
     ValueIterationSolver.cpp
     LPMPC.cpp
     CodeGenC.cpp
     FractionalOrderPID.cpp
     CascadeController.cpp
     DisturbanceObserverController.cpp
-    TwoDOFController.cpp
-    LearningFeedforwardController.cpp
+    FeedforwardControllers.cpp
 )
 
 # --- Optional sources --------------------------------------------------------
 if(CTRL_ENABLE_ADVANCED_KALMAN)
     list(APPEND CTRL_CORE_SOURCES
-        ExtendedKalmanFilter.cpp
-        UnscentedKalmanFilter.cpp
+        NonlinearKalmanFilters.cpp
         RecursiveGreyBoxEstimator.cpp
     )
 endif()

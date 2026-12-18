@@ -1882,4 +1882,66 @@ one commit each:
    and 12 `[network]` Catch2 cases, plus examples ex131-ex140: compile targets 194 -> 184.
 
 Nothing in `lib/` other than `NetworkChannel` moved; no other class or Python name changed.
-LEAN-2 (family merges, IMC unification, binary-size experiment) will be recorded as Part 78.
+LEAN-2 (family merges, IMC unification, binary-size experiment) is Part 78.
+
+## Part 78 - LEAN-2: more family files, one FOPDT IMC rule, GCC Release `-O2` - 2026-12-18
+
+Goal (owner): keep trimming `lib/` after LEAN (Part 75): fewer small files, no overlapping rules,
+a smaller binary. Branch `chore/lean-2` from `577f17a`, one commit per step. Every merge was
+checked **bit-identical** against a hex-float (`%a`) snapshot extended to one deterministic call
+per merged class (855 -> 2457 lines), plus the family's Catch2 tags, the full Catch2 suite, every
+example, case study and test runner naming a moved class, the smoke test and
+`tools/check_test_names.py`.
+
+1. **Family merges (A1-A12)** - old per-class headers removed, umbrella, `lib/CMakeLists.txt`,
+   direct includes and living docs updated; no class, method or Python name changed:
+   - `ad39cec` `PeriodicControllers` (Resonant, Repetitive); `436df3a` `NeuralControllers`
+     (NeuralNetworkController, NeuralPID); `6b1048f` `HybridModel` (+ HybridModelTrainer);
+     `a5e24a1` `GapMetric` (+ LinearModelCluster); `60b09f8` `SmithPredictor`
+     (+ AdaptiveSmithPredictor);
+   - `17cb00f` `AdaptiveControllers` (MRAC, L1, NN-adaptive); `681bd8b` `GaussianProcessModels`
+     (GaussianProcess, GPResidualModel, GPMPC); `3cf72cc` `FaultTolerance` (MismatchDetector,
+     FaultClassifier, FTCSupervisor); `912ccd5` `FeedforwardControllers` (Feedforward, TwoDOF,
+     LearningFeedforward); `dc5ed6a` `NonlinearKalmanFilters` (EKF, UKF - still behind
+     `CTRL_ENABLE_ADVANCED_KALMAN`; a flag-OFF build has no EKF/UKF symbols);
+   - `4153b39` `ControllerTuner` absorbs `TunerSuite` (both APIs kept, owner decision);
+     `542097e` `FrequencyDomainFit` (FreqDomainIdentifier, SKFit, VectorFitting,
+     ComplexVectorFit). Pole initialisation and stabilisation stay per class: the variants differ
+     (n=1 start pole; real clamp vs conjugate reflection), so sharing would not be bit-exact.
+   `lib/` went from 114 `.h` + 88 `.cpp` to 96 + 74 (202 -> 170 files). Include closures grew
+   where a header needed one class of a family (`HybridModel.h`, `BayesianOptimizer.h` now pull
+   `GaussianProcessModels.h`; `KalmanFilter.h`, `MovingHorizonEstimator.h` pull
+   `FaultTolerance.h`); no include cycles.
+2. **`1021b46` One FOPDT IMC rule (B, behaviour change, owner decision)** -
+   `FOPDTIdentifier::imcTuning` now uses `StepResponseTuner`'s `PIDTuningRule::IMC` gain
+   `Kp = (2tau+theta)/(2K(lambda+theta))` instead of `(tau+theta/2)/(K(lambda+theta/2))`.
+   Ti and Td were already identical. The dropped form is the common Chien-Fruehauf variant; the
+   kept one is more conservative (Kp about 17% lower at tau=5, theta=1.5, lambda=3). Test-first:
+   an exact-Kp check and a new case pinning both APIs to identical Kp/Ki/Kd (failed 0.767 vs
+   0.639, then passed). The two APIs keep their own N, Kb and limit conventions.
+   `ex48_fopdt_identification.py` Kp 0.7535 -> 0.6279 (still PASS); `SOPDTIdentifier` unchanged.
+   The FOPDT cheatsheet snippet did not compile (it passed a `ctrl::FOPDTModel` to
+   `StepResponseTuner`); rewritten and compile-checked.
+3. **`c5757af` Binary size (C)** - GCC Release builds use `-O2` instead of CMake's default
+   `-O3` (opt-out `CTRL_RELEASE_O3=ON`). GCC 16.1 UCRT64, median of 3 interleaved
+   `bench_controllers` rounds:
+
+   | Config | cp312 `.pyd` | vs O3 | MPC/QP rows, worst / geomean |
+   |---|---|---|---|
+   | `-O3` | 9,511,424 | - | - |
+   | `-O2` (adopted) | 8,046,592 | -15.4% | +2.4% / -7.9% |
+   | `-O2` + `--gc-sections` | 8,041,984 | -15.4% | +0.6% / -17.6% |
+
+   All three: snapshot bit-identical, Catch2 435/435, smoke test OK. Section garbage collection
+   was rejected (0.06% more, static library +19%).
+4. **`bd82fe9` CI comments** (owner request): the Doxygen job fails only on Doxygen errors (no
+   `WARN_AS_ERROR`), the stale "~155 targets" count, and a redundant Node 24 opt-in. No CI step
+   changed.
+
+Gotcha: a fresh CMake configure in this environment picks MSYS2's `python3.exe` (3.14) and
+builds a `cp314` module that the conda Python 3.12 cannot import. Pass
+`-DPYTHON_EXECUTABLE=<conda python>`; on an existing build dir also pass `PYTHON_LIBRARY` and
+`PYTHON_INCLUDE_DIR`, because the cached library survives an interpreter change.
+
+Pre-existing, not changed: in the snapshot loop (plant delay 6) `AdaptiveSmithPredictor`
+estimates 11 steps - closed-loop cross-correlation bias; candidate follow-up.

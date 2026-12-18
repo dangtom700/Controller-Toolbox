@@ -179,7 +179,7 @@ u_rc[k] = Q(z) . u_rc[k - N_p] + L(z) . e[k]
 
 where N_p = T/Ts (period in samples), Q(z) is a low-pass robustness filter, and L(z) is a phase-lead compensator. Converges in O(1/L_gain) periods.
 
-**Toolbox:** `RepetitiveController` in `lib/RepetitiveController.h`. Demonstrated paired with LeadLag in `ex46_leadlag_inner_repetitive_outer.cpp`.
+**Toolbox:** `RepetitiveController` in `lib/PeriodicControllers.h`. Demonstrated paired with LeadLag in `ex46_leadlag_inner_repetitive_outer.cpp`.
 
 **Self-contained?** RC is a corrector by nature - it adds to a stabilising primary controller's output (additive stack). The primary controller must first stabilise the plant.
 
@@ -604,7 +604,7 @@ theta.(t) = -Gamma . e_m . Pᵀ B_m omega       (Lyapunov-based, guaranteed stab
 
 **Do NOT use:** Plants with unstable zeros, rapidly changing plants (faster than the adaptation rate Gamma), or when exact y_m tracking carries safety-critical timing constraints that cannot tolerate transient bursting.
 
-**Toolbox status:** [EXISTS] - `lib/MRACController.h` (Lyapunov adaptation with sigma-modification; `compute(y_plant)`, NOT error; example `ex57_mrac`). `L1AdaptiveController` is the filtered variant.
+**Toolbox status:** [EXISTS] - `lib/AdaptiveControllers.h` (Lyapunov adaptation with sigma-modification; `compute(y_plant)`, NOT error; example `ex57_mrac`). `L1AdaptiveController` is the filtered variant.
 
 ---
 
@@ -891,7 +891,7 @@ StateSpace lineariseAtPoint(
 
 ---
 
-### E3. `lib/MRACController.h` - Model Reference Adaptive Control
+### E3. `lib/AdaptiveControllers.h` - Model Reference Adaptive Control
 
 **Motivation.** MRAC is the most widely taught adaptive control method but is absent from the toolbox. The Lyapunov-based version (with sigma-modification for robustness) is implementable with the existing Eigen infrastructure.
 
@@ -1050,7 +1050,7 @@ ZPETCResult designZPETC(const StateSpace& plant, double Ts);
 |-----------|--------|-----------|-------|
 | E2 `LinearisationHelper.h` | **DONE** | `lib/LinearisationHelper.h/.cpp` | `[linearisation]` * 2 |
 | E4 `FeedbackLinearisationController` | **DONE** | `lib/NonlinearControllers.h/.cpp` | `[fl]` * 2 |
-| E3 `MRACController.h` | **DONE** | `lib/MRACController.h/.cpp` | `[mrac]` * 2 |
+| E3 `AdaptiveControllers.h` | **DONE** | `lib/AdaptiveControllers.h/.cpp` | `[mrac]` * 2 |
 | E1 `BalancedTruncation.h` | **DONE** | `lib/BalancedTruncation.h/.cpp` | `[btm]` * 2 |
 | E5 `ZeroPhaseTrackingFilter.h` | **DONE** | `lib/ZeroPhaseTrackingFilter.h/.cpp` | `[zpetc]` * 3 |
 

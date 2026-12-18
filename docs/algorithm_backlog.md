@@ -41,29 +41,29 @@ of it.
 
 | Wishlist item | Covered by |
 |---|---|
-| Model Reference Adaptive Control (MRAC) | `lib/MRACController.h` |
+| Model Reference Adaptive Control (MRAC) | `lib/AdaptiveControllers.h` |
 | Feedback Linearization | `lib/NonlinearControllers.h` |
 | SINDy (Sparse Identification of Nonlinear Dynamics) | `lib/SINDy.h` |
-| Repetitive Control | `lib/RepetitiveController.h` |
-| Gaussian Process residual models | `lib/GaussianProcess.h`, `lib/GPResidualModel.h` |
+| Repetitive Control | `lib/PeriodicControllers.h` |
+| Gaussian Process residual models | `lib/GaussianProcessModels.h`, `lib/GaussianProcessModels.h` |
 | Disk Margin Analysis | `lib/SystemAnalysis.h` (`calculateDiskMargin`, Seiler/Packard/Gahinet 2020) |
 | Time-domain analysis (rise/overshoot/settle/IAE/RMS) | `tools/metrics.py` |
 | Worst-case / uncertain-system analysis (partial) | `lib/WorstCaseSearch.h` (CMA-ES), `lib/LyapunovRobustness.h` (polytopic uncertainty) - covers worst-case search and common-Lyapunov robustness; a general parametric-uncertainty (LFT) *representation* is still open, see Robust Control below |
 | MHE nonlinear/constrained variants (partial) | `lib/MovingHorizonEstimator.h` already has polytopic inequality constraints (`../archive/docs/ALGORITHM_ROADMAP_PHASE2.md` E4) |
-| Sanathanan-Koerner iteration / Vector Fitting (partial) | `lib/VectorFitting.h` implements SK iteration and real-pole Vector Fitting (Gustavsen & Semlyen 1999), but only for fitting a *real positive magnitude* profile (no phase) to a *real-pole* filter, built for `DiscreteHinf::solveMuSyn`'s D-scaling fits - not general complex-response identification. See "Frequency-Domain Identification Extensions" below for what's still open. |
-| Frequency-domain identification | `lib/FreqDomainIdentifier.h` (`fitLevy`, Levy 1959 linearised least-squares fit of a full complex frequency response to a `TransferFunction`) - Phase 4 Iteration 2. SK-iteration and complex-pole-pair generalizations are deliberately deferred, see "Frequency-Domain Identification Extensions" below. |
+| Sanathanan-Koerner iteration / Vector Fitting (partial) | `lib/FrequencyDomainFit.h` implements SK iteration and real-pole Vector Fitting (Gustavsen & Semlyen 1999), but only for fitting a *real positive magnitude* profile (no phase) to a *real-pole* filter, built for `DiscreteHinf::solveMuSyn`'s D-scaling fits - not general complex-response identification. See "Frequency-Domain Identification Extensions" below for what's still open. |
+| Frequency-domain identification | `lib/FrequencyDomainFit.h` (`fitLevy`, Levy 1959 linearised least-squares fit of a full complex frequency response to a `TransferFunction`) - Phase 4 Iteration 2. SK-iteration and complex-pole-pair generalizations are deliberately deferred, see "Frequency-Domain Identification Extensions" below. |
 | Dynamic programming / value iteration | `lib/ValueIterationSolver.h` - grid-based synchronous value iteration, n<=3-4 states (Phase 4 OC2). |
 | Linear-programming-based control | `lib/LPSolver.h` (two-phase simplex, Bland's rule) + `lib/LPMPC.h` (SISO L1-cost linear MPC) - Phase 4 OC4. Min-time/free-horizon control and MIMO are explicitly out of scope; see the design doc. |
 | Code generation (C/C++ from controller design) | `lib/CodeGenC.h`/`.cpp` - flat, dependency-free C99 emission (no class/inheritance, matching the target's one-controller-one-corrector MCU constraint) for a single tuned `DiscretePID`/`DiscreteSMC` (first-order)/`DiscreteLeadLag` ("step-based": single-pass, O(1), no internal loop), with an optional `AntiWindupWrapper`-equivalent corrector fused inline - Phase 4 DT1. `FuzzyPD`/`FuzzyPID` (iterative CoG grid search per step), `DiscreteMPC` (iterative QP solve per step), `float` emission, and Python bindings for the generator are explicitly out of scope for CPU-cycle/memory predictability on constrained MCU targets; see the design doc. |
 | H2 synthesis | `lib/DiscreteH2.h`/`.cpp` - discrete LQG separation-principle solve (two DAREs via `DiscreteLQR::solveDARE`, the "Riccati-based shortcut" this entry once said H2 needed instead of an LMI solver). Requires D11=0/D22=0 generalised plants (full D11!=0 loop-shifting support still open, see Robust Control below). Bound in `bindings/advanced_bindings.cpp` (`ctrl.DiscreteH2`), exercised by `examples/ex88_h2_synthesis.cpp`. |
 | Structured H-infinity (fixed order/structure) | `DiscreteHinf::solveStructured()` in `lib/DiscreteHinf.h`/`.cpp` - CMA-ES (`AutoTuner`) direct search over a caller-supplied fixed-order parameterisation, exactly the non-LMI approach this entry predicted. **Caveat:** implemented but has no test/binding/example coverage yet (unlike `solve()`/`solveMuSyn()`) - verify behaviour before relying on it. |
 | Mu-synthesis / structured-uncertainty analysis (partial) | `lib/MuAnalysis.h` (`UncertaintyStructure`/`computeMu`/`peakMu`/`robustStabilityRadius`, D-scaling upper bound on the structured singular value) plus `DiscreteHinf::solveMuSyn()` (DK-iteration). Covers the canonical block-diagonal multiplicative-output-uncertainty M-Delta loop; a general arbitrary P-Delta LFT interconnection builder is still open, see "General parametric-uncertainty representation (LFT)" below. |
-| Resonant controllers | `lib/ResonantController.h`/`.cpp` (`IController`, Tustin-prewarped biquad) - `examples/ex89_resonant_controller.cpp`. |
+| Resonant controllers | `lib/PeriodicControllers.h`/`.cpp` (`IController`, Tustin-prewarped biquad) - `examples/ex89_resonant_controller.cpp`. |
 | Notch filters | `lib/SignalConditioning.h`/`.cpp` - `examples/ex90_notch_filter.cpp`. |
 | Phase-locked loop (PLL) | `lib/SignalConditioning.h`/`.cpp` - `examples/ex91_phase_locked_loop.cpp`. |
 | Correlation-based identification | `lib/CorrelationID.h`/`.cpp` (cross-correlation impulse-response estimation + PRBS generator) - Phase 3 SI2, `examples/ex92_correlation_id.cpp`. See [2026-06-24-small-foundational-utilities-design.md](../archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
 | Nelder-Mead simplex | `lib/Optimizers.h` (header-only, shares `AutoTuner::CostFn`/`TunerResult`) - Phase 3 MO2, `examples/ex93_nelder_mead.cpp`. See [2026-06-24-small-foundational-utilities-design.md](../archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
-| Generalize SK iteration to full complex-response fitting | `lib/SKFit.h`/`.cpp` (iteratively-reweighted Levy fit; also added `FreqDomainIdentifier::buildLevySystem`/`fitRMSE` as shared, weight-parameterized helpers) - Phase 3 FD1, `examples/ex94_sk_complex_fit.cpp`. See [2026-06-24-small-foundational-utilities-design.md](../archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
+| Generalize SK iteration to full complex-response fitting | `lib/FrequencyDomainFit.h`/`.cpp` (iteratively-reweighted Levy fit; also added `FreqDomainIdentifier::buildLevySystem`/`fitRMSE` as shared, weight-parameterized helpers) - Phase 3 FD1, `examples/ex94_sk_complex_fit.cpp`. See [2026-06-24-small-foundational-utilities-design.md](../archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |
 | H-infinity filter | `lib/HinfFilter.h`/`.cpp` (bordered-Riccati H-infinity state filter; promoted `DiscreteHinf::solveHinfDARE` to public for reuse) - Phase 3 EF1, `examples/ex95_hinf_filter.cpp`. See [2026-06-24-hinf-filter-design.md](../archive/docs/superpowers/specs/2026-06-24-hinf-filter-design.md). |
 | General parametric-uncertainty representation (LFT) | `lib/LFTSystem.h`/`.cpp` (arbitrary multi-block `Delta` placement via `LFTChannelMap`, channel-gather onto an open-loop `StateSpace`) - Phase 3 RC1, `examples/ex96_lft_system.cpp`. See [2026-06-24-lft-system-design.md](../archive/docs/superpowers/specs/2026-06-24-lft-system-design.md). |
 | Backstepping | `lib/NonlinearControllers.h`/`.cpp` (`IController`, N-stage recursive Lyapunov design) - Phase 3 NC1, `examples/ex97_backstepping.cpp`. See [2026-06-24-nonlinear-control-trio-design.md](../archive/docs/superpowers/specs/2026-06-24-nonlinear-control-trio-design.md). |
@@ -76,7 +76,7 @@ of it.
 | Particle filter variants (auxiliary, Rao-Blackwellized) | `lib/ParticleFilter.h`/`.cpp` (`ParticleFilterV2`; `ParticleFilter`'s `predict`/`update`/`step`/`resample` made virtual to support it) - Phase 3 EF3, `examples/ex104_particle_filter_variants.cpp`. See [2026-06-25-estimation-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-estimation-extensions-design.md). |
 | Multi-objective (Pareto) optimization | `lib/NSGA2.h`/`.cpp` (NSGA-II: fast non-dominated sort + crowding distance) - Phase 3 MO1, `examples/ex105_nsga2.cpp`. See [2026-06-25-optimization-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md). |
 | General nonlinear constrained tuning | `lib/ConstrainedTuning.h`/`.cpp` (`tuneConstrained`, exterior-penalty wrapper around any `CostFn`-based optimizer) - Phase 3 MO3, `examples/ex106_constrained_tuning.cpp`. See [2026-06-25-optimization-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md). |
-| Fault-tolerant control reconfiguration | `lib/FaultClassifier.h`/`.cpp` + `lib/FTCSupervisor.h`/`.cpp` (heuristic residual-based fault classifier driving `ControllerStack`'s active entry) - Phase 3 DT4, `examples/ex107_ftc_supervisor.cpp`. See [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md). |
+| Fault-tolerant control reconfiguration | `lib/FaultTolerance.h`/`.cpp` + `lib/FaultTolerance.h`/`.cpp` (heuristic residual-based fault classifier driving `ControllerStack`'s active entry) - Phase 3 DT4, `examples/ex107_ftc_supervisor.cpp`. See [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md). |
 
 **Shipped:** `ALGORITHM_ROADMAP_PHASE3.md` Phase 2 (7 designs: OC1, SI1, EF2, EF3, MO1, MO3, DT4),
 see [2026-06-25-adaptive-identification-design.md](../archive/docs/superpowers/specs/2026-06-25-adaptive-identification-design.md),
@@ -84,13 +84,13 @@ see [2026-06-25-adaptive-identification-design.md](../archive/docs/superpowers/s
 [2026-06-25-optimization-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md),
 and [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md).
 
-| Direct NN controller architectures | `lib/NeuralNetworkController.h`/`.cpp` (generic feedforward forward-pass core, arbitrary depth/activation, offline-weight import) - Phase 3 ML1, `examples/ex108_neural_network_controller.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
-| Full neural-network adaptive control | `lib/NNAdaptiveController.h`/`.cpp` (inherits ML1; online output-layer adaptation via Lyapunov + sigma-modification, mirroring `MRACController`) - Phase 3 ML2, `examples/ex109_nn_adaptive_control.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
+| Direct NN controller architectures | `lib/NeuralControllers.h`/`.cpp` (generic feedforward forward-pass core, arbitrary depth/activation, offline-weight import) - Phase 3 ML1, `examples/ex108_neural_network_controller.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
+| Full neural-network adaptive control | `lib/AdaptiveControllers.h`/`.cpp` (inherits ML1; online output-layer adaptation via Lyapunov + sigma-modification, mirroring `MRACController`) - Phase 3 ML2, `examples/ex109_nn_adaptive_control.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | Nonlinear Internal Model Control | `lib/NonlinearControllers.h`/`.cpp` (nonlinear analogue of `SmithPredictor`'s model-in-the-loop structure; parallel one-step model + inverse + mismatch feedback) - Phase 3 NC3, `examples/ex110_nonlinear_imc.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | NARMAX | `lib/NARMAXIdentifier.h`/`.cpp` (polynomial NARMAX via Orthogonal Forward Regression / Error Reduction Ratio term selection, Extended Least Squares for noise terms) - Phase 3 SI4, `examples/ex111_narmax.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | MOESP / CVA (subspace ID variants) | `lib/SubspaceID.h`/`.cpp` (`SubspaceMethod` enum + `subspaceID()`; `n4sid()` becomes a delegating one-liner at `SubspaceMethod::MOESP`) - Phase 3 SI3, `examples/ex112_subspace_id_variants.cpp`. See [2026-06-25-subspace-id-variants-design.md](../archive/docs/superpowers/specs/2026-06-25-subspace-id-variants-design.md). |
-| GP-MPC (combined) | `lib/GPMPC.h`/`.cpp` (inherits `NonlinearMPC`; tightens input bounds per RTI step proportional to `GPResidualModel`'s predicted variance, via a new protected `tightenStepBounds()` hook added to `NonlinearMPC`) - Phase 3 ML3, `examples/ex113_gp_mpc.cpp`. See [2026-06-25-gp-mpc-design.md](../archive/docs/superpowers/specs/2026-06-25-gp-mpc-design.md). |
-| Complex-conjugate-pole Vector Fitting | `lib/ComplexVectorFit.h`/`.cpp` (generalizes `VectorFitting`'s pole-relocation SK loop to a complex magnitude+phase target with complex-conjugate pole pairs; explicit pole/residue diagnostics) - Phase 3 FD2, `examples/ex114_complex_vector_fit.cpp`. See [2026-06-25-complex-vector-fit-design.md](../archive/docs/superpowers/specs/2026-06-25-complex-vector-fit-design.md). |
+| GP-MPC (combined) | `lib/GaussianProcessModels.h`/`.cpp` (inherits `NonlinearMPC`; tightens input bounds per RTI step proportional to `GPResidualModel`'s predicted variance, via a new protected `tightenStepBounds()` hook added to `NonlinearMPC`) - Phase 3 ML3, `examples/ex113_gp_mpc.cpp`. See [2026-06-25-gp-mpc-design.md](../archive/docs/superpowers/specs/2026-06-25-gp-mpc-design.md). |
+| Complex-conjugate-pole Vector Fitting | `lib/FrequencyDomainFit.h`/`.cpp` (generalizes `VectorFitting`'s pole-relocation SK loop to a complex magnitude+phase target with complex-conjugate pole pairs; explicit pole/residue diagnostics) - Phase 3 FD2, `examples/ex114_complex_vector_fit.cpp`. See [2026-06-25-complex-vector-fit-design.md](../archive/docs/superpowers/specs/2026-06-25-complex-vector-fit-design.md). |
 
 **Shipped:** `ALGORITHM_ROADMAP_PHASE3.md` Phase 3 **complete** (7 designs: ML1, ML2, NC3, SI4,
 SI3, ML3, FD2), see `docs/cumulative_bug_report.md` Part 69,
@@ -140,11 +140,11 @@ ships only Levy's method, fitting a full complex frequency response (magnitude +
 arbitrary `TransferFunction`. Two related algorithms were deliberately deferred rather than
 shipped as stubbed/non-functional code, per this repo's "no half-finished implementations"
 rule - **note both already exist in a narrower form** (see the "Already done" table above:
-`lib/VectorFitting.h`, real-pole/magnitude-only, built for `DiscreteHinf::solveMuSyn`):
+`lib/FrequencyDomainFit.h`, real-pole/magnitude-only, built for `DiscreteHinf::solveMuSyn`):
 
 Generalizing SK iteration to full complex-response fitting, and complex-conjugate-pole Vector
-Fitting, are both **done** - see the "Already done" table above (`lib/SKFit.h`,
-`lib/ComplexVectorFit.h`). No items remain open in this category.
+Fitting, are both **done** - see the "Already done" table above (`lib/FrequencyDomainFit.h`,
+`lib/FrequencyDomainFit.h`). No items remain open in this category.
 
 ## Optimal Control
 
@@ -161,7 +161,7 @@ What's left:
 
 Adaptive pole placement, self-tuning regulators, and full neural-network adaptive control are
 **done** - see the "Already done" table above (`lib/SelfTuningRegulator.h`, merged with
-minimum-variance control under OC1; `lib/NNAdaptiveController.h`). What's left:
+minimum-variance control under OC1; `lib/AdaptiveControllers.h`). What's left:
 
 | Item | Notes |
 |---|---|
@@ -176,7 +176,7 @@ the "Already done" table above (`lib/HinfFilter.h`, `lib/SetMembershipEstimator.
 ## Machine Learning Integration
 
 Direct neural-network controller architectures and GP-MPC are **done** - see the "Already
-done" table above (`lib/NeuralNetworkController.h`, `lib/GPMPC.h`). What's left:
+done" table above (`lib/NeuralControllers.h`, `lib/GaussianProcessModels.h`). What's left:
 
 | Item | Notes |
 |---|---|
@@ -194,7 +194,7 @@ picking these up.*
 | Distributed / networked control | `ComputationalDelayWrapper` handles a single fixed delay; multi-node/networked control is a different problem. |
 
 Fault-tolerant control reconfiguration is **done** - see the "Already done" table above
-(`lib/FaultClassifier.h`, `lib/FTCSupervisor.h`).
+(`lib/FaultTolerance.h`, `lib/FaultTolerance.h`).
 
 ## Multi-Objective & Constrained Optimization
 

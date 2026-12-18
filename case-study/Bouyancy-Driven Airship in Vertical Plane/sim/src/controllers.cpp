@@ -279,7 +279,7 @@ void MPCAirshipCtrl::reset() {
 // ===========================================================================
 // 7. MRAC
 // set_reference(theta_ref), compute(theta). Negative-gain plant -> negative gamma_r/gamma_y
-// per MRACController.h's own documented rule. a_m=exp(-Ts/tau), tau~=4 s. Trim feedforward
+// per AdaptiveControllers.h's own documented rule. a_m=exp(-Ts/tau), tau~=4 s. Trim feedforward
 // (see PID #2's comment) added on top of the adaptive law's own output: MRAC only needs to
 // learn the residual once u_ss already cancels the bulk of the steady gravity load.
 //

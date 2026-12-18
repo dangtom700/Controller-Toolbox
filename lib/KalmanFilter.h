@@ -1,6 +1,6 @@
 #pragma once
 #include "PlantModel.h"
-#include "MismatchDetector.h"
+#include "FaultTolerance.h"
 #include <Eigen/Dense>
 #include <optional>
 
@@ -126,7 +126,7 @@ public:
      *
      * After enabling, every @c update() / @c step() call feeds the current innovation
      * `y - C*x_pred - D*u` into a CUSUM chart.  Tune @p params.sigma to the expected
-     * innovation RMS when the model is correct (see MismatchDetector.h for guidance).
+     * innovation RMS when the model is correct (see FaultTolerance.h for guidance).
      *
      * @param params  CUSUM parameters (sigma, k_cusum, h_threshold).
      */

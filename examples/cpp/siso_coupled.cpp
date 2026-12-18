@@ -137,7 +137,7 @@ static void print_metrics(const std::string &name, const SISOMetrics &m)
 }
 
 // =========================================================================
-// Nelder-Mead (alpha=1, gamma=2, rho=0.5, sigma=0.5 - matches lib/TunerSuite.cpp)
+// Nelder-Mead (alpha=1, gamma=2, rho=0.5, sigma=0.5 - matches lib/ControllerTuner.cpp)
 // =========================================================================
 static std::vector<double>
 nelder_mead(std::function<double(const std::vector<double> &)> f,

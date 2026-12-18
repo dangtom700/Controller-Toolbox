@@ -177,9 +177,9 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `DiscreteADRC.h/.cpp` | 2nd-order LADRC: ESO (3-state) + PD law; ADRC bandwidth parameterisation | 1 |
 | `DiscreteLeadLag.h/.cpp` | Tustin-discretised lead / lag / lead-lag compensator | 1 |
 | `SmithPredictor.h/.cpp` | Dead-time compensator (integer + fractional Pade delay) | 1 |
-| `AdaptiveSmithPredictor.h/.cpp` | Online cross-correlation delay estimator + Smith Predictor | 1 |
-| `RepetitiveController.h/.cpp` | Internal-model repetitive control with Q-filter | 1 |
-| `FeedforwardController.h/.cpp` | Static and dynamic feedforward (reference model-based) | 1 |
+| `SmithPredictor.h/.cpp` | Online cross-correlation delay estimator + Smith Predictor | 1 |
+| `PeriodicControllers.h/.cpp` | Internal-model repetitive control with Q-filter | 1 |
+| `FeedforwardControllers.h/.cpp` | Static and dynamic feedforward (reference model-based) | 1 |
 | `NonlinearControllers.h/.cpp` | Exact FL - DriftFn+GainFn algebraic inversion; SISO relative degree 1 | 1 |
 | `ExtremumSeeker.h/.cpp` | Perturbation-based ESC | 1 |
 | `CBFSafetyFilter.h/.cpp` | Control Barrier Function 1-D analytical QP; wraps any IController | 1 |
@@ -193,39 +193,39 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `HybridMPC.h/.cpp` | Hybrid MPC (HybridModel prediction + online Ridge correction) | 2 |
 | `DeePC.h/.cpp` | DeePC (Hankel matrix data-enabled MPC; ADMM solver) | 2 |
 | `MovingHorizonEstimator.h/.cpp` | MHE via condensed QP; box + polytopic inequality constraints | 2 |
-| `MRACController.h/.cpp` | MRAC - Lyapunov adaptation + sigma-modification + projection | 3 |
+| `AdaptiveControllers.h/.cpp` | MRAC - Lyapunov adaptation + sigma-modification + projection | 3 |
 | `IterativeLearningControl.h/.cpp` | ILC - P-type, D-type, norm-optimal; episode Q-filter update | 3 |
-| `L1AdaptiveController.h/.cpp` | L1 Adaptive - state predictor + LP-filtered adaptation law | 3 |
+| `AdaptiveControllers.h/.cpp` | L1 Adaptive - state predictor + LP-filtered adaptation law | 3 |
 | `GainScheduledController.h/.cpp` | Gain-scheduled linear blend; bumpless transfer on bracket change | 3 |
 | `AutoGainScheduler.h/.cpp` | Automated gain schedule design via `design_fn` callbacks | 3 |
 | `RecursiveLeastSquares.h/.cpp` | Online ARX identification with forgetting factor | 3 |
 | `RecursiveGreyBoxEstimator.h/.cpp` | Augmented-state UKF for online ODE parameter tracking (E2) | 3 |
 | `FuzzyLogic.h/.cpp` | Mamdani/TS inference engine; `FuzzyPD`, `FuzzyPID`, `FuzzySupervisor` | 4 |
-| `GaussianProcess.h/.cpp` | SE kernel GP; Cholesky inference; fixed-budget eviction | 4 |
+| `GaussianProcessModels.h/.cpp` | SE kernel GP; Cholesky inference; fixed-budget eviction | 4 |
 | `EchoStateNetwork.h/.cpp` | Reservoir computing; spectral-radius-scaled W_res; ridge readout | 4 |
-| `NeuralPID.h/.cpp` | 3->nh->3 network; softplus gains; online backprop | 4 |
+| `NeuralControllers.h/.cpp` | 3->nh->3 network; softplus gains; online backprop | 4 |
 | `SIRParticleFilter.h/.cpp` | Sequential Importance Resampling particle filter (Kitagawa 1996) | 4 |
-| `GPResidualModel.h/.cpp` | GP model-plant mismatch correction; `predictWithUncertainty()` (E3) | 4 |
+| `GaussianProcessModels.h/.cpp` | GP model-plant mismatch correction; `predictWithUncertainty()` (E3) | 4 |
 | `BayesianOptimizer.h` | GP surrogate + UCB/EI acquisition; header-only | 4 |
 | `DiscreteHinf.h/.cpp` | H-infinity (gamma bisection), mixed sensitivity, mu-synthesis DK-iteration | 5 |
 | `SINDy.h/.cpp` | Sparse Identification of Nonlinear Dynamics (STLS) | 5 |
 | `KoopmanEDMD.h/.cpp` | Koopman EDMD; PolyDeg1/2+RBF dictionary -> `StateSpace` | 5 |
 | `GreyBoxEstimator.h/.cpp` | Levenberg-Marquardt ODE parameter fitting (E1) | 5 |
 | `HybridModel.h/.cpp` | Physical ODE + `DataFunc` correction; `predictPhys()` / `predict()` | 5 |
-| `HybridModelTrainer.h/.cpp` | Offline Ridge/GP/ESN trainer for `HybridModel::DataFunc` (H4) | 5 |
+| `HybridModel.h/.cpp` | Offline Ridge/GP/ESN trainer for `HybridModel::DataFunc` (H4) | 5 |
 | `CEMController.h/.cpp` | Cross-Entropy Method stochastic rollout MPC; warm-start mu | 5 |
 | `DynaController.h/.cpp` | Dyna MBRL (Sutton 1991); SINDy error-dynamics fit; wraps any IController | 5 |
 | `ControllerMonitor.h` | CUSUM + EWMA SPC charts; `IControllerObserver`; header-only | 6 |
-| `MismatchDetector.h` | CUSUM on KF/MHE innovation norm; `enableMismatchDetection()`; header-only | 6 |
+| `FaultTolerance.h` | CUSUM on KF/MHE innovation norm; `enableMismatchDetection()`; header-only | 6 |
 | `LinearisationHelper.h/.cpp` | Numerical Jacobians (jacobianX/U) + `lineariseAtPoint` (ZOH) | util |
 | `BalancedTruncation.h/.cpp` | Model order reduction; Hinf error bound; `suggestOrder` | util |
 | `ZeroPhaseTrackingFilter.h/.cpp` | ZPETC prefilter + `transmissionZeros` via generalised eigenvalue | util |
-| `VectorFitting.h/.cpp` | Rational approximation of frequency-response data (used by `DiscreteHinf`) | util |
+| `FrequencyDomainFit.h/.cpp` | Rational approximation of frequency-response data (used by `DiscreteHinf`) | util |
 | `ProcessModelIdentifier.h/.cpp` | FOPDT step-response identification (graphical + golden-section) | util |
 | `ProcessModelIdentifier.h/.cpp` | SOPDT identification + Rivera 1986 IMC-PID tuning | util |
 | `SubspaceID.h/.cpp` | N4SID subspace identification; `suggestOrder` | util |
 | `GradientProjectionQP.h` | Shared projected-gradient QP solver (MPC / GPC / MHE / TubeMPC backend) | util |
 | `ControllerTuner.h/.cpp` | Relay auto-tune, FOPDT step-response, Bryson LQR weights, MPC horizon | util |
-| `TunerSuite.h/.cpp` | Unified tuner dispatcher (8 strategies, soft warnings) | util |
+| `ControllerTuner.h/.cpp` | Unified tuner dispatcher (8 strategies, soft warnings) | util |
 | `ControllerStack.h/.cpp` | Supervisory, Additive, Weighted stacks - cascade, bumpless transfer | util |
 | `PlantModel.h/.cpp` | `TransferFunction`, `StateSpace`, `DAESystem`, `tf2ss`, `c2d` (ZOH/Tustin), `dae_c2d`, `ssStep` | util |
