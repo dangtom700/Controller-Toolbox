@@ -2,7 +2,7 @@
 ex49_feedforward_pid.py
 Two-degree-of-freedom (2DOF) control: Feedforward + PI feedback.
 
-Demonstrates the FeedforwardController concept (lib/FeedforwardController.h).
+Demonstrates the FeedforwardController concept (lib/FeedforwardControllers.h).
 A static feedforward u_ff = (1/K_plant)*r provides the steady-state control
 action, so the PI only corrects dynamic error. This always reduces IAE when
 the PI is tuned slowly enough.

@@ -179,7 +179,7 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `SmithPredictor.h/.cpp` | Dead-time compensator (integer + fractional Pade delay) | 1 |
 | `SmithPredictor.h/.cpp` | Online cross-correlation delay estimator + Smith Predictor | 1 |
 | `PeriodicControllers.h/.cpp` | Internal-model repetitive control with Q-filter | 1 |
-| `FeedforwardController.h/.cpp` | Static and dynamic feedforward (reference model-based) | 1 |
+| `FeedforwardControllers.h/.cpp` | Static and dynamic feedforward (reference model-based) | 1 |
 | `NonlinearControllers.h/.cpp` | Exact FL - DriftFn+GainFn algebraic inversion; SISO relative degree 1 | 1 |
 | `ExtremumSeeker.h/.cpp` | Perturbation-based ESC | 1 |
 | `CBFSafetyFilter.h/.cpp` | Control Barrier Function 1-D analytical QP; wraps any IController | 1 |

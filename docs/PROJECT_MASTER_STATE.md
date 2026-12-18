@@ -167,8 +167,8 @@ a build-time emitter, not a runtime object).
 |---|---|---|
 | `CascadeController` | CascadeController.h | **`IController`**; real class now (has `CascadeParams::outerDecimation` for dual-rate). `ControllerStack` Additive mode is still the ad-hoc alternative |
 | `DisturbanceObserverController` | DisturbanceObserverController.h | **`IController`**; harvested from case studies (Part 73) |
-| `TwoDOFController` | TwoDOFController.h | **`IController`**; feedforward + feedback (Part 73) |
-| `LearningFeedforwardController` | LearningFeedforwardController.h | **`IController`**; owns an `ILCController` (Part 73) |
+| `TwoDOFController` | FeedforwardControllers.h | **`IController`**; feedforward + feedback (Part 73) |
+| `LearningFeedforwardController` | FeedforwardControllers.h | **`IController`**; owns an `ILCController` (Part 73) |
 | `FuzzySlidingModeController` | FuzzySlidingModeController.h | **`IController`** (Part 73) |
 | ~~`NetworkChannel<T, Capacity>`~~ | `archive/lib/NetworkChannel.h` | Header-only simulated latency/jitter/loss/reorder; **archived 2026-12-17** (0.2) |
 
@@ -215,7 +215,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `GPC` | GeneralizedPredictiveControl.h | velocity-form |
 | `NonlinearMPC` | NonlinearMPC.h | `computeRef(x, y_ref)` |
 | `TubeMPC` | TubeMPC.h | `computeRef(x, y_ref)` |
-| `FeedforwardController` | FeedforwardController.h | `compute(r)` |
+| `FeedforwardController` | FeedforwardControllers.h | `compute(r)` |
 | `AntiWindupWrapper` | ControllerWrappers.h | do NOT wrap DiscretePID |
 
 ### Estimators

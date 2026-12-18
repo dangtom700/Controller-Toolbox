@@ -84,7 +84,7 @@
 #include "GeneralizedPredictiveControl.h" ///< GPC - velocity-form MPC with reference trajectory (CARIMA).
 #include "GradientProjectionQP.h"         ///< Shared gradient-projection solver used by MPC and GPC.
 #include "ProcessModelIdentifier.h"       ///< FOPDTIdentifier (K, tau, theta) + SOPDTIdentifier (K, tau1, tau2, theta) step-response identification with IMC-PID tuning.
-#include "FeedforwardController.h"        ///< Feedforward - G_ff(z)*r, combinable with feedback via ControllerStack.
+#include "FeedforwardControllers.h" ///< FeedforwardController (state-space reference prefilter, header-only) + TwoDOFController (feedback trim + (r,d) feedforward map, shared saturation/anti-windup) + LearningFeedforwardController (ILC-learned feedforward across trials) - one family file.
 #include "MovingHorizonEstimator.h"       ///< MHE - moving horizon state estimator (condensed QP, box constraints on process noise).
 #include "LinearisationHelper.h"         ///< jacobianX/U, lineariseAtPoint - numerical Jacobians and ZOH linearisation at operating point.
 #include "NonlinearControllers.h"         ///< FeedbackLinearisationController (exact FL, rel. degree 1), BacksteppingController (NC1), PassivityBasedController (PD+, NC2), CLFController (Sontag, NC4), NonlinearIMC (NC3).
@@ -141,8 +141,6 @@
 #include "CodeGenC.h"                ///< CodeGenC - flat C99 code generation for a single tuned, step-based controller (Phase 4 DT1).
 #include "CascadeController.h"       ///< CascadeController - series inner/outer composition; outer output becomes the inner setpoint.
 #include "DisturbanceObserverController.h" ///< DisturbanceObserverController - Q-filter DOB wrapping any IController (Ohishi 1987).
-#include "TwoDOFController.h"        ///< TwoDOFController - functional feedforward + feedback trim (2-DOF structure).
-#include "LearningFeedforwardController.h" ///< LearningFeedforwardController - two-phase ILC layered on a nominal feedback loop.
 
 // Optional modules - controlled by CTRL_ENABLE_* cmake options (all ON by default).
 // When building without CMake, define CTRL_HAS_* manually to enable the relevant headers,

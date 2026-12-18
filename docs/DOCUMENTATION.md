@@ -286,7 +286,7 @@ cmake --build build --target docs
 | [SmithPredictor.h](../lib/SmithPredictor.h) | Dead-time compensator wrapper (integer + fractional Pade delay) |
 | [ExtremumSeeker.h](../lib/ExtremumSeeker.h) | Perturbation-based ESC |
 | [PeriodicControllers.h](../lib/PeriodicControllers.h) | Internal-model repetitive control (IMP with Q-filter) |
-| [FeedforwardController.h](../lib/FeedforwardController.h) | Static / dynamic feedforward (reference model + gain) |
+| [FeedforwardControllers.h](../lib/FeedforwardControllers.h) | Static / dynamic feedforward (reference model + gain) |
 | [GeneralizedPredictiveControl.h](../lib/GeneralizedPredictiveControl.h) | GPC (CARIMA predictor, RLS online adaptation, `setPlant()`) |
 | [DiscreteHinf.h](../lib/DiscreteHinf.h) | H-infinity (gamma iteration, mixed sensitivity) + mu-synthesis DK-iteration |
 | [FuzzyLogic.h](../lib/FuzzyLogic.h) | Mamdani/TS inference engine, `FuzzyPD`, `FuzzyPID`, `FuzzySupervisor` |
@@ -682,7 +682,7 @@ SISO TF -> controllable canonical SS conversion.
 - **Returns:** Control correction `u_rc[k]` to add to a primary controller's output.
 - **Methods:** `compute(e)`, `reset()`, `bufferSize()`.
 
-#### `FeedforwardController` ([FeedforwardController.h](../lib/FeedforwardController.h))
+#### `FeedforwardController` ([FeedforwardControllers.h](../lib/FeedforwardControllers.h))
 - **Purpose:** Reference feedforward - applies a **pre-designed discrete `StateSpace` filter** `G_ff(z)` to the reference: `u_ff[k] = G_ff(z) * r[k]`. Combine additively with a feedback controller (via `ControllerStack::Additive`) to form a 2-DOF structure.
 - **Constructor:** `FeedforwardController(const StateSpace &ff_model)` - **there is no `FeedforwardParams` struct and no scalar `gain` field**; `Ts` is taken from `ff_model.Ts`. (Earlier revisions of this entry described a `FeedforwardParams{gain, referenceModel}` API that has never existed - corrected in Part 73.)
 - **Inputs:** `compute(r)` - the **reference**, not the tracking error. MIMO via `computeVec(r)`.
@@ -1085,7 +1085,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Methods:** `compute(e)`, `setPlantOutput(y)`, `reset()`, `isHealthy()`, `disturbanceEstimate()`, `nominalOutput()`, `lastOutput()`, `innerController()`.
 - **Constraints:** throws `std::invalid_argument` if `inner` is null, `Ts <= 0`, `omega_q <= 0`, `qOrder` not in `{1,2}`, `|gainDC| < 1e-12`, the model is not SISO, or `dMin >= dMax` / `uMin >= uMax`.
 
-#### `TwoDOFController` ([TwoDOFController.h](../lib/TwoDOFController.h)) *Part 73*
+#### `TwoDOFController` ([FeedforwardControllers.h](../lib/FeedforwardControllers.h)) *Part 73*
 - **Purpose:** Two-degree-of-freedom control with a **functional** feedforward: `u = clamp(u_ff(r, d) + feedback.compute(e))`. Covers the case neither existing neighbour can - `FeedforwardController` needs a designed `StateSpace G_ff(z)` driven by `r`, and `PIDParams::b_weight` is setpoint weighting inside one PID. Use this when the feedforward is a physics inversion or a measured exogenous signal.
 - **Parameters (`TwoDOFParams`):** `uMin`/`uMax`, `antiWindup` (back-calculate the feedback path while the total is clamped).
 - **Constructor:** `TwoDOFController(feedback, ff, params, Ts)` where `ff` is `ctrl::FeedforwardFn = std::function<double(double r, double d)>`.
@@ -1095,7 +1095,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Numerical safety:** a feedforward callable returning a non-finite value contributes `0.0` for that step rather than poisoning the command path.
 - **Constraints:** throws `std::invalid_argument` if `feedback` is null, `ff` is empty, `Ts <= 0`, or `uMin >= uMax`.
 
-#### `LearningFeedforwardController` ([LearningFeedforwardController.h](../lib/LearningFeedforwardController.h)) *Part 73*
+#### `LearningFeedforwardController` ([FeedforwardControllers.h](../lib/FeedforwardControllers.h)) *Part 73*
 - **Purpose:** Two-phase iterative-learning feedforward on top of a nominal feedback controller. Owns a `ctrl::ILC` by value and encapsulates the trial state machine (step index, wrap at `trialLength`, `ILC::updateFeedforward()` at the boundary, switch from recording to applying).
 - **Parameters (`LearningFFParams`):** `trialLength` (**must equal `ILC::Params::N`**), `learnTrials` (recording-only trials before the feedforward is applied), `autoAdvance`, `uMin`/`uMax`.
 - **Constructor:** `LearningFeedforwardController(nominal, ilc_params, params, Ts)`.

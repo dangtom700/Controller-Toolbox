@@ -88,8 +88,7 @@ set(CTRL_CORE_SOURCES
     FractionalOrderPID.cpp
     CascadeController.cpp
     DisturbanceObserverController.cpp
-    TwoDOFController.cpp
-    LearningFeedforwardController.cpp
+    FeedforwardControllers.cpp
 )
 
 # --- Optional sources --------------------------------------------------------
