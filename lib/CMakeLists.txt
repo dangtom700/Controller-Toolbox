@@ -39,7 +39,7 @@ set(CTRL_CORE_SOURCES
     ProcessModelIdentifier.cpp
     MovingHorizonEstimator.cpp
     RecursiveLeastSquares.cpp
-    RepetitiveController.cpp
+    PeriodicControllers.cpp
     GeneralizedPredictiveControl.cpp
     LinearisationHelper.cpp
     NonlinearControllers.cpp
@@ -75,7 +75,6 @@ set(CTRL_CORE_SOURCES
     RobustnessAnalysis.cpp
     MuAnalysis.cpp
     FreqDomainIdentifier.cpp
-    ResonantController.cpp
     SignalConditioning.cpp
     CorrelationID.cpp
     SKFit.cpp

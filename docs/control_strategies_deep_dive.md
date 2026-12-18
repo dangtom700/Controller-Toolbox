@@ -179,7 +179,7 @@ u_rc[k] = Q(z) . u_rc[k - N_p] + L(z) . e[k]
 
 where N_p = T/Ts (period in samples), Q(z) is a low-pass robustness filter, and L(z) is a phase-lead compensator. Converges in O(1/L_gain) periods.
 
-**Toolbox:** `RepetitiveController` in `lib/RepetitiveController.h`. Demonstrated paired with LeadLag in `ex46_leadlag_inner_repetitive_outer.cpp`.
+**Toolbox:** `RepetitiveController` in `lib/PeriodicControllers.h`. Demonstrated paired with LeadLag in `ex46_leadlag_inner_repetitive_outer.cpp`.
 
 **Self-contained?** RC is a corrector by nature - it adds to a stabilising primary controller's output (additive stack). The primary controller must first stabilise the plant.
 

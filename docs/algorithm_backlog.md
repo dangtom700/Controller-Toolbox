@@ -44,7 +44,7 @@ of it.
 | Model Reference Adaptive Control (MRAC) | `lib/MRACController.h` |
 | Feedback Linearization | `lib/NonlinearControllers.h` |
 | SINDy (Sparse Identification of Nonlinear Dynamics) | `lib/SINDy.h` |
-| Repetitive Control | `lib/RepetitiveController.h` |
+| Repetitive Control | `lib/PeriodicControllers.h` |
 | Gaussian Process residual models | `lib/GaussianProcess.h`, `lib/GPResidualModel.h` |
 | Disk Margin Analysis | `lib/SystemAnalysis.h` (`calculateDiskMargin`, Seiler/Packard/Gahinet 2020) |
 | Time-domain analysis (rise/overshoot/settle/IAE/RMS) | `tools/metrics.py` |
@@ -58,7 +58,7 @@ of it.
 | H2 synthesis | `lib/DiscreteH2.h`/`.cpp` - discrete LQG separation-principle solve (two DAREs via `DiscreteLQR::solveDARE`, the "Riccati-based shortcut" this entry once said H2 needed instead of an LMI solver). Requires D11=0/D22=0 generalised plants (full D11!=0 loop-shifting support still open, see Robust Control below). Bound in `bindings/advanced_bindings.cpp` (`ctrl.DiscreteH2`), exercised by `examples/ex88_h2_synthesis.cpp`. |
 | Structured H-infinity (fixed order/structure) | `DiscreteHinf::solveStructured()` in `lib/DiscreteHinf.h`/`.cpp` - CMA-ES (`AutoTuner`) direct search over a caller-supplied fixed-order parameterisation, exactly the non-LMI approach this entry predicted. **Caveat:** implemented but has no test/binding/example coverage yet (unlike `solve()`/`solveMuSyn()`) - verify behaviour before relying on it. |
 | Mu-synthesis / structured-uncertainty analysis (partial) | `lib/MuAnalysis.h` (`UncertaintyStructure`/`computeMu`/`peakMu`/`robustStabilityRadius`, D-scaling upper bound on the structured singular value) plus `DiscreteHinf::solveMuSyn()` (DK-iteration). Covers the canonical block-diagonal multiplicative-output-uncertainty M-Delta loop; a general arbitrary P-Delta LFT interconnection builder is still open, see "General parametric-uncertainty representation (LFT)" below. |
-| Resonant controllers | `lib/ResonantController.h`/`.cpp` (`IController`, Tustin-prewarped biquad) - `examples/ex89_resonant_controller.cpp`. |
+| Resonant controllers | `lib/PeriodicControllers.h`/`.cpp` (`IController`, Tustin-prewarped biquad) - `examples/ex89_resonant_controller.cpp`. |
 | Notch filters | `lib/SignalConditioning.h`/`.cpp` - `examples/ex90_notch_filter.cpp`. |
 | Phase-locked loop (PLL) | `lib/SignalConditioning.h`/`.cpp` - `examples/ex91_phase_locked_loop.cpp`. |
 | Correlation-based identification | `lib/CorrelationID.h`/`.cpp` (cross-correlation impulse-response estimation + PRBS generator) - Phase 3 SI2, `examples/ex92_correlation_id.cpp`. See [2026-06-24-small-foundational-utilities-design.md](../archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md). |

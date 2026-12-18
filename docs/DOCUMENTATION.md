@@ -285,7 +285,7 @@ cmake --build build --target docs
 | [DiscreteLeadLag.h](../lib/DiscreteLeadLag.h) | Tustin-discretised lead-lag biquad |
 | [SmithPredictor.h](../lib/SmithPredictor.h) | Dead-time compensator wrapper (integer + fractional Pade delay) |
 | [ExtremumSeeker.h](../lib/ExtremumSeeker.h) | Perturbation-based ESC |
-| [RepetitiveController.h](../lib/RepetitiveController.h) | Internal-model repetitive control (IMP with Q-filter) |
+| [PeriodicControllers.h](../lib/PeriodicControllers.h) | Internal-model repetitive control (IMP with Q-filter) |
 | [FeedforwardController.h](../lib/FeedforwardController.h) | Static / dynamic feedforward (reference model + gain) |
 | [GeneralizedPredictiveControl.h](../lib/GeneralizedPredictiveControl.h) | GPC (CARIMA predictor, RLS online adaptation, `setPlant()`) |
 | [DiscreteHinf.h](../lib/DiscreteHinf.h) | H-infinity (gamma iteration, mixed sensitivity) + mu-synthesis DK-iteration |
@@ -675,7 +675,7 @@ SISO TF -> controllable canonical SS conversion.
 - **Methods:** `currentEstimate()` -> integrator state theta.
 - **Convergence:** ESC does not declare convergence; user must implement a stagnation window.
 
-#### `RepetitiveController` ([RepetitiveController.h](../lib/RepetitiveController.h))
+#### `RepetitiveController` ([PeriodicControllers.h](../lib/PeriodicControllers.h))
 - **Purpose:** Internal Model Principle (IMP) controller for periodic reference/disturbance rejection. Stores one period of correction signal in a circular buffer and blends it with current error via a Q-filter.
 - **Parameters (`RepetitiveParams`):** `periodSteps` (period length in samples), `gain`, `qCutoff` (Q-filter cutoff, stability robustness knob).
 - **Inputs:** `compute(error)` - standard error `e = r - y`.

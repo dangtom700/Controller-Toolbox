@@ -53,7 +53,7 @@
 #include "WorstCaseSearch.h"
 #include "LyapunovRobustness.h"
 #include "FreqDomainIdentifier.h"
-#include "ResonantController.h"
+#include "PeriodicControllers.h"
 #include "ComplexVectorFit.h"
 #include "hal/HAL.h"   // SimScheduler, StdTimer (HAL not in umbrella by default)
 #include <cmath>

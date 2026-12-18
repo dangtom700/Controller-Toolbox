@@ -80,7 +80,7 @@
 #include "SelfTuningRegulator.h"          ///< SelfTuningRegulator - RLS-driven minimum-variance/pole-placement STR (Phase 3 OC1).
 #include "MLEIdentifier.h"                ///< MLEIdentifier - batch MLE/MAP ARX identification, Gaussian/Laplace noise (Phase 3 SI1).
 #include "SetMembershipEstimator.h"       ///< SetMembershipEstimator - bounded-error ellipsoidal state estimation (Phase 3 EF2).
-#include "RepetitiveController.h"         ///< RC  - plug-in periodic disturbance/reference cancellation.
+#include "PeriodicControllers.h"   ///< ResonantController (single-harmonic internal-model corrector; composes via ControllerStack(Additive)) + RepetitiveController (plug-in periodic disturbance/reference cancellation) - one family file.
 #include "GeneralizedPredictiveControl.h" ///< GPC - velocity-form MPC with reference trajectory (CARIMA).
 #include "GradientProjectionQP.h"         ///< Shared gradient-projection solver used by MPC and GPC.
 #include "ProcessModelIdentifier.h"       ///< FOPDTIdentifier (K, tau, theta) + SOPDTIdentifier (K, tau1, tau2, theta) step-response identification with IMC-PID tuning.
@@ -141,7 +141,6 @@
 #include "WorstCaseSearch.h"           ///< WorstCaseSearch - CMA-ES worst-case parameter search over plant uncertainty (Robustness Phase 4).
 #include "LyapunovRobustness.h"        ///< LyapunovRobustness - common quadratic Lyapunov function for polytopic uncertainty (Robustness Phase 5).
 #include "FreqDomainIdentifier.h"      ///< FreqDomainIdentifier - Levy's method frequency-domain system identification (Phase 4 Iteration 2).
-#include "ResonantController.h"       ///< ResonantController - single-harmonic internal-model corrector; composes via ControllerStack(Additive).
 #include "SignalConditioning.h"       ///< NotchFilter (biquad notch, Bristow-Johnson cookbook) + PhaseLockedLoop (SOGI-PLL phase/frequency estimator); no IController base.
 #include "CorrelationID.h"            ///< CorrelationID - cross-correlation impulse-response identification (Phase 3 SI2).
 #include "SKFit.h"                    ///< SKFit - Sanathanan-Koerner-reweighted complex-response fitting (Phase 3 FD1).

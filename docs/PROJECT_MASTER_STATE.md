@@ -150,7 +150,7 @@ a build-time emitter, not a runtime object).
 
 | Class | Header | Notes |
 |-------|--------|-------|
-| `ResonantController` | ResonantController.h | **`IController`**; Tustin-prewarped biquad |
+| `ResonantController` | PeriodicControllers.h | **`IController`**; Tustin-prewarped biquad |
 | `NotchFilter`, `PhaseLockedLoop` | SignalConditioning.h | Standalone, deliberately **not** `IController` |
 | `FractionalOrderPID` | FractionalOrderPID.h | **`IController`**; also declares `FractionalDifferintegrator` |
 | `EventTriggeredWrapper` | ControllerWrappers.h | **`IController`** composition wrapper (nests like the others) |
@@ -211,7 +211,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `AdaptiveSmithPredictor` | AdaptiveSmithPredictor.h | `compute(r - y)` |
 | `FeedbackLinearisation` | NonlinearControllers.h | `compute(e)` + `setState(x)` |
 | `MRACController` | MRACController.h | `compute(y_plant)` -- NOT error |
-| `RepetitiveController` | RepetitiveController.h | `compute(e)` |
+| `RepetitiveController` | PeriodicControllers.h | `compute(e)` |
 | `GPC` | GeneralizedPredictiveControl.h | velocity-form |
 | `NonlinearMPC` | NonlinearMPC.h | `computeRef(x, y_ref)` |
 | `TubeMPC` | TubeMPC.h | `computeRef(x, y_ref)` |

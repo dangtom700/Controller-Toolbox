@@ -43,7 +43,7 @@ Representative classes (constructor + step method):
 | `ExtremumSeeker` | `ExtremumSeeker.h` | `(const ExtremumSeekerParams&, double Ts)` | `compute(J)` - cost, NOT error |
 | `DiscreteLeadLag` | `DiscreteLeadLag.h` | `(const LeadLagParams&, double Ts)` | `compute(error)` |
 | `SmithPredictor` | `SmithPredictor.h` | `(shared_ptr<IController> inner, StateSpace delayModel, int delaySteps)` | `compute(r - y)` |
-| `RepetitiveController` | `RepetitiveController.h` | params + Ts | `compute(error)` |
+| `RepetitiveController` | `PeriodicControllers.h` | params + Ts | `compute(error)` |
 | `GeneralizedPredictiveControl` | `GeneralizedPredictiveControl.h` | params | `compute(error)` |
 | `NonlinearMPC` / `TubeMPC` | `NonlinearMPC.h` / `TubeMPC.h` | plant + params | `computeRef(x, y_ref)` |
 | `KalmanFilter` | `KalmanFilter.h` | `(StateSpace, Q_noise, R_noise, P0=...)` | `predict(u)` / `update(y, u)` |

@@ -10,7 +10,7 @@
 #include "RecursiveLeastSquares.h"
 #include "SystemAnalysis.h"
 #include "DiscreteADRC.h"
-#include "RepetitiveController.h"
+#include "PeriodicControllers.h"
 #include "DiscreteLQR.h"
 #include "DiscreteLQG.h"
 #include "ControllerTuner.h"
