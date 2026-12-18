@@ -93,8 +93,7 @@
 #include "BalancedTruncation.h"          ///< balancedTruncate, suggestOrder - H-infinity-bounded model order reduction.
 #include "ZeroPhaseTrackingFilter.h"     ///< designZPETC, transmissionZeros - causal zero-phase feedforward prefilter.
 #include "GainScheduledController.h"    ///< GainScheduledController - p-scheduled IController wrapper (LinearBlend / NearestNeighbor).
-#include "GapMetric.h"                  ///< nuGap, nuGapMatrix, chordalDist, freqResponseGrid - nu-gap metric for gain scheduling.
-#include "LinearModelCluster.h"         ///< clusterByGap, suggestGapThreshold, ClusterResult - nu-gap agglomerative clustering.
+#include "GapMetric.h"             ///< Vinnicombe nu-gap metric (nuGap, nuGapMatrix) + gap-based model clustering (clusterByGap, suggestGapThreshold) - one family file.
 #include "LPVSystemID.h"                ///< identifyLPV, identifyLPVFromIO, LPVModel - polynomial LPV system identification.
 #include "AutoGainScheduler.h"          ///< buildAutoGainScheduler, findEquilibrium, OperatingPoint - automated gain-scheduling pipeline.
 #include "NonlinearMPC.h"               ///< NonlinearMPC - RTI-based NMPC with time-varying condensed QP (Diehl 2005).

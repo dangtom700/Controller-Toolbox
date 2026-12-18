@@ -1,7 +1,6 @@
 #pragma once
 #include "GainScheduledController.h"
 #include "GapMetric.h"
-#include "LinearModelCluster.h"
 #include "LinearisationHelper.h"
 #include <functional>
 #include <memory>

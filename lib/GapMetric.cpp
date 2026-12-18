@@ -1,12 +1,16 @@
 #include "GapMetric.h"
 #include "PlantModel.h"
 #include "Numerics.h"
-#include <cmath>
-#include <stdexcept>
 #include <Eigen/Dense>
 #include <Eigen/SVD>
+#include <cmath>
+#include <stdexcept>
 
 namespace ctrl {
+
+// =============================================================================================
+// GapMetric
+// =============================================================================================
 
 std::vector<Eigen::MatrixXcd> freqResponseGrid(const StateSpace& sys,
                                                 const std::vector<double>& omega_grid)

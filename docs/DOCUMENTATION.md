@@ -887,7 +887,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Functions:** `nuGap(P1, P2, freq_points=200)` -> scalar in [0,1]; `nuGapMatrix(models)` -> N x N symmetric distance matrix; `freqResponseGrid(sys, omega)`.
 - **Limitation:** SISO only; throws `invalid_argument` for MIMO plants.
 
-#### `LinearModelCluster` ([LinearModelCluster.h](../lib/LinearModelCluster.h)) *Part 20*
+#### `LinearModelCluster` ([GapMetric.h](../lib/GapMetric.h)) *Part 20*
 - **Purpose:** Single-linkage agglomerative clustering of plant models by nu-gap distance.
 - **Functions:** `clusterByGap(gapMatrix, threshold)` -> `ClusterResult {labels, representatives, maxIntraGap, numClusters, threshold}`; `suggestGapThreshold(gapMatrix)`.
 
