@@ -35,7 +35,6 @@
 #include <ControllerToolbox.h>
 #include "HybridModel.h"
 #include "HybridMPC.h"
-#include "HybridModelTrainer.h"
 #include <cmath>
 #include <iomanip>
 #include <iostream>

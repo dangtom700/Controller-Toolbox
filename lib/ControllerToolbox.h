@@ -126,10 +126,9 @@
 #include "ControllerMonitor.h"          ///< ControllerMonitor - CUSUM + EWMA SPC charts on live controller output or onState channels (M3/SPC).
 #include "GreyBoxEstimator.h"           ///< GreyBoxEstimator - nonlinear param estimation via Levenberg-Marquardt for user-supplied ODE f(x,u,p) (E1).
 #include "GPResidualModel.h"            ///< GPResidualModel - learn model-plant mismatch epsilon=y_true-y_model as GP; risk-aware MPC correction (E3).
-#include "HybridModel.h"               ///< HybridModel - plant combining physical ODE (RK4) + data-driven state correction f_data(x,u) (H1).
+#include "HybridModel.h"           ///< HybridModel (physics + learned residual, RK4) + HybridModelTrainer (Ridge / GP / ESN residual fitting) - one family file.
 #include "HybridMPC.h"                 ///< HybridMPC - NonlinearMPC variant using HybridModel; online ridge-regression data update every N steps (H2).
 #include "GPMPC.h"                     ///< GPMPC - GP-uncertainty-aware input-bound tightening for NonlinearMPC (ML3).
-#include "HybridModelTrainer.h"        ///< HybridModelTrainer - off-line trainer for f_data: Ridge / GP marginal / ESN cross-validation (H4).
 #include "VectorFitting.h"             ///< VectorFitting - SK iterative rational magnitude fitting; used by DiscreteHinf::solveMuSyn (T3 full DK-iteration).
 #include "BasicPID.h"                  ///< BasicPID<Scalar> - header-only template PID for embedded/float targets; no virtual dispatch, no Eigen (M4).
 #include "BasicSMC.h"                  ///< BasicSMC<Scalar> - header-only template SMC for embedded/float targets; no virtual dispatch, no Eigen (M4).

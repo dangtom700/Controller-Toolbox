@@ -20,7 +20,6 @@
 #include "Optimizers.h"
 #include "HybridModel.h"
 #include "HybridMPC.h"
-#include "HybridModelTrainer.h"
 
 namespace py = pybind11;
 

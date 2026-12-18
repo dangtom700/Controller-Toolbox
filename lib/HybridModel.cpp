@@ -1,8 +1,12 @@
-#include "HybridModelTrainer.h"
+#include "HybridModel.h"
 #include <cmath>
 #include <stdexcept>
 
 namespace ctrl {
+
+// =============================================================================================
+// HybridModelTrainer
+// =============================================================================================
 
 HybridModelTrainer::HybridModelTrainer()
     : p_(Params{})

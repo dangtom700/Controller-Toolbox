@@ -69,7 +69,7 @@ set(CTRL_CORE_SOURCES
     GreyBoxEstimator.cpp
     GPResidualModel.cpp
     HybridMPC.cpp
-    HybridModelTrainer.cpp
+    HybridModel.cpp
     VectorFitting.cpp
     RobustnessAnalysis.cpp
     MuAnalysis.cpp

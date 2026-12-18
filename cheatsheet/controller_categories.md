@@ -212,7 +212,7 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `KoopmanEDMD.h/.cpp` | Koopman EDMD; PolyDeg1/2+RBF dictionary -> `StateSpace` | 5 |
 | `GreyBoxEstimator.h/.cpp` | Levenberg-Marquardt ODE parameter fitting (E1) | 5 |
 | `HybridModel.h/.cpp` | Physical ODE + `DataFunc` correction; `predictPhys()` / `predict()` | 5 |
-| `HybridModelTrainer.h/.cpp` | Offline Ridge/GP/ESN trainer for `HybridModel::DataFunc` (H4) | 5 |
+| `HybridModel.h/.cpp` | Offline Ridge/GP/ESN trainer for `HybridModel::DataFunc` (H4) | 5 |
 | `CEMController.h/.cpp` | Cross-Entropy Method stochastic rollout MPC; warm-start mu | 5 |
 | `DynaController.h/.cpp` | Dyna MBRL (Sutton 1991); SINDy error-dynamics fit; wraps any IController | 5 |
 | `ControllerMonitor.h` | CUSUM + EWMA SPC charts; `IControllerObserver`; header-only | 6 |

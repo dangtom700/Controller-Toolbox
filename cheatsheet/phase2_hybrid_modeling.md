@@ -244,7 +244,7 @@ auto result = trainer.trainHybridModel(model, X_obs, U_obs, X_next_obs);
 
 **Minimal C++ usage.**
 ```cpp
-#include "HybridModelTrainer.h"
+#include "HybridModel.h"
 
 ctrl::HybridModelTrainer::Params tp;
 tp.method       = ctrl::HybridModelTrainer::Method::GP;

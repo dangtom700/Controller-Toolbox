@@ -43,7 +43,6 @@
 #include "ControllerMonitor.h"
 #include "HybridModel.h"
 #include "HybridMPC.h"
-#include "HybridModelTrainer.h"
 #include "VectorFitting.h"
 #include "LPVSystemID.h"
 #include "MetricsAnalyzer.h"
