@@ -132,7 +132,7 @@ duty cycle `d \in [0, 1]`. Internally, mode is determined by comparing V_ref to 
 | 8 | TLCS-FuzzyPI | `FuzzyPIDController` x2 | **Paper result** - buck fuzzy PI + boost fuzzy PI with bump-less transfer; K_b1=25, K_b2=1200 |
 | 9 | GainScheduled | `GainScheduledController` | Scheduling variable xi = V_in/V_ref; two brackets: xi>1 (buck) and xi<1 (boost) |
 | 10 | ADRC | `DiscreteADRC` | b0 = V_in/(L*C_approx) approx = 1.11e8; omega_o=0.04*f_s; omega_o*Ts = 0.04*20e-6 < 0.5 |
-| 11 | MPC | `DiscreteMPC` | ZOH state-space per active mode; Np=10, Nu=3; u \in [0,1] |
+| 11 | MPC | `DiscreteMPC` | ZOH state-space per active mode: buck model in buck, boost model linearised about (D0, I0, V0) for the current `v_ref` in boost; Np=30, Nc=5, rho_u 1e4 (buck) / 2e5 (boost); u \in [D_min, D_max] |
 | 12 | LQR | `DiscreteLQR` | Bryson-tuned; x_max=[I_L_max, V_ref]; u_max=1; mode-dependent SS |
 
 ### Key Implementation Notes
