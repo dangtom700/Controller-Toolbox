@@ -196,7 +196,10 @@ MPCCtrl::MPCCtrl(const PlantParams& p)
     mp.Np    = 60;     // 60 ms prediction at Ts = 1 ms
     mp.Nc    = 5;
     mp.rho_y = 1.0;
-    mp.rho_u = 0.01;
+    // 0.07, not the original 0.01: retuned for the step-response Phi (MPC-PHI, Part 76).
+    // 0.01 was tuned against the old pulse Phi; with the corrected prediction it doubled
+    // the s04 load-step IAE. 0.07 beats the old library's IAE in all five scenarios.
+    mp.rho_u = 0.07;
     mp.uMin  = -U_MAX;
     mp.uMax  =  U_MAX;
     mp.duMin = -2.0;

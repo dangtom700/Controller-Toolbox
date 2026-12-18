@@ -6,6 +6,8 @@ Interface:
     name()  -> str
     reset() -> None
     compute(soc_ref, soc, T_o, t) -> u        # normalised compressor speed in [0,1]
+    set_reference_profile(soc_ref_fn)         # optional: the runner hands over the
+                                              # known SoC schedule t[h] -> soc_ref
 
 The plant is a stable SoC integrator whose input u (compressor speed) has a
 POSITIVE static gain to SoC, driven by the building load as a disturbance. The
@@ -116,15 +118,28 @@ class MPCCtrl(PCMController):
         mp.duMin = -0.4; mp.duMax = 0.4
         mp.qp_max_iter = 200
         self._mpc = ctrl.DiscreteMPC(ss, mp)
+        self._Np = mp.Np
+        self._Ts = p["Ts"]
+        self._ref_fn = None
 
     def name(self): return "MPC"
     def reset(self): self._mpc.reset()
 
+    def set_reference_profile(self, soc_ref_fn):
+        # The SoC reference is a known daily schedule, so the MPC tracks it with
+        # preview over its 12-h horizon instead of holding the current value
+        # (which made it lag at every turn of the schedule).
+        self._ref_fn = soc_ref_fn
+
     def compute(self, ref, soc, T_o, P_load, t):
         x = np.array([soc])
         self._mpc.set_state(x)
-        u_dev = float(self._mpc.compute_ref(x, np.array([ref]))[0])
-        return _clip01(load_feedforward(T_o, P_load) + u_dev)
+        if self._ref_fn is None:
+            u = self._mpc.compute_ref(x, np.array([ref]))
+        else:
+            preview = np.array([self._ref_fn(t + (i + 1) * self._Ts) for i in range(self._Np)])
+            u = self._mpc.compute_ref_preview(x, preview)
+        return _clip01(load_feedforward(T_o, P_load) + float(u[0]))
 
 
 # 4. NeuralPID - stands in for the paper's imitation-learning policy (BC / GAIL)

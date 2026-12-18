@@ -11,6 +11,13 @@
  *   2. A smoke test that runs all 12 controllers for 300 steps (~6 ms) and
  *      asserts no exception is thrown and v_C is finite.
  *
+ *   3. An MPC guard on s02 pure boost (V_in=10V, V_ref=15V): IAE and duty
+ *      saturation must not exceed the pre-MPC-PHI library's values (Part 76).
+ *
+ *   4. An MPC guard on a reference step inside boost mode (15 V -> 18 V): when
+ *      the boost model is rebuilt for the new operating point the duty must
+ *      move bumplessly (no jump by the D0 gap) and within duMax = 0.3.
+ *
  * The converter Ts=20 mus is very fast; 3000 steps = 60 ms contains many
  * time constants (L/R = 25 mus), so all PI/ADRC/MPC controllers settle well
  * within the test window.
@@ -38,13 +45,18 @@ struct ConvResult {
     double early_rmse;  // RMS voltage error over first 10% of steps
     double late_rmse;   // RMS voltage error over last  10% of steps
     bool   finite;      // false if any NaN/Inf was observed
+    int    sat;         // steps with the raw duty at a limit (runner's sat_d definition)
+    double max_dd;      // largest |d(k) - d(k-1)| of the applied duty
+    double dd_step;     // |d(k_step) - d(k_step-1)|: duty jump at the reference step
 };
 
 static ConvResult runConvSim(conv::ControllerBase&      ctrl,
                                const conv::PlantParams&   p,
                                double                     V_ref,
                                double                     V_in,
-                               int                        N_steps)
+                               int                        N_steps,
+                               double                     V_ref_after = 0.0,
+                               int                        k_step      = -1)
 {
     conv::BuckBoostPlant plant(p);
     plant.reset();
@@ -62,8 +74,10 @@ static ConvResult runConvSim(conv::ControllerBase&      ctrl,
 
     // Mode state (hysteresis, mirrors simulation_runner.cpp)
     conv::ConvMode mode = conv::ConvMode::BUCK;
+    double d_last = 0.0;
 
     for (int k = 0; k < N_steps; ++k) {
+        if (k == k_step) V_ref = V_ref_after;   // optional reference step
         const Eigen::Vector2d& x   = plant.state();
         const double           v_C = x(1);
 
@@ -83,7 +97,11 @@ static ConvResult runConvSim(conv::ControllerBase&      ctrl,
             mode = conv::ConvMode::BUCK;
 
         double d = ctrl.compute(x, V_ref, V_in);
+        if (d <= p.d_min + 1e-9 || d >= p.d_max - 1e-9) ++res.sat;
         d        = std::clamp(d, p.d_min, p.d_max);
+        if (k > 0) res.max_dd = std::max(res.max_dd, std::abs(d - d_last));
+        if (k == k_step) res.dd_step = std::abs(d - d_last);
+        d_last   = d;
         plant.step(d, mode, V_in);
     }
 
@@ -216,4 +234,53 @@ TEST_CASE("BuckBoost: all 12 controllers complete 300 steps without exception or
         REQUIRE_NOTHROW(res = runConvSim(*c, p, V_REF, V_IN, N_SMOKE));
         CHECK(res.finite);
     }
+}
+
+
+// ---------------------------------------------------------------------------
+// TEST 7 - MPC in pure boost: no worse than before the step-response Phi fix
+// s02_boost (config/scenarios/s02_boost.json): V_in = 10 V, V_ref = 15 V, 60 ms.
+// The old (pulse-Phi) library gave MPC IAE 0.6695 V.s with 23 saturated steps
+// (run_20261216_210935.log). With the step-response Phi the buck-only MPC model
+// gave 0.7701 / 25: boost mode is non-minimum-phase and the buck model cannot
+// describe it, so the MPC needs a boost model in boost mode.
+// ---------------------------------------------------------------------------
+
+TEST_CASE("BuckBoost s02: MPC boost-mode IAE and saturation no worse than the pre-MPC-PHI library",
+          "[buck_boost][regression][mpc]")
+{
+    conv::PlantParams p;
+    conv::MPCConvCtrl ctrl(p);
+    auto res = runConvSim(ctrl, p, 15.0, V_IN, N_CONV);
+
+    INFO("MPC s02 IAE = " << res.iae << "  sat = " << res.sat);
+    REQUIRE(res.finite);
+    CHECK(res.iae <= 0.6695);
+    CHECK(res.sat <= 23);
+}
+
+// ---------------------------------------------------------------------------
+// TEST 8 - MPC: reference step inside boost mode moves the duty bumplessly
+//
+// The boost MPC is linearised about the operating point for the current v_ref,
+// so a step 15 V -> 18 V rebuilds it. The new MPC must be told the duty last
+// applied (in its own deviation coordinates); otherwise it measures its moves
+// from the new D0 and the applied duty jumps by the whole D0 gap
+// (D0(18) - D0(15) = 0.111) before any penalised move. Unseeded: jump 0.122;
+// seeded: 0.016.
+// ---------------------------------------------------------------------------
+
+TEST_CASE("BuckBoost: MPC moves the duty bumplessly across a reference step inside boost mode",
+          "[buck_boost][regression][mpc]")
+{
+    conv::PlantParams p;
+    conv::MPCConvCtrl ctrl(p);
+    auto res = runConvSim(ctrl, p, 15.0, V_IN, N_CONV, 18.0, N_CONV / 2);
+
+    INFO("MPC 15->18 V max |dd| = " << res.max_dd << "  |dd| at step = " << res.dd_step
+         << "  IAE = " << res.iae);
+    REQUIRE(res.finite);
+    const double d0_gap = (1.0 - V_IN / 18.0) - (1.0 - V_IN / 15.0);
+    CHECK(res.dd_step < 0.5 * d0_gap);
+    CHECK(res.max_dd <= 0.3 + 1e-9);   // MPC rate limit duMax
 }

@@ -74,7 +74,8 @@ void LPMPC::buildCondensedMatrices()
     ub_.segment(colTy, Np) = Eigen::VectorXd::Constant(Np, 1e9);
     lb_.segment(colTu, Nc) = Eigen::VectorXd::Zero(Nc);
     ub_.segment(colTu, Nc) = Eigen::VectorXd::Constant(Nc, 1e9);
-    // lb_/ub_.head(Nc) (DeltaU) is overwritten every computeRef() call.
+    // lb_/ub_.head(Nc) (DeltaU) and the slack upper bounds are overwritten every computeRef().
+    duAbsMax_ = Eigen::VectorXd::Zero(Nc);
 }
 
 double LPMPC::compute(double error)
@@ -106,6 +107,21 @@ double LPMPC::computeRef(const Eigen::VectorXd &x, double r_ref)
         cumMin += lo;
         cumMax += ub_(j);
     }
+
+    // Data-sized upper bounds for the epigraph slacks (never active at the optimum): for any
+    // DeltaU in its box, |e_i| <= |rhs1_i| + sum_j |Phi_ij| * max(|lb_j|, |ub_j|) and
+    // |DeltaU_j| <= max(|lb_j|, |ub_j|). A 1e9 sentinel here (clamped to 1e6 inside LPSolver)
+    // inflates the tableau scale enough that Phase-1 rounding residuals can exceed the
+    // feasibility floor and misreport a feasible LP as Infeasible (ex119, k=158).
+    const int colTy = Nc, colTu = Nc + Np;
+    for (int j = 0; j < Nc; ++j)
+        duAbsMax_(j) = std::max(std::abs(lb_(j)), std::abs(ub_(j)));
+    for (int i = 0; i < Np; ++i) {
+        const double bound = std::abs(rhs1(i)) + Phi_.row(i).cwiseAbs().dot(duAbsMax_);
+        ub_(colTy + i) = std::min(2.0 * bound + 1.0, 1e9);
+    }
+    for (int j = 0; j < Nc; ++j)
+        ub_(colTu + j) = std::min(2.0 * duAbsMax_(j) + 1.0, 1e9);
 
     LPProblem problem;
     problem.c       = c_;

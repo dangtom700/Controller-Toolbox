@@ -184,7 +184,7 @@ private:
 };
 
 // ---------------------------------------------------------------------------
-// 11. MPC - DiscreteMPC with buck-mode linearised SS model
+// 11. MPC - DiscreteMPC per mode: buck linearised SS in buck, boost small-signal SS in boost
 // ---------------------------------------------------------------------------
 class MPCConvCtrl : public ControllerBase {
 public:
@@ -193,7 +193,17 @@ public:
     void        reset() override;
     std::string name() const override { return "MPC"; }
 private:
-    std::unique_ptr<ctrl::DiscreteMPC> mpc_;
+    // Mode-aware: an exact buck model in buck mode and a boost small-signal model in boost
+    // mode (non-minimum phase - the buck model cannot describe it), switched with the
+    // same hysteresis as the plant and kept bumpless via setLastApplied().
+    bool ensureBoostModel(double v_ref, double V_in);   // true if (re)built
+    PlantParams                        p_;
+    double                             hyst_;
+    std::unique_ptr<ctrl::DiscreteMPC> mpc_buck_;
+    std::unique_ptr<ctrl::DiscreteMPC> mpc_boost_;   // deviation coordinates about (I0, V0, D0)
+    double boost_vref_ = -1.0, boost_vin_ = -1.0;    // operating point the boost model is for
+    double boost_D0_ = 0.0, boost_I0_ = 0.0, boost_V0_ = 0.0;
+    double d_prev_ = 0.0;                            // duty applied at the previous step
     static ctrl::StateSpace buildBuckSS(const PlantParams& p);
 };
 

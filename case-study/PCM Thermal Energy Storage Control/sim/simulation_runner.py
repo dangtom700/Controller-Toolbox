@@ -31,6 +31,8 @@ def run_simulation(plant_params: dict,
     plant = PCMPlant(plant_params)
     T_o_fn, P_load_fn, price_fn, soc_ref_fn = make_profiles(scenario)
     controller.reset()
+    if hasattr(controller, "set_reference_profile"):
+        controller.set_reference_profile(soc_ref_fn)   # known schedule (MPC preview)
     fi = fault_injector
 
     Ts = plant_params["Ts"]

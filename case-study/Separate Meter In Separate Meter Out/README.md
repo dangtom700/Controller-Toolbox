@@ -166,7 +166,7 @@ two valve commands `(u_1, u_2)` and regulates the off-side chamber to `P_bd`.
 | 2 | CascadePID | `DiscretePID` x2 | Outer P: Kp=8 (1/s), v_ref clamp +/-0.45 m/s; inner PI: Kp=10, Ki=100 | Position outer / velocity inner (velocity from plant state); inner crossover ~39 rad/s under the valve lag |
 | 3 | LQR | `DiscreteLQR` (design) | Bryson: x_max=[0.02 m, 0.4 m/s], u_max=10 V | 2-state design model [x_L, v_L]; u = -K(x - x_ref) |
 | 4 | LQG | `DiscreteLQG` | Same Bryson Q/R; R_kf=1e-8 (0.1 mm sensor) | Kalman filter estimates v_L from position only |
-| 5 | MPC | `DiscreteMPC` | Np=60, Nc=5, rho_y=1, rho_u=0.01, du +/-2 V | 2-state ZOH model; 60 ms prediction at Ts=1 ms |
+| 5 | MPC | `DiscreteMPC` | Np=60, Nc=5, rho_y=1, rho_u=0.07, du +/-2 V | 2-state ZOH model; 60 ms prediction at Ts=1 ms |
 | 6 | ADRC | `DiscreteADRC` | omega_o=200, omega_c=30, b0=5.6 | 2nd-order LADRC; omega_o*Ts=0.2<0.5; b0 = K_v/tau_v |
 | 7 | SMC | `DiscreteSMC` | c_e=1, c_de=50 (lead 0.05 s), K=4, phi=0.05 | compute(y - ref); robust to Stribeck friction |
 | 8 | FeedbackLinearisation | `FeedbackLinearisationController` | g(x) = K_q/(10*A)*sqrt(DP) direction-dependent; inner PID -> v_cmd | Compensates sqrt(DP) valve-gain variation (Liu calc-flow control) |

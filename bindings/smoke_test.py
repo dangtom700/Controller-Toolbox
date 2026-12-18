@@ -135,6 +135,21 @@ assert mpc.last_qp_converged(), "MPC QP did not converge"
 assert mp.Np == 15
 print(f'MPCParams: Np={mp.Np}, Nc={mp.Nc}, rho_y={mp.rho_y}')
 
+# Reference preview: a 1-D array is a SISO preview (element i = r[k+1+i]). A constant
+# preview gives exactly compute_ref; a preview with the wrong column count raises ValueError.
+_mpc_a = ctrl.DiscreteMPC(plant2, mp)
+_mpc_b = ctrl.DiscreteMPC(plant2, mp)
+_u_a = _mpc_a.compute_ref(x0, 0.1 * r0)            # small step: output not clamped
+_u_b = _mpc_b.compute_ref_preview(x0, 0.1 * np.ones(mp.Np))
+print(f'MPC compute_ref_preview (constant) -> u={_u_b}')
+assert abs(_u_b[0]) < mp.uMax, "preview check must not sit on the input limit"
+assert np.array_equal(_u_a, _u_b), "constant preview must equal compute_ref"
+try:
+    _mpc_b.compute_ref_preview(x0, np.ones((3, 2)))
+    raise AssertionError("compute_ref_preview accepted a 2-column preview for a 1-output plant")
+except ValueError:
+    pass
+
 # ---------------------------------------------------------------------------
 # 9. DiscreteLQR + LQRAdapter
 # ---------------------------------------------------------------------------

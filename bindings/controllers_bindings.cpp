@@ -413,7 +413,8 @@ Discrete-time Model Predictive Controller (condensed incremental QP formulation)
 Minimises a receding-horizon cost:
   J = sum_i rho_y * ||y_hat[k+i|k] - r||^2 + sum_j rho_u * ||Delta u[k+j]||^2
 
-Preferred interface: compute_ref(x, r) for full MIMO state-reference control.
+Preferred interface: compute_ref(x, r) for full MIMO state-reference control;
+compute_ref_preview(x, r_preview) when the future reference is known (schedules).
 SISO interface: compute(error) is inherited from IController for stack compatibility.
 
 Example
@@ -429,6 +430,11 @@ Example
         .def("compute_ref",      &ctrl::DiscreteMPC::computeRef,
              py::arg("x_current"), py::arg("r_ref"),
              "Full MIMO interface: optimise u[k] given state x[k] and reference r[k].")
+        .def("compute_ref_preview", &ctrl::DiscreteMPC::computeRefPreview,
+             py::arg("x_current"), py::arg("r_preview"),
+             "Like compute_ref, with a known future reference: row i of r_preview (L x p) is\n"
+             "r[k+1+i]; fewer than Np rows hold the last row. A 1-D array is a SISO preview.\n"
+             "Raises ValueError if r_preview has no rows or not p columns.")
         .def("reset",            &ctrl::DiscreteMPC::reset)
         .def("sample_time",      &ctrl::DiscreteMPC::sampleTime)
         .def("set_params",       &ctrl::DiscreteMPC::setParams,     py::arg("params"),
