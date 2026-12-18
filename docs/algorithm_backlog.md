@@ -45,7 +45,7 @@ of it.
 | Feedback Linearization | `lib/NonlinearControllers.h` |
 | SINDy (Sparse Identification of Nonlinear Dynamics) | `lib/SINDy.h` |
 | Repetitive Control | `lib/PeriodicControllers.h` |
-| Gaussian Process residual models | `lib/GaussianProcess.h`, `lib/GPResidualModel.h` |
+| Gaussian Process residual models | `lib/GaussianProcessModels.h`, `lib/GaussianProcessModels.h` |
 | Disk Margin Analysis | `lib/SystemAnalysis.h` (`calculateDiskMargin`, Seiler/Packard/Gahinet 2020) |
 | Time-domain analysis (rise/overshoot/settle/IAE/RMS) | `tools/metrics.py` |
 | Worst-case / uncertain-system analysis (partial) | `lib/WorstCaseSearch.h` (CMA-ES), `lib/LyapunovRobustness.h` (polytopic uncertainty) - covers worst-case search and common-Lyapunov robustness; a general parametric-uncertainty (LFT) *representation* is still open, see Robust Control below |
@@ -89,7 +89,7 @@ and [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs
 | Nonlinear Internal Model Control | `lib/NonlinearControllers.h`/`.cpp` (nonlinear analogue of `SmithPredictor`'s model-in-the-loop structure; parallel one-step model + inverse + mismatch feedback) - Phase 3 NC3, `examples/ex110_nonlinear_imc.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | NARMAX | `lib/NARMAXIdentifier.h`/`.cpp` (polynomial NARMAX via Orthogonal Forward Regression / Error Reduction Ratio term selection, Extended Least Squares for noise terms) - Phase 3 SI4, `examples/ex111_narmax.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | MOESP / CVA (subspace ID variants) | `lib/SubspaceID.h`/`.cpp` (`SubspaceMethod` enum + `subspaceID()`; `n4sid()` becomes a delegating one-liner at `SubspaceMethod::MOESP`) - Phase 3 SI3, `examples/ex112_subspace_id_variants.cpp`. See [2026-06-25-subspace-id-variants-design.md](../archive/docs/superpowers/specs/2026-06-25-subspace-id-variants-design.md). |
-| GP-MPC (combined) | `lib/GPMPC.h`/`.cpp` (inherits `NonlinearMPC`; tightens input bounds per RTI step proportional to `GPResidualModel`'s predicted variance, via a new protected `tightenStepBounds()` hook added to `NonlinearMPC`) - Phase 3 ML3, `examples/ex113_gp_mpc.cpp`. See [2026-06-25-gp-mpc-design.md](../archive/docs/superpowers/specs/2026-06-25-gp-mpc-design.md). |
+| GP-MPC (combined) | `lib/GaussianProcessModels.h`/`.cpp` (inherits `NonlinearMPC`; tightens input bounds per RTI step proportional to `GPResidualModel`'s predicted variance, via a new protected `tightenStepBounds()` hook added to `NonlinearMPC`) - Phase 3 ML3, `examples/ex113_gp_mpc.cpp`. See [2026-06-25-gp-mpc-design.md](../archive/docs/superpowers/specs/2026-06-25-gp-mpc-design.md). |
 | Complex-conjugate-pole Vector Fitting | `lib/ComplexVectorFit.h`/`.cpp` (generalizes `VectorFitting`'s pole-relocation SK loop to a complex magnitude+phase target with complex-conjugate pole pairs; explicit pole/residue diagnostics) - Phase 3 FD2, `examples/ex114_complex_vector_fit.cpp`. See [2026-06-25-complex-vector-fit-design.md](../archive/docs/superpowers/specs/2026-06-25-complex-vector-fit-design.md). |
 
 **Shipped:** `ALGORITHM_ROADMAP_PHASE3.md` Phase 3 **complete** (7 designs: ML1, ML2, NC3, SI4,
@@ -176,7 +176,7 @@ the "Already done" table above (`lib/HinfFilter.h`, `lib/SetMembershipEstimator.
 ## Machine Learning Integration
 
 Direct neural-network controller architectures and GP-MPC are **done** - see the "Already
-done" table above (`lib/NeuralControllers.h`, `lib/GPMPC.h`). What's left:
+done" table above (`lib/NeuralControllers.h`, `lib/GaussianProcessModels.h`). What's left:
 
 | Item | Notes |
 |---|---|

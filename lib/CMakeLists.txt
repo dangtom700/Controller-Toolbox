@@ -55,7 +55,7 @@ set(CTRL_CORE_SOURCES
     SINDy.cpp
     KoopmanEDMD.cpp
     CBFSafetyFilter.cpp
-    GaussianProcess.cpp
+    GaussianProcessModels.cpp
     EchoStateNetwork.cpp
     NeuralControllers.cpp
     NARMAXIdentifier.cpp
@@ -64,7 +64,6 @@ set(CTRL_CORE_SOURCES
     DynaController.cpp
     ScenarioMPC.cpp
     GreyBoxEstimator.cpp
-    GPResidualModel.cpp
     HybridMPC.cpp
     HybridModel.cpp
     VectorFitting.cpp
@@ -84,7 +83,6 @@ set(CTRL_CORE_SOURCES
     ConstrainedTuning.cpp
     FaultClassifier.cpp
     FTCSupervisor.cpp
-    GPMPC.cpp
     ValueIterationSolver.cpp
     LPMPC.cpp
     CodeGenC.cpp

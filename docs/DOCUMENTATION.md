@@ -1115,7 +1115,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Scaling gotcha:** `fuzzy.e_scale` normalises the **sliding surface** `s`, and `fuzzy.de_scale` normalises `s_dot`, not the tracking error. Set them to the typical magnitudes of those signals.
 - **Constraints:** throws `std::invalid_argument` if `Ts <= 0`, `fuzzy.u_scale <= 0`, `phiMin <= 0`, `Kmin >= Kmax`, `phiMin >= phiMax`, or either span `<= -1`. With `gainSpan = phiSpan = 0` the output matches `DiscreteSMC` sample for sample.
 
-#### `GaussianProcess` ([GaussianProcess.h](../lib/GaussianProcess.h)) *Part 31*
+#### `GaussianProcess` ([GaussianProcessModels.h](../lib/GaussianProcessModels.h)) *Part 31*
 - **Purpose:** Gaussian Process Regression with squared-exponential kernel and Cholesky inference (Rasmussen & Williams 2006). Fixed-budget online mode evicts oldest point at `N_max`.
 - **Methods:** `train(X, y)`, `predict(x*)` -> `{mean, variance}`. Kernel params: `sigma_f` (signal std), `ell` (length scale), `sigma_n` (noise std).
 - **Note:** Not an `IController`; used as a surrogate for GP-MPC or inside `BayesianOptimizer`.

@@ -128,7 +128,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | SI4 | NARMAX | `NARMAXIdentifier` | NARMAXIdentifier.h | no |
 | FD2 | Complex-Conjugate-Pole Vector Fitting | `ComplexVectorFit` | ComplexVectorFit.h | no |
 | NC3 | Nonlinear Internal Model Control | `NonlinearIMC` | NonlinearControllers.h | **yes** |
-| ML3 | GP-MPC | `GPMPC` | GPMPC.h | no |
+| ML3 | GP-MPC | `GPMPC` | GaussianProcessModels.h | no |
 | OC2 | Dynamic Programming / Value Iteration | `ValueIterationSolver` | ValueIterationSolver.h | no |
 | OC4 | Linear-Programming-Based Control | `LPMPC`, `LPSolver` | LPMPC.h, LPSolver.h | **yes** (`LPMPC`) |
 | DT1 | Code Generation | `generateControllerC()` (free fns) | CodeGenC.h | n/a (emitter) |
@@ -257,7 +257,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `KoopmanEDMD` | KoopmanEDMD.h | EDMD lift -> `StateSpace`; `A.rows() == nLifted - n_input` |
 | `L1AdaptiveController` | AdaptiveControllers.h | LP-filtered MRAC; `compute(y_plant)` not error |
 | `CBFSafetyFilter` | CBFSafetyFilter.h | 1D analytical QP safety wrapper |
-| `GaussianProcess` | GaussianProcess.h | SE kernel + Cholesky; fixed-budget FIFO eviction |
+| `GaussianProcess` | GaussianProcessModels.h | SE kernel + Cholesky; fixed-budget FIFO eviction |
 | `EchoStateNetwork` | EchoStateNetwork.h | `reset()` preserves `W_out_` / `fitted_` |
 | `NeuralPID` | NeuralControllers.h | 3->n_h->3 online backprop; softplus gains; numerically-stable two-branch softplus (Part 61 fix) |
 | `CEMController` | CEMController.h | Elite-sample stochastic MPC; `computeRef(x, y_ref)` |
@@ -277,7 +277,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 |-------|--------|-------|
 | `GreyBoxEstimator` | GreyBoxEstimator.h | Levenberg-Marquardt ODE param fit; `fit(x0,U,Y)` -> `Result{params,cost,converged}` |
 | `RecursiveGreyBoxEstimator` | RecursiveGreyBoxEstimator.h | Augmented-state UKF; `step(y,u)` online; requires `CTRL_ENABLE_ADVANCED_KALMAN` |
-| `GPResidualModel` | GPResidualModel.h | GP on model-plant mismatch; `predictWithUncertainty(xf,model_pred)` |
+| `GPResidualModel` | GaussianProcessModels.h | GP on model-plant mismatch; `predictWithUncertainty(xf,model_pred)` |
 | `MismatchDetector` | MismatchDetector.h | CUSUM on KF/MHE innovation; `enableMismatchDetection()` on KF and MHE |
 | `DAESystem` | PlantModel.h | Index-1 semi-explicit DAE; `consistentInit`, `dae2ode`, `c2d(DAESystem)` |
 

@@ -105,7 +105,7 @@
 #include "SINDy.h"                      ///< SINDy - sparse identification of nonlinear dynamics (Brunton 2016); STLS regression.
 #include "KoopmanEDMD.h"                ///< Koopman/EDMD - Extended Dynamic Mode Decomposition; linear lifting for nonlinear MPC/LQR.
 #include "CBFSafetyFilter.h"            ///< CBF - Control Barrier Function safety filter; 1-QP wrapper for any IController (Ames 2017).
-#include "GaussianProcess.h"            ///< GP - Gaussian Process Regression; SE kernel, Cholesky inference, fixed-budget online.
+#include "GaussianProcessModels.h" ///< GaussianProcess (SE-kernel GPR, Cholesky, fixed-budget online) + GPResidualModel (GP model-plant mismatch, corrected prediction + variance) + GPMPC (GP-uncertainty input-bound tightening for NonlinearMPC) - one family file.
 #include "EchoStateNetwork.h"           ///< ESN - Echo State Network; random reservoir, ridge-regression readout (Jaeger 2001).
 #include "NeuralControllers.h"     ///< NeuralNetworkController (fixed feedforward forward pass, Phase 3 ML1) + NeuralPID (online neural gain adaptation) - one family file.
 #include "NARMAXIdentifier.h"           ///< NARMAXIdentifier - polynomial NARMAX ID via orthogonal forward regression (Phase 3 SI4).
@@ -121,10 +121,8 @@
 #include "FTCSupervisor.h"              ///< FTCSupervisor - reconfigures a ControllerStack's active entry on classified fault (Phase 3 DT4).
 #include "ControllerMonitor.h"          ///< ControllerMonitor - CUSUM + EWMA SPC charts on live controller output or onState channels (M3/SPC).
 #include "GreyBoxEstimator.h"           ///< GreyBoxEstimator - nonlinear param estimation via Levenberg-Marquardt for user-supplied ODE f(x,u,p) (E1).
-#include "GPResidualModel.h"            ///< GPResidualModel - learn model-plant mismatch epsilon=y_true-y_model as GP; risk-aware MPC correction (E3).
 #include "HybridModel.h"           ///< HybridModel (physics + learned residual, RK4) + HybridModelTrainer (Ridge / GP / ESN residual fitting) - one family file.
 #include "HybridMPC.h"                 ///< HybridMPC - NonlinearMPC variant using HybridModel; online ridge-regression data update every N steps (H2).
-#include "GPMPC.h"                     ///< GPMPC - GP-uncertainty-aware input-bound tightening for NonlinearMPC (ML3).
 #include "VectorFitting.h"             ///< VectorFitting - SK iterative rational magnitude fitting; used by DiscreteHinf::solveMuSyn (T3 full DK-iteration).
 #include "BasicPID.h"                  ///< BasicPID<Scalar> - header-only template PID for embedded/float targets; no virtual dispatch, no Eigen (M4).
 #include "BasicSMC.h"                  ///< BasicSMC<Scalar> - header-only template SMC for embedded/float targets; no virtual dispatch, no Eigen (M4).

@@ -10,7 +10,7 @@
  */
 #include "NonlinearMPC.h"
 #include "ControllerRegistry.h"
-#include "GaussianProcess.h"
+#include "GaussianProcessModels.h"
 #include "EchoStateNetwork.h"
 #include <Eigen/Dense>
 #include <functional>

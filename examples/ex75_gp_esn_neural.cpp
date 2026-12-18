@@ -9,7 +9,7 @@
  */
 
 #include "ControllerToolbox.h"
-#include "GaussianProcess.h"
+#include "GaussianProcessModels.h"
 #include "EchoStateNetwork.h"
 #include "NeuralControllers.h"
 #include "CEMController.h"

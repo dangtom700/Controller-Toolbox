@@ -1,6 +1,6 @@
 #pragma once
 #include "AutoTuner.h"      // TunerResult, CostFn
-#include "GaussianProcess.h"
+#include "GaussianProcessModels.h"
 #include "ControllerRegistry.h"
 #include <Eigen/Dense>
 #include <algorithm>
