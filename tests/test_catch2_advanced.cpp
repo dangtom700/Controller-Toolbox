@@ -234,6 +234,96 @@ TEST_CASE("DiscreteMPC lastQPConverged is true for a well-conditioned problem", 
 }
 
 // -----------------------------------------------------------------------------
+// DiscreteMPC reference preview - computeRefPreview()
+// -----------------------------------------------------------------------------
+
+// y[k+1] = 0.8 y[k] + 0.2 u[k]: settles in ~20 steps, so a 10-step horizon sees it.
+static ctrl::StateSpace makeFirstOrderLag()
+{
+    Eigen::MatrixXd A(1, 1), B(1, 1), C(1, 1), D(1, 1);
+    A << 0.8; B << 0.2; C << 1.0; D << 0.0;
+    return ctrl::StateSpace(A, B, C, D, 0.1);
+}
+
+static ctrl::MPCParams previewTestParams()
+{
+    ctrl::MPCParams p;
+    p.Np = 10; p.Nc = 3; p.rho_y = 1.0; p.rho_u = 0.1;
+    p.uMin = -2.0; p.uMax = 2.0; p.duMin = -1.0; p.duMax = 1.0;
+    return p;
+}
+
+TEST_CASE("DiscreteMPC computeRefPreview with a constant preview matches computeRef", "[mpc][preview]")
+{
+    const auto plant = makeFirstOrderLag();
+    const auto p     = previewTestParams();
+    ctrl::DiscreteMPC mpc_ref(plant, p), mpc_full(plant, p), mpc_one(plant, p);
+
+    Eigen::VectorXd x_ref = Eigen::VectorXd::Zero(1), x_full = x_ref, x_one = x_ref;
+    for (int k = 0; k < 40; ++k)
+    {
+        const double r_k = (k < 10) ? 0.0 : 1.0;
+        Eigen::VectorXd r(1);              r << r_k;
+        Eigen::MatrixXd full(p.Np, 1);     full.setConstant(r_k);   // every horizon row = r[k]
+        Eigen::MatrixXd one(1, 1);         one << r_k;              // one row, held to Np
+
+        const Eigen::VectorXd u_ref  = mpc_ref.computeRef(x_ref, r);
+        const Eigen::VectorXd u_full = mpc_full.computeRefPreview(x_full, full);
+        const Eigen::VectorXd u_one  = mpc_one.computeRefPreview(x_one, one);
+        INFO("k = " << k);
+        REQUIRE(u_full(0) == u_ref(0));    // bit-identical: same stacked reference
+        REQUIRE(u_one(0)  == u_ref(0));
+
+        ctrl::ssStep(plant, x_ref,  u_ref);
+        ctrl::ssStep(plant, x_full, u_full);
+        ctrl::ssStep(plant, x_one,  u_one);
+    }
+}
+
+TEST_CASE("DiscreteMPC computeRefPreview anticipates a scheduled reference step", "[mpc][preview]")
+{
+    const auto plant  = makeFirstOrderLag();
+    const auto p      = previewTestParams();
+    const int  k_step = 20;
+    auto r_at = [&](int k) { return (k < k_step) ? 0.0 : 1.0; };
+
+    ctrl::DiscreteMPC mpc_plain(plant, p), mpc_prev(plant, p);
+    Eigen::VectorXd x_plain = Eigen::VectorXd::Zero(1), x_prev = x_plain;
+    double ise_plain = 0.0, ise_prev = 0.0, u_plain_early = 0.0, u_prev_early = 0.0;
+
+    for (int k = 0; k < 60; ++k)
+    {
+        ise_plain += std::pow(r_at(k) - x_plain(0), 2);
+        ise_prev  += std::pow(r_at(k) - x_prev(0),  2);
+
+        Eigen::VectorXd r(1); r << r_at(k);
+        Eigen::MatrixXd preview(p.Np, 1);
+        for (int i = 0; i < p.Np; ++i) preview(i, 0) = r_at(k + 1 + i);   // row i = r[k+1+i]
+
+        const Eigen::VectorXd u_plain = mpc_plain.computeRef(x_plain, r);
+        const Eigen::VectorXd u_prev  = mpc_prev.computeRefPreview(x_prev, preview);
+        if (k == k_step - 3) { u_plain_early = u_plain(0); u_prev_early = u_prev(0); }
+
+        ctrl::ssStep(plant, x_plain, u_plain);
+        ctrl::ssStep(plant, x_prev,  u_prev);
+    }
+
+    INFO("u[k_step-3]: plain " << u_plain_early << "  preview " << u_prev_early
+         << "   ISE: plain " << ise_plain << "  preview " << ise_prev);
+    REQUIRE(u_plain_early == 0.0);     // without preview nothing is known before the step
+    REQUIRE(u_prev_early > 0.01);      // with preview the MPC starts moving early
+    REQUIRE(ise_prev < ise_plain);     // and lowers its own tracking objective
+}
+
+TEST_CASE("DiscreteMPC computeRefPreview rejects a preview with the wrong shape", "[mpc][preview]")
+{
+    ctrl::DiscreteMPC mpc(makeFirstOrderLag(), previewTestParams());
+    const Eigen::VectorXd x = Eigen::VectorXd::Zero(1);
+    REQUIRE_THROWS_AS(mpc.computeRefPreview(x, Eigen::MatrixXd::Zero(5, 2)), std::invalid_argument);
+    REQUIRE_THROWS_AS(mpc.computeRefPreview(x, Eigen::MatrixXd::Zero(0, 1)), std::invalid_argument);
+}
+
+// -----------------------------------------------------------------------------
 // GPC closed-loop tracking validation
 // -----------------------------------------------------------------------------
 

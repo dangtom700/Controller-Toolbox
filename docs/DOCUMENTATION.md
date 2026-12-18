@@ -472,8 +472,8 @@ ctrl::DiscreteMPC mpc(plant, mp);
 
 for (int k = 0; k < N; ++k) {
     if (operatingPointChanged()) mpc.setPlant(reLinearise(x_now));   // hot-swap model
-    Eigen::VectorXd du = mpc.computeRef(x_now, r_ref);
-    // apply du, advance plant
+    Eigen::VectorXd u = mpc.computeRef(x_now, r_ref);     // or computeRefPreview(x_now, r_future)
+    // apply u, advance plant
 }
 ```
 
@@ -622,10 +622,10 @@ SISO TF -> controllable canonical SS conversion.
 #### `DiscreteMPC` ([DiscreteMPC.h](../lib/DiscreteMPC.h))
 - **Purpose:** Condensed receding-horizon QP with hard box constraints on `Deltau` and `u`.
 - **Parameters (`MPCParams`):** `Np` (prediction horizon), `Nc` (control horizon, `Nc <= Np`), `rho_y` (output weight), `rho_u` (move-suppression weight), `uMin/uMax`, `duMin/duMax`.
-- **Inputs:** `computeRef(x_current, r_ref)` - current state and stacked reference.
-- **Returns:** Optimal Deltau vector (first move of the receding horizon).
+- **Inputs:** `computeRef(x_current, r_ref)` - current state and the reference `r[k]` (`p x 1`), held over the whole horizon. `computeRefPreview(x_current, r_preview)` (Python `compute_ref_preview`) - for a reference known in advance (a setpoint schedule, a planned path): row `i` of `r_preview` (`L x p`) is `r[k+1+i]`; with fewer than `Np` rows the last row is held, extra rows are ignored; a one-row preview gives exactly `computeRef`. Throws `std::invalid_argument` (Python `ValueError`) if it has no rows or not `p` columns. With preview the MPC moves before a scheduled change instead of reacting to it (PCM study: IAE -17..-58%, Part 76).
+- **Returns:** Control action `u[k]` (`m x 1`) = `u_prev + DeltaU[0]`, clamped to `[uMin, uMax]`.
 - **Prediction formula:** `Y = F.x + G_u.u_prev + Phi.DeltaU`, where `F(i) = C.A^(i+1)`, `G_u(i) = Sigma_{j=0}^{i} C.A^j.B` (cumulative step response, accounts for u_prev baseline), and `Phi(i,j) = G_u(i-j)` for `j <= min(i, Nc-1)` (each move persists: `u[k+t] = u_prev + sum_{j<=t} DeltaU_j`, held after `Nc`). All three matrices are pre-built in the constructor. (Before 2026-12-16 `Phi` held the one-step pulse `C.A^(i-j).B` - Part 76.)
-- **Methods:** `computeRef(...)`, `setPlant(plant)` (online re-linearisation), `setState(x)`, `setParams(p)`, `compute(error)` (SISO convenience).
+- **Methods:** `computeRef(...)`, `computeRefPreview(...)`, `setPlant(plant)` (online re-linearisation), `setState(x)`, `setLastApplied(u)` (after external clipping), `setParams(p)`, `compute(error)` (SISO convenience).
 - **Performance:** Condensed matrices F, G_u, Phi, H are pre-built in the constructor; per-step cost is one LDLT solve.
 
 #### `DiscreteLQG` ([DiscreteLQG.h](../lib/DiscreteLQG.h))

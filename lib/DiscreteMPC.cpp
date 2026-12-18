@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <stdexcept>
 
 namespace ctrl
 {
@@ -115,14 +116,37 @@ namespace ctrl
     Eigen::VectorXd DiscreteMPC::computeRef(const Eigen::VectorXd &x,
                                             const Eigen::VectorXd &r_ref)
     {
-        const int p  = plant_.outputSize();
-        const int m  = plant_.inputSize();
-        const int Np = p_.Np;
-        const int Nc = p_.Nc;
+        const int p = plant_.outputSize();
 
-        // Stack reference for all prediction steps
-        for (int i = 0; i < Np; ++i)
+        // Stack reference for all prediction steps (r[k] held over the horizon)
+        for (int i = 0; i < p_.Np; ++i)
             R_stack_.segment(i * p, p) = r_ref;
+
+        return solveStackedReference(x);
+    }
+
+    // Reference preview: row i of r_preview is r[k+1+i]; the last row is held when the
+    // preview is shorter than Np. Only the stacking differs from computeRef().
+    Eigen::VectorXd DiscreteMPC::computeRefPreview(const Eigen::VectorXd &x,
+                                                   const Eigen::MatrixXd &r_preview)
+    {
+        const int p = plant_.outputSize();
+        if (r_preview.rows() < 1 || r_preview.cols() != p)
+            throw std::invalid_argument(
+                "DiscreteMPC::computeRefPreview: r_preview must have >= 1 row and one column "
+                "per output (p)");
+
+        const Eigen::Index last = r_preview.rows() - 1;
+        for (int i = 0; i < p_.Np; ++i)
+            R_stack_.segment(i * p, p) = r_preview.row(std::min<Eigen::Index>(i, last)).transpose();
+
+        return solveStackedReference(x);
+    }
+
+    Eigen::VectorXd DiscreteMPC::solveStackedReference(const Eigen::VectorXd &x)
+    {
+        const int m  = plant_.inputSize();
+        const int Nc = p_.Nc;
 
         // Gradient at DeltaU = 0: g = Phi'.Qy.(F.x + Gu.u_prev - R)
         pred_err_.noalias() = F_ * x + Gu_ * u_prev_ - R_stack_;

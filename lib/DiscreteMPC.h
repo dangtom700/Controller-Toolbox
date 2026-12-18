@@ -109,6 +109,28 @@ public:
     Eigen::VectorXd computeRef(const Eigen::VectorXd &x_current,
                                const Eigen::VectorXd &r_ref);
 
+    /**
+     * @brief MIMO interface with reference preview - track a known future reference.
+     *
+     * computeRef() holds r[k] over the whole horizon, so the MPC reacts to a scheduled
+     * reference change only once it arrives. When the reference trajectory is known in
+     * advance (a setpoint schedule, a planned path), pass it here and the MPC starts
+     * moving early, as MATLAB's mpcmove does with a reference preview.
+     *
+     * Row i of @p r_preview is the reference for the prediction step i + 1, r[k+1+i]
+     * (the row that F's block i = C.A^{i+1} predicts). With fewer than Np rows the last
+     * row is held to the end of the horizon; rows beyond Np are ignored. A one-row
+     * preview, or Np identical rows, gives exactly computeRef(x, row).
+     *
+     * @param x_current Current state vector x[k] (n * 1).
+     * @param r_preview Future references, one row per step, one column per output (L * p, L >= 1).
+     *                  From Python a 1-D array is a column, i.e. a SISO preview.
+     * @return Control action u[k] (m * 1).
+     * @throws std::invalid_argument if r_preview has no rows or its column count is not p.
+     */
+    Eigen::VectorXd computeRefPreview(const Eigen::VectorXd &x_current,
+                                      const Eigen::MatrixXd &r_preview);
+
     /** @brief Reset internal state estimate and previous input to zero. */
     void reset() override;
 
@@ -206,6 +228,8 @@ private:
     void buildPredictionMatrices();
     void buildCostMatrix();
     void buildCondensedMatrices();
+    /// Solve the QP for the reference already stacked in R_stack_ and return u[k].
+    Eigen::VectorXd solveStackedReference(const Eigen::VectorXd &x);
 };
 
 } // namespace ctrl
