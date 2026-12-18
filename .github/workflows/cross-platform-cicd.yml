@@ -98,7 +98,10 @@ jobs:
         run: |
           sudo add-apt-repository ppa:ubuntu-toolchain-r/ppa -y
           sudo apt-get update
-          sudo apt-get install -y g++-13 gcc-13 gcc-13-multilib g++-13-multilib
+          # gcc-multilib (unversioned) ships the /usr/include/asm symlink that -m32 needs
+          # (<asm/types.h>); gcc-13-multilib does not. linux-x86 passed without it until
+          # ubuntu-latest moved to ubuntu-26.04 (2026-11-24), then failed on asm/types.h.
+          sudo apt-get install -y g++-13 gcc-13 gcc-13-multilib g++-13-multilib gcc-multilib g++-multilib
           sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-13 60 \
             --slave /usr/bin/g++ g++ /usr/bin/g++-13
 
