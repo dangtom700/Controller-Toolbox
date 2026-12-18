@@ -800,6 +800,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Purpose:** Identifies a First-Order Plus Dead-Time (FOPDT) model from open-loop step response data.
 - **Methods:** `identify(t, y, stepMag, method)` -> `FOPDTModel {K, tau, theta, fitRMSE}`; `evaluate(model, t, stepMag)` -> simulated response.
 - **Methods:** Graphical (ZN tangent + 63.2% crossing) or optimization (golden-section on theta and tau).
+- **IMC-PID:** `static imcTuning(model, lambdaC, Ts, piOnly=false)` -> `PIDParams` with `Kp = (2*tau + theta) / (2*K*(lambdaC + theta))`, `Ti = tau + theta/2`, `Td = tau*theta/(2*tau + theta)` (0 when `piOnly`). Same gains as `StepResponseTuner::computePIDParams(..., PIDTuningRule::IMC, lambdaC)` since LEAN-2 (Part 78); before that this method used `Kp = (tau + theta/2) / (K*(lambdaC + theta/2))`. Throws if `lambdaC <= 0`.
 - **Integration:** Result feeds directly into `StepResponseTuner::computePIDParams()` for IMC, ZN, Cohen-Coon, AMIGO tuning.
 
 #### `SOPDTIdentifier` ([ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h))

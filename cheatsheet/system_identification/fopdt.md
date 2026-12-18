@@ -38,7 +38,11 @@ ctrl::FOPDTIdentifier ident(t_data, y_data, stepMag);
 ctrl::FOPDTModel model = ident.identify(ctrl::FOPDTMethod::Optimization);
 // model.K, model.tau, model.theta, model.fitRMSE
 
-ctrl::PIDParams pp = ctrl::StepResponseTuner::computePIDParams(model, Ts, ctrl::PIDTuningRule::IMC);
+const double lambdaC = 2.0 * model.theta;  // closed-loop time constant [s]; larger = more conservative
+ctrl::PIDParams pp = ctrl::FOPDTIdentifier::imcTuning(model, lambdaC, Ts);
+// Same gains as StepResponseTuner (its own model struct): Kp = (2 tau + theta) / (2 K (lambdaC + theta))
+ctrl::PIDParams pp2 = ctrl::StepResponseTuner::computePIDParams({model.K, model.tau, model.theta}, Ts,
+                                                                ctrl::PIDTuningRule::IMC, lambdaC);
 ```
 
 For SOPDT plants, use `ctrl::SOPDTIdentifier`:

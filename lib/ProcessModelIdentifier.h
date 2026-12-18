@@ -44,7 +44,7 @@ namespace ctrl {
  * **IMC-PID tuning rule (Rivera 1986):**
  * Given the identified model and a desired closed-loop speed lambda_c [s]:
  * @code
- *   Kp  = (tau + theta/2) / (K * (lambda_c + theta/2))
+ *   Kp  = (2*tau + theta) / (2*K * (lambda_c + theta))   (same rule as StepResponseTuner IMC)
  *   Ti  = tau + theta/2         [s]
  *   Td  = tau * theta / (2*tau + theta)  [s]   (PID; set to 0 for PI)
  * @endcode
@@ -131,7 +131,7 @@ public:
      *
      * Yields a PID controller with:
      * @code
-     *   Kp = (tau + theta/2) / (K * (lambdaC + theta/2))
+     *   Kp = (2*tau + theta) / (2*K * (lambdaC + theta))   (same as StepResponseTuner IMC)
      *   Ti = tau + theta/2
      *   Td = tau * theta / (2 * tau + theta)   [set to 0 for PI mode]
      * @endcode

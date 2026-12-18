@@ -1311,6 +1311,32 @@ TEST_CASE("FOPDTIdentifier recovers K, tau, theta from synthetic step response",
     REQUIRE(pp.Ki > 0.0);
     REQUIRE(std::isfinite(pp.Kp));
     REQUIRE(std::isfinite(pp.Ki));
+    // LEAN-2 B: the FOPDT IMC rule is StepResponseTuner's, Kp = (2 tau + theta) / (2 K (lambda + theta)).
+    const double lamC = 2.0 * mo.theta;
+    REQUIRE_THAT(pp.Kp, WithinRel((2.0 * mo.tau + mo.theta) / (2.0 * mo.K * (lamC + mo.theta)), 1e-12));
+}
+
+TEST_CASE("FOPDTIdentifier::imcTuning and StepResponseTuner IMC give the same PID gains",
+          "[fopdt][step_tuner]")
+{
+    // One FOPDT model, one lambda, both tuning APIs. LEAN-2 B unified the IMC rule on
+    // StepResponseTuner's formula. Only the gains are compared: each API keeps its own
+    // derivative-filter N, back-calculation Kb and output limits.
+    const double K = 2.0, tau = 5.0, theta = 1.5, lambda = 3.0, Ts = 0.1;
+    const ctrl::FOPDTModel fm{K, tau, theta, 0.0};
+    const ctrl::StepResponseTuner::FOPDTModel sm{K, tau, theta};
+
+    const auto a = ctrl::FOPDTIdentifier::imcTuning(fm, lambda, Ts);
+    const auto b = ctrl::StepResponseTuner::computePIDParams(sm, Ts, ctrl::PIDTuningRule::IMC, lambda);
+    REQUIRE_THAT(a.Kp, WithinRel(b.Kp, 1e-12));
+    REQUIRE_THAT(a.Ki, WithinRel(b.Ki, 1e-12));
+    REQUIRE_THAT(a.Kd, WithinRel(b.Kd, 1e-12));
+
+    // PI mode: same Kp and Ki, derivative removed.
+    const auto pi = ctrl::FOPDTIdentifier::imcTuning(fm, lambda, Ts, /*piOnly=*/true);
+    REQUIRE_THAT(pi.Kp, WithinRel(b.Kp, 1e-12));
+    REQUIRE_THAT(pi.Ki, WithinRel(b.Ki, 1e-12));
+    REQUIRE(pi.Kd == 0.0);
 }
 
 // =============================================================================
