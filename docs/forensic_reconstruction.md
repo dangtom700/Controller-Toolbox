@@ -67,7 +67,7 @@ deletions are doc-comment lines replaced in `lib/DiscreteSMC.h` (see 0.4), not r
 | `lib/DiscreteSMC.h` | **Doc-bug fix + sign API** | Class docs corrected to `e = y - r` (v1 incorrectly documented `e = r - y`); `signConvention()` override added. See 0.4. |
 | `lib/DiscretePID.h`, `DiscreteMPC.h`, `NonlinearMPC.h`, `SmithPredictor.h` | **Sign API added** | `signConvention() -> TrackingErrorRMinusY`. +2 lines each. |
 | `lib/ExtremumSeeker.h` | **Sign API added** | `-> CostSignal`. |
-| `lib/L1AdaptiveController.h`, `MRACController.h` | **Sign API added** | `-> PlantOutput`. |
+| `lib/AdaptiveControllers.h`, `AdaptiveControllers.h` | **Sign API added** | `-> PlantOutput`. |
 | `lib/DiscreteADRC.h`, `DiscreteLQR.h`, `FeedbackLinearisation.h`, `GeneralizedPredictiveControl.h` | **Sign API added** | `-> Other` (reference supplied out-of-band, or convention is plant-dependent). |
 | `lib/ControllerToolbox.h` | **Umbrella updated** | +3 includes for the new files. `lib/ControllerToolbox.h:131-133`. |
 | `lib/CMakeLists.txt` | **Build wiring** | `FreqDomainIdentifier.cpp` added to the core source list. |

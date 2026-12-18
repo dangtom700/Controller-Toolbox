@@ -811,7 +811,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Optimization:** Nested golden-section search on `(theta, tau1, tau2)` minimising RMSE.
 - **IMC-PID (Rivera 1986):** `tau_eq = tau1+tau2`, `Kp = tau_eq / (K*(lambdaC + theta/2))`, `Ti = tau_eq`, `Td = tau1*tau2/tau_eq`.
 
-#### `MRACController` ([MRACController.h](../lib/MRACController.h))
+#### `MRACController` ([AdaptiveControllers.h](../lib/AdaptiveControllers.h))
 - **Purpose:** Discrete-time Model Reference Adaptive Control -- SISO, first-order reference model. Forces plant output to track y_m[k+1] = a_m*y_m + b_m*r via two-parameter Lyapunov adaptation with sigma-modification and Euclidean projection.
 - **Constructor:** `(MRACParams, Ts)`.
 - **Convention:** `compute(y_plant)` takes plant output (ADRC convention, not error). Call `setReference(r)` before each `compute()`.
@@ -1054,7 +1054,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Dictionaries:** `PolyDeg1`, `PolyDeg2`, `RBF` (radial basis), and combinations.
 - **Methods:** `fit(X, U, Y)` -> `StateSpace` (full lifting); `fitProjected()` -> `StateSpace` restricted to the original state coordinates. The output drops directly into `DiscreteMPC` or `DiscreteLQR`.
 
-#### `L1AdaptiveController` ([L1AdaptiveController.h](../lib/L1AdaptiveController.h)) *Part 31*
+#### `L1AdaptiveController` ([AdaptiveControllers.h](../lib/AdaptiveControllers.h)) *Part 31*
 - **Purpose:** L1 adaptive control - state predictor + low-pass-filtered adaptation law; guarantees bounded transient performance independent of adaptation gain (Hovakimyan & Cao 2010).
 - **Usage (Python/C++):** `set_reference(r)` then `compute(y_plant)` - **not** `compute(r - y)`.
 - **Key params:** `a_m` (model pole), `b_m` (model gain), `Gamma` (adaptation rate), `omega_c` (LP filter cutoff), `sigma_max` (projection bound). Constraint: `a_m` must give a stable reference model.

@@ -89,7 +89,7 @@
 #include "LinearisationHelper.h"         ///< jacobianX/U, lineariseAtPoint - numerical Jacobians and ZOH linearisation at operating point.
 #include "NonlinearControllers.h"         ///< FeedbackLinearisationController (exact FL, rel. degree 1), BacksteppingController (NC1), PassivityBasedController (PD+, NC2), CLFController (Sontag, NC4), NonlinearIMC (NC3).
 #include "HammersteinWienerIdentifier.h" ///< HammersteinWienerIdentifier - Hammerstein/Wiener structured nonlinear ID (Phase 3 SI5).
-#include "MRACController.h"              ///< MRAC - Lyapunov-based MRAC with sigma-modification and parameter projection.
+#include "AdaptiveControllers.h"   ///< MRACController (Lyapunov MRAC, sigma-mod + projection) + L1AdaptiveController (bounded-transient, LP filter) + NNAdaptiveController (online output-weight adaptation over NeuralNetworkController) - one family file.
 #include "BalancedTruncation.h"          ///< balancedTruncate, suggestOrder - H-infinity-bounded model order reduction.
 #include "ZeroPhaseTrackingFilter.h"     ///< designZPETC, transmissionZeros - causal zero-phase feedforward prefilter.
 #include "GainScheduledController.h"    ///< GainScheduledController - p-scheduled IController wrapper (LinearBlend / NearestNeighbor).
@@ -104,12 +104,10 @@
 #include "IterativeLearningControl.h"   ///< ILC  - P-type, D-type and norm-optimal iterative learning control (Bristow 2006).
 #include "SINDy.h"                      ///< SINDy - sparse identification of nonlinear dynamics (Brunton 2016); STLS regression.
 #include "KoopmanEDMD.h"                ///< Koopman/EDMD - Extended Dynamic Mode Decomposition; linear lifting for nonlinear MPC/LQR.
-#include "L1AdaptiveController.h"       ///< L1 Adaptive - bounded-transient adaptive control with LP filter (Hovakimyan 2010).
 #include "CBFSafetyFilter.h"            ///< CBF - Control Barrier Function safety filter; 1-QP wrapper for any IController (Ames 2017).
 #include "GaussianProcess.h"            ///< GP - Gaussian Process Regression; SE kernel, Cholesky inference, fixed-budget online.
 #include "EchoStateNetwork.h"           ///< ESN - Echo State Network; random reservoir, ridge-regression readout (Jaeger 2001).
 #include "NeuralControllers.h"     ///< NeuralNetworkController (fixed feedforward forward pass, Phase 3 ML1) + NeuralPID (online neural gain adaptation) - one family file.
-#include "NNAdaptiveController.h"       ///< NNAdaptiveController - Lyapunov-stable online output-weight adaptation over ML1 (Phase 3 ML2).
 #include "NARMAXIdentifier.h"           ///< NARMAXIdentifier - polynomial NARMAX ID via orthogonal forward regression (Phase 3 SI4).
 #include "CEMController.h"              ///< CEM-MPC - Cross-Entropy Method MPC; derivative-free stochastic rollout optimisation.
 #include "DeePC.h"                      ///< DeePC - Data-Enabled Predictive Control; Hankel + ADMM, no system ID needed (Coulson 2019).

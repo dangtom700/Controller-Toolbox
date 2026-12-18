@@ -16,10 +16,9 @@
 #include "ControllerTuner.h"
 #include "TubeMPC.h"
 #include "ExtendedKalmanFilter.h"
-#include "MRACController.h"
+#include "AdaptiveControllers.h"
 #include "NonlinearMPC.h"
 #include "AutoGainScheduler.h"
-#include "L1AdaptiveController.h"
 #include "ScenarioMPC.h"
 #include <Eigen/Dense>
 #include <array>

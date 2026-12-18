@@ -26,7 +26,7 @@
 #include "IterativeLearningControl.h"
 #include "SINDy.h"
 #include "KoopmanEDMD.h"
-#include "L1AdaptiveController.h"
+#include "AdaptiveControllers.h"
 #include "CBFSafetyFilter.h"
 #include "GaussianProcess.h"
 #include "GPResidualModel.h"

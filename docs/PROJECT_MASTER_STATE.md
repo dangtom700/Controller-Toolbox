@@ -123,7 +123,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | MO3 | Nonlinear Constrained Tuning | (free fns) | ConstrainedTuning.h | no |
 | DT4 | Fault-Tolerant Reconfiguration | `FTCSupervisor`, `FaultClassifier` | FTCSupervisor.h, FaultClassifier.h | **yes** (supervisor) |
 | ML1 | NN Controller Core | `NeuralNetworkController` | NeuralControllers.h | **yes** |
-| ML2 | NN-Adaptive Control | `NNAdaptiveController` | NNAdaptiveController.h | no |
+| ML2 | NN-Adaptive Control | `NNAdaptiveController` | AdaptiveControllers.h | no |
 | SI3 | MOESP / CVA Subspace Variants | (extends `SubspaceID`) | SubspaceID.h | no |
 | SI4 | NARMAX | `NARMAXIdentifier` | NARMAXIdentifier.h | no |
 | FD2 | Complex-Conjugate-Pole Vector Fitting | `ComplexVectorFit` | ComplexVectorFit.h | no |
@@ -210,7 +210,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `SmithPredictor` | SmithPredictor.h | `compute(r - y)` |
 | `AdaptiveSmithPredictor` | SmithPredictor.h | `compute(r - y)` |
 | `FeedbackLinearisation` | NonlinearControllers.h | `compute(e)` + `setState(x)` |
-| `MRACController` | MRACController.h | `compute(y_plant)` -- NOT error |
+| `MRACController` | AdaptiveControllers.h | `compute(y_plant)` -- NOT error |
 | `RepetitiveController` | PeriodicControllers.h | `compute(e)` |
 | `GPC` | GeneralizedPredictiveControl.h | velocity-form |
 | `NonlinearMPC` | NonlinearMPC.h | `computeRef(x, y_ref)` |
@@ -255,7 +255,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `ILCController` | IterativeLearningControl.h | P-type + norm-optimal; stores prev-trial u & e |
 | `SINDy` / `SINDyModel` | SINDy.h | STLS sparse ID; training must have varied `u` |
 | `KoopmanEDMD` | KoopmanEDMD.h | EDMD lift -> `StateSpace`; `A.rows() == nLifted - n_input` |
-| `L1AdaptiveController` | L1AdaptiveController.h | LP-filtered MRAC; `compute(y_plant)` not error |
+| `L1AdaptiveController` | AdaptiveControllers.h | LP-filtered MRAC; `compute(y_plant)` not error |
 | `CBFSafetyFilter` | CBFSafetyFilter.h | 1D analytical QP safety wrapper |
 | `GaussianProcess` | GaussianProcess.h | SE kernel + Cholesky; fixed-budget FIFO eviction |
 | `EchoStateNetwork` | EchoStateNetwork.h | `reset()` preserves `W_out_` / `fitted_` |

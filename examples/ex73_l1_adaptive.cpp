@@ -9,7 +9,7 @@
  */
 
 #include "ControllerToolbox.h"
-#include "L1AdaptiveController.h"
+#include "AdaptiveControllers.h"
 #include <cmath>
 #include <cstdio>
 

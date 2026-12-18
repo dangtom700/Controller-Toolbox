@@ -307,7 +307,7 @@ void MRACStewartCtrl::reset() { for (auto& c : mracs_) c.reset(); }
 static ctrl::L1AdaptiveController::Params l1Params(const PlantParams& p)
 {
     // NOTE: L1AdaptiveController (like MRACController) is a relative-degree-1
-    // adaptive architecture (see L1AdaptiveController.h docstring); the rod
+    // adaptive architecture (see AdaptiveControllers.h docstring); the rod
     // plant is relative-degree-2 (force -> position through a spring-mass-
     // damper). An extensive empirical sweep (Gamma 200-1e6, omega_c 5-80,
     // k_g 1-1000, Q_lyap 1-1e6, a_m pole 1-60 rad/s) plateaus around 115-190mm

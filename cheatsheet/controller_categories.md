@@ -193,9 +193,9 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `HybridMPC.h/.cpp` | Hybrid MPC (HybridModel prediction + online Ridge correction) | 2 |
 | `DeePC.h/.cpp` | DeePC (Hankel matrix data-enabled MPC; ADMM solver) | 2 |
 | `MovingHorizonEstimator.h/.cpp` | MHE via condensed QP; box + polytopic inequality constraints | 2 |
-| `MRACController.h/.cpp` | MRAC - Lyapunov adaptation + sigma-modification + projection | 3 |
+| `AdaptiveControllers.h/.cpp` | MRAC - Lyapunov adaptation + sigma-modification + projection | 3 |
 | `IterativeLearningControl.h/.cpp` | ILC - P-type, D-type, norm-optimal; episode Q-filter update | 3 |
-| `L1AdaptiveController.h/.cpp` | L1 Adaptive - state predictor + LP-filtered adaptation law | 3 |
+| `AdaptiveControllers.h/.cpp` | L1 Adaptive - state predictor + LP-filtered adaptation law | 3 |
 | `GainScheduledController.h/.cpp` | Gain-scheduled linear blend; bumpless transfer on bracket change | 3 |
 | `AutoGainScheduler.h/.cpp` | Automated gain schedule design via `design_fn` callbacks | 3 |
 | `RecursiveLeastSquares.h/.cpp` | Online ARX identification with forgetting factor | 3 |

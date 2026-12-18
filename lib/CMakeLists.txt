@@ -43,7 +43,7 @@ set(CTRL_CORE_SOURCES
     GeneralizedPredictiveControl.cpp
     LinearisationHelper.cpp
     NonlinearControllers.cpp
-    MRACController.cpp
+    AdaptiveControllers.cpp
     BalancedTruncation.cpp
     ZeroPhaseTrackingFilter.cpp
     GapMetric.cpp
@@ -54,12 +54,10 @@ set(CTRL_CORE_SOURCES
     IterativeLearningControl.cpp
     SINDy.cpp
     KoopmanEDMD.cpp
-    L1AdaptiveController.cpp
     CBFSafetyFilter.cpp
     GaussianProcess.cpp
     EchoStateNetwork.cpp
     NeuralControllers.cpp
-    NNAdaptiveController.cpp
     NARMAXIdentifier.cpp
     CEMController.cpp
     DeePC.cpp

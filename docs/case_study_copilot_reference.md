@@ -47,7 +47,7 @@ Representative classes (constructor + step method):
 | `GeneralizedPredictiveControl` | `GeneralizedPredictiveControl.h` | params | `compute(error)` |
 | `NonlinearMPC` / `TubeMPC` | `NonlinearMPC.h` / `TubeMPC.h` | plant + params | `computeRef(x, y_ref)` |
 | `KalmanFilter` | `KalmanFilter.h` | `(StateSpace, Q_noise, R_noise, P0=...)` | `predict(u)` / `update(y, u)` |
-| `MRACController` | `MRACController.h` | params | `compute(y_plant)` - NOT error |
+| `MRACController` | `AdaptiveControllers.h` | params | `compute(y_plant)` - NOT error |
 | `FeedbackLinearisation` | `NonlinearControllers.h` | params | `compute(e)` + `setState(x)` |
 
 Full inventory + sign conventions: `docs/DOCUMENTATION.md` (API reference) and the
