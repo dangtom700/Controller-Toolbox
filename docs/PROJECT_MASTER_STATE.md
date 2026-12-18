@@ -49,6 +49,13 @@ Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
 
 ## 1. Baseline Health
 
+**LEAN-2 verified in sections, 2026-12-18** (owner instruction: no single full `run.py`; each
+`run.py` phase called on its own on branch `chore/lean-2` at `ddf5adf`, GCC Release `-O2`): Phase 1/2/2b
+scans passed (574 names); Phase 3 `compile.bat` 184/184 targets, 0 errors, 0 warnings (2990 s);
+Phase 4 bindings + smoke test passed; Phase 5 185/185 executables (183 from `compile.bat` plus
+leftover `tune_controllers`, `test_embedded_subset`); Phase 6 154/154 Python examples; Phase 7 10/10
+Python case studies. Phase 8 (report regeneration) not run. Defender blocked nothing.
+
 **Last full green `run.py`: 2026-12-16, after LEAN** (`run_20261216_210935.log`, 21:09 -> 23:53,
 ~2 h 44 min, existing `build/` after the LEAN header moves), all 8 phases passed, `run.py` exit
 code 0. `bug_report.txt` listed 13 blocks / 76 indicators - all keyword false positives in passing
