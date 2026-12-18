@@ -81,8 +81,7 @@ set(CTRL_CORE_SOURCES
     SetMembershipEstimator.cpp
     NSGA2.cpp
     ConstrainedTuning.cpp
-    FaultClassifier.cpp
-    FTCSupervisor.cpp
+    FaultTolerance.cpp
     ValueIterationSolver.cpp
     LPMPC.cpp
     CodeGenC.cpp

@@ -121,7 +121,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | EF3 | Particle Filter Variants | (extends `ParticleFilter`) | ParticleFilter.h | no |
 | MO1 | Multi-Objective (Pareto) Optimisation | `NSGA2` | NSGA2.h | no (optimiser) |
 | MO3 | Nonlinear Constrained Tuning | (free fns) | ConstrainedTuning.h | no |
-| DT4 | Fault-Tolerant Reconfiguration | `FTCSupervisor`, `FaultClassifier` | FTCSupervisor.h, FaultClassifier.h | **yes** (supervisor) |
+| DT4 | Fault-Tolerant Reconfiguration | `FTCSupervisor`, `FaultClassifier` | FaultTolerance.h, FaultTolerance.h | **yes** (supervisor) |
 | ML1 | NN Controller Core | `NeuralNetworkController` | NeuralControllers.h | **yes** |
 | ML2 | NN-Adaptive Control | `NNAdaptiveController` | AdaptiveControllers.h | no |
 | SI3 | MOESP / CVA Subspace Variants | (extends `SubspaceID`) | SubspaceID.h | no |
@@ -278,7 +278,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `GreyBoxEstimator` | GreyBoxEstimator.h | Levenberg-Marquardt ODE param fit; `fit(x0,U,Y)` -> `Result{params,cost,converged}` |
 | `RecursiveGreyBoxEstimator` | RecursiveGreyBoxEstimator.h | Augmented-state UKF; `step(y,u)` online; requires `CTRL_ENABLE_ADVANCED_KALMAN` |
 | `GPResidualModel` | GaussianProcessModels.h | GP on model-plant mismatch; `predictWithUncertainty(xf,model_pred)` |
-| `MismatchDetector` | MismatchDetector.h | CUSUM on KF/MHE innovation; `enableMismatchDetection()` on KF and MHE |
+| `MismatchDetector` | FaultTolerance.h | CUSUM on KF/MHE innovation; `enableMismatchDetection()` on KF and MHE |
 | `DAESystem` | PlantModel.h | Index-1 semi-explicit DAE; `consistentInit`, `dae2ode`, `c2d(DAESystem)` |
 
 ### Metaheuristic Optimisers (Part 55)

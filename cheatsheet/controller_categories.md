@@ -216,7 +216,7 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `CEMController.h/.cpp` | Cross-Entropy Method stochastic rollout MPC; warm-start mu | 5 |
 | `DynaController.h/.cpp` | Dyna MBRL (Sutton 1991); SINDy error-dynamics fit; wraps any IController | 5 |
 | `ControllerMonitor.h` | CUSUM + EWMA SPC charts; `IControllerObserver`; header-only | 6 |
-| `MismatchDetector.h` | CUSUM on KF/MHE innovation norm; `enableMismatchDetection()`; header-only | 6 |
+| `FaultTolerance.h` | CUSUM on KF/MHE innovation norm; `enableMismatchDetection()`; header-only | 6 |
 | `LinearisationHelper.h/.cpp` | Numerical Jacobians (jacobianX/U) + `lineariseAtPoint` (ZOH) | util |
 | `BalancedTruncation.h/.cpp` | Model order reduction; Hinf error bound; `suggestOrder` | util |
 | `ZeroPhaseTrackingFilter.h/.cpp` | ZPETC prefilter + `transmissionZeros` via generalised eigenvalue | util |

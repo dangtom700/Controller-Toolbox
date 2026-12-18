@@ -117,8 +117,7 @@
 #include "Optimizers.h"                 ///< GeneticAlgorithm (BLX-alpha GA), ParticleSwarmOptimizer (Clerc-Kennedy PSO), DifferentialEvolution (DE/rand/1/bin), NelderMead (simplex) - one family file.
 #include "NSGA2.h"                      ///< NSGA2 - multi-objective (Pareto) evolutionary optimizer (Phase 3 MO1).
 #include "ConstrainedTuning.h"          ///< tuneConstrained - exterior-penalty nonlinear-constraint wrapper for any CostFn optimizer (Phase 3 MO3).
-#include "FaultClassifier.h"            ///< FaultClassifier - heuristic fault-type classifier over rolling residual statistics (Phase 3 DT4).
-#include "FTCSupervisor.h"              ///< FTCSupervisor - reconfigures a ControllerStack's active entry on classified fault (Phase 3 DT4).
+#include "FaultTolerance.h"        ///< MismatchDetector (CUSUM on estimator innovations, header-only) + FaultClassifier (sensor bias/noise, actuator loss/stuck) + FTCSupervisor (fault-driven switching of a Supervisory ControllerStack) - one family file.
 #include "ControllerMonitor.h"          ///< ControllerMonitor - CUSUM + EWMA SPC charts on live controller output or onState channels (M3/SPC).
 #include "GreyBoxEstimator.h"           ///< GreyBoxEstimator - nonlinear param estimation via Levenberg-Marquardt for user-supplied ODE f(x,u,p) (E1).
 #include "HybridModel.h"           ///< HybridModel (physics + learned residual, RK4) + HybridModelTrainer (Ridge / GP / ESN residual fitting) - one family file.
@@ -126,7 +125,6 @@
 #include "VectorFitting.h"             ///< VectorFitting - SK iterative rational magnitude fitting; used by DiscreteHinf::solveMuSyn (T3 full DK-iteration).
 #include "BasicPID.h"                  ///< BasicPID<Scalar> - header-only template PID for embedded/float targets; no virtual dispatch, no Eigen (M4).
 #include "BasicSMC.h"                  ///< BasicSMC<Scalar> - header-only template SMC for embedded/float targets; no virtual dispatch, no Eigen (M4).
-#include "MismatchDetector.h"          ///< MismatchDetector - CUSUM on KF/MHE innovation for real-time model-plant mismatch detection (D1).
 #include "RobustnessAnalysis.h"        ///< RobustnessAnalysis - Monte-Carlo closed-loop robustness: spawn perturbed plants, aggregate stability/margin/sensitivity stats (Robustness Phase 1).
 #include "MuAnalysis.h"                ///< MuAnalysis - structured singular value (mu) D-scaling upper bound, peakMu, robustStabilityRadius (Robustness Phase 3).
 #include "LFTSystem.h"                 ///< LFTSystem - general multi-block LFT/Delta channel-gather for mu-analysis (Phase 3 RC1).

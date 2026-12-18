@@ -76,7 +76,7 @@ of it.
 | Particle filter variants (auxiliary, Rao-Blackwellized) | `lib/ParticleFilter.h`/`.cpp` (`ParticleFilterV2`; `ParticleFilter`'s `predict`/`update`/`step`/`resample` made virtual to support it) - Phase 3 EF3, `examples/ex104_particle_filter_variants.cpp`. See [2026-06-25-estimation-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-estimation-extensions-design.md). |
 | Multi-objective (Pareto) optimization | `lib/NSGA2.h`/`.cpp` (NSGA-II: fast non-dominated sort + crowding distance) - Phase 3 MO1, `examples/ex105_nsga2.cpp`. See [2026-06-25-optimization-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md). |
 | General nonlinear constrained tuning | `lib/ConstrainedTuning.h`/`.cpp` (`tuneConstrained`, exterior-penalty wrapper around any `CostFn`-based optimizer) - Phase 3 MO3, `examples/ex106_constrained_tuning.cpp`. See [2026-06-25-optimization-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md). |
-| Fault-tolerant control reconfiguration | `lib/FaultClassifier.h`/`.cpp` + `lib/FTCSupervisor.h`/`.cpp` (heuristic residual-based fault classifier driving `ControllerStack`'s active entry) - Phase 3 DT4, `examples/ex107_ftc_supervisor.cpp`. See [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md). |
+| Fault-tolerant control reconfiguration | `lib/FaultTolerance.h`/`.cpp` + `lib/FaultTolerance.h`/`.cpp` (heuristic residual-based fault classifier driving `ControllerStack`'s active entry) - Phase 3 DT4, `examples/ex107_ftc_supervisor.cpp`. See [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md). |
 
 **Shipped:** `ALGORITHM_ROADMAP_PHASE3.md` Phase 2 (7 designs: OC1, SI1, EF2, EF3, MO1, MO3, DT4),
 see [2026-06-25-adaptive-identification-design.md](../archive/docs/superpowers/specs/2026-06-25-adaptive-identification-design.md),
@@ -194,7 +194,7 @@ picking these up.*
 | Distributed / networked control | `ComputationalDelayWrapper` handles a single fixed delay; multi-node/networked control is a different problem. |
 
 Fault-tolerant control reconfiguration is **done** - see the "Already done" table above
-(`lib/FaultClassifier.h`, `lib/FTCSupervisor.h`).
+(`lib/FaultTolerance.h`, `lib/FaultTolerance.h`).
 
 ## Multi-Objective & Constrained Optimization
 
