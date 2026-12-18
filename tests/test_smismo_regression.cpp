@@ -13,6 +13,9 @@
  *   2. A smoke test that runs all 12 controllers for 200 steps (0.2 s) and
  *      asserts no exception and a finite plant state.
  *
+ *   3. An MPC guard on s04_load_step (position hold, 0 -> 500 N load at 9 s):
+ *      IAE must not exceed the pre-MPC-PHI library's value (Part 76 retune).
+ *
  * Controllers return the scalar working-side command u_ctrl; the shared
  * ValveAllocator (mode selection + off-side backpressure PI to P_bd = 20 bar)
  * maps it to the two PDCV commands - same loop as the simulation runner.
@@ -48,7 +51,9 @@ static SmismoResult runSmismoSim(smismo::ControllerBase&    ctrl,
                                  double x_ref_0, double x_ref_1, double t_step,
                                  double F_ext,
                                  double x_init, double P1_init, double P2_init,
-                                 double duration_s)
+                                 double duration_s,
+                                 double F_ext_after = 0.0,     // load after t_F_step
+                                 double t_F_step    = 1.0e30)  // default: no load step
 {
     smismo::SmismoPlant plant(p);
     plant.reset(x_init, P1_init, P2_init);
@@ -91,7 +96,7 @@ static SmismoResult runSmismoSim(smismo::ControllerBase&    ctrl,
         ctrl.beforePlantStep(plant);  // DOBEnergyCtrl adjusts P_s; no-op for others
 
         const auto cmd = alloc.allocate(u_ctrl, plant.state());
-        plant.step(cmd.u1, cmd.u2, F_ext);
+        plant.step(cmd.u1, cmd.u2, t >= t_F_step ? F_ext_after : F_ext);
     }
 
     if (!plant.state().allFinite()) res.finite = false;
@@ -266,4 +271,26 @@ TEST_CASE("SMISMO: all 13 controllers complete 200 steps without exception or Na
         CHECK(res.finite);
         CHECK(res.bounds_ok);
     }
+}
+
+// ---------------------------------------------------------------------------
+// TEST 7 - MPC: load-step IAE no worse than before the step-response Phi fix
+// s04_load_step (config/scenarios/s04_load_step.json): hold x_ref = 0.25 m,
+// external load 0 -> 500 N at t = 9 s, 16 s run. 0.11067 m.s is the MPC IAE
+// the old (pulse-Phi) library gave in run_20261216_210935.log; with the
+// step-response Phi the original rho_u = 0.01 doubled it (0.2229).
+// ---------------------------------------------------------------------------
+
+TEST_CASE("SMISMO s04: MPC load-step IAE no worse than the pre-MPC-PHI library",
+          "[smismo][regression][mpc]")
+{
+    smismo::PlantParams p;
+    smismo::MPCCtrl mpc(p);
+    const SmismoResult res = runSmismoSim(mpc, p, 0.25, 0.25, 0.0, 0.0,
+                                          0.25, 2.5e6, 2.0e6, 16.0,
+                                          500.0, 9.0);
+    INFO("MPC s04 IAE = " << res.iae);
+    CHECK(res.finite);
+    CHECK(res.bounds_ok);
+    CHECK(res.iae <= 0.11067);
 }

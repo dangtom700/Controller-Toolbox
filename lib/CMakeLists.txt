@@ -36,14 +36,13 @@ set(CTRL_CORE_SOURCES
     MetricsAnalyzer.cpp
     SystemAnalysis.cpp
     hal/SimPlant.cpp
-    FOPDTIdentifier.cpp
-    SOPDTIdentifier.cpp
+    ProcessModelIdentifier.cpp
     MovingHorizonEstimator.cpp
     RecursiveLeastSquares.cpp
     RepetitiveController.cpp
     GeneralizedPredictiveControl.cpp
     LinearisationHelper.cpp
-    FeedbackLinearisation.cpp
+    NonlinearControllers.cpp
     MRACController.cpp
     BalancedTruncation.cpp
     ZeroPhaseTrackingFilter.cpp
@@ -63,7 +62,6 @@ set(CTRL_CORE_SOURCES
     NeuralPID.cpp
     NeuralNetworkController.cpp
     NNAdaptiveController.cpp
-    NonlinearIMC.cpp
     NARMAXIdentifier.cpp
     CEMController.cpp
     DeePC.cpp
@@ -78,15 +76,11 @@ set(CTRL_CORE_SOURCES
     MuAnalysis.cpp
     FreqDomainIdentifier.cpp
     ResonantController.cpp
-    NotchFilter.cpp
-    PhaseLockedLoop.cpp
+    SignalConditioning.cpp
     CorrelationID.cpp
     SKFit.cpp
     ComplexVectorFit.cpp
     LFTSystem.cpp
-    BacksteppingController.cpp
-    PassivityBasedController.cpp
-    CLFController.cpp
     HammersteinWienerIdentifier.cpp
     SelfTuningRegulator.cpp
     MLEIdentifier.cpp

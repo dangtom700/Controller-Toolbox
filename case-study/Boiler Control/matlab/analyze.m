@@ -4,15 +4,16 @@
 % standard metrics with ctrlanalysis.compute_metrics, and cross-checks a recomputed
 % cumulative IAE against the logged IAE_y* columns. Prints per-run metrics + PASS/FAIL.
 %
-% This is the worked example referenced by MATLAB/HANDOFF.md (Tier 1 / Phase 0).
-% Run from anywhere in MATLAB or Octave; it adds MATLAB/ to the path itself:
+% This is the worked example referenced by archive/MATLAB/HANDOFF.md (Tier 1 / Phase 0).
+% The MATLAB/ package was archived 2026-12-17; this script uses it from archive/MATLAB/.
+% Run from anywhere in MATLAB or Octave; it adds archive/MATLAB/ to the path itself:
 %   matlab  -batch "run('case-study/Boiler Control/matlab/analyze.m')"
 %   octave  --no-gui --eval "run('case-study/Boiler Control/matlab/analyze.m')"
 
 thisFile     = mfilename('fullpath');
 scriptDir    = fileparts(thisFile);
 logsDir      = fullfile(scriptDir, '..', 'logs');
-matlabPkgDir = fullfile(scriptDir, '..', '..', '..', 'MATLAB');
+matlabPkgDir = fullfile(scriptDir, '..', '..', '..', 'archive', 'MATLAB');
 addpath(matlabPkgDir);
 
 scenario    = 's01_lowload_regulation';

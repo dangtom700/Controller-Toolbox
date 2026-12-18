@@ -195,8 +195,12 @@ class LQRCtrl(WaveController):
 class MPCCtrl(WaveController):
     def __init__(self, p: dict, ss_model):
         mp            = ctrl.MPCParams()
-        mp.Np         = 10; mp.Nc = 4
-        mp.rho_y      = 1.0e4; mp.rho_u = 1.0e-8
+        # Np = 12, rho_u = 1e-3 (were 10 and 1e-8): retuned for the step-response Phi
+        # (MPC-PHI, Part 76). Force moves are ~1e5 N, so 1e-8 was no move suppression and
+        # the MPC injected MW-scale power. Much larger rho_u (>= 0.1) beats the old IAE only
+        # by going near-inert (P_mean ~ 1 kW), so tracking AND mean power were both checked.
+        mp.Np         = 12; mp.Nc = 4
+        mp.rho_y      = 1.0e4; mp.rho_u = 1.0e-3
         mp.uMin       = -p['F_max']; mp.uMax = p['F_max']
         mp.duMin      = -1.0e5;      mp.duMax = 1.0e5
         mp.qp_max_iter = 300

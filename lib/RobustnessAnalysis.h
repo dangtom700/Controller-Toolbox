@@ -25,7 +25,7 @@
  *   T = G*K*(I + G*K)^{-1}    (complementary sensitivity, maps r -> y, = I - S)
  * @endcode
  *
- * Phase 1 of the robustness-analysis roadmap (docs/robust_implementation_plan.md).
+ * Phase 1 of the robustness-analysis roadmap (archive/docs/robust_implementation_plan.md).
  *
  * @see SystemAnalysis.h, GapMetric.h
  */

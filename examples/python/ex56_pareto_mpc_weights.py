@@ -27,9 +27,8 @@ def simulate_mpc(sys, rho_y, rho_u, N_sim=500, ref=1.0, Ts=0.1):
         y = float(np.squeeze(sys.C @ x))
         u = mpc.compute(ref - y)
 
-        # ssStep equivalent
-        x_new, _ = ctrl.ss_step_copy(sys, x, np.array([u]))
-        x = x_new
+        # ssStep equivalent - ss_step_copy returns (y, x_next)
+        _, x = ctrl.ss_step_copy(sys, x, np.array([u]))
 
         ise += (ref - y) ** 2 * Ts
         isu += u ** 2 * Ts
@@ -70,6 +69,9 @@ def main():
     isu_violations = sum(1 for i in range(len(isu_vals)-1) if isu_vals[i] > isu_vals[i+1])
     assert ise_violations <= 1, f"ISE not monotone decreasing: {ise_vals}"
     assert isu_violations <= 1, f"ISU not monotone increasing: {isu_vals}"
+    # A plant that never moves (y stuck at 0) gives ISE = N_sim*Ts*ref^2 = 50 for every design
+    # and passes the monotonicity checks above trivially - require a real trade-off.
+    assert ise_vals[-1] < 0.9 * ise_vals[0], f"ISE does not fall as rho_y/rho_u grows: {ise_vals}"
     print("Pareto trade-off verified.")
     print("PASS")
 

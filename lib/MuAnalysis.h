@@ -35,7 +35,7 @@
  *
  * @see Packard, A. & Doyle, J. "The complex structured singular value." Automatica,
  *      29(1), 71-109 (1993).
- * @see docs/robust_implementation_plan.md, Phase 3.
+ * @see archive/docs/robust_implementation_plan.md, Phase 3.
  */
 
 namespace ctrl

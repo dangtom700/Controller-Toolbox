@@ -11,7 +11,7 @@
  * first step in a classical system-ID workflow, before committing to a parametric
  * ARX/state-space structure.
  *
- * @see docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md
  */
 
 namespace ctrl

@@ -28,7 +28,7 @@ This structure is directly compatible with widely used tuning rules like Ziegler
   - `theta` ($\theta$): Process dead time (delay before the process starts responding)
 
 ## Example Usage (C++)
-The library provides `ctrl::FOPDTIdentifier` in `lib/FOPDTIdentifier.h`:
+The library provides `ctrl::FOPDTIdentifier` in `lib/ProcessModelIdentifier.h`:
 
 ```cpp
 #include "ControllerToolbox.h"

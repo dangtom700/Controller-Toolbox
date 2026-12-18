@@ -17,7 +17,7 @@
  * is private and not applicable to a full complex-response, general num/den fit).
  *
  * @see FreqDomainIdentifier.h for the unweighted (iteration-0-equivalent) Levy fit.
- * @see docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md
+ * @see archive/docs/superpowers/specs/2026-06-24-small-foundational-utilities-design.md
  */
 
 namespace ctrl {

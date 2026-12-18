@@ -14,10 +14,13 @@
 ## 1. High-Level Project Philosophy
 
 Discrete-time control library: a flat C++20/Eigen core (~125 controller/estimator/identification
-classes across 124 `.h` + 94 `.cpp`; 51 are `IController` subclasses) exposed through one flat
-`pybind11` module and exercised by 131 C++ + 157 Python examples and 31 tracked case studies
-(22 complete, 9 open placeholder/not-started per `docs/case_study_status.md`), plus 1
-MATLAB-native study tracked by hand. Almost every algorithm implements both its math and a single base interface
+classes, ~50 of them `IController` subclasses) exposed through one flat `pybind11` module and
+exercised by ~140 C++ + ~150 Python examples and ~30 tracked case studies. **Exact counts, the last
+verified `run.py`, and which tracks are active vs frozen live only in
+[`docs/PROJECT_MASTER_STATE.md`](docs/PROJECT_MASTER_STATE.md)** - do not restate them here (they
+drifted three times). Retired material - shipped plans, never-implemented studies, the MATLAB track and the server/PLC
+fusion demos (`NetworkChannel`, C++ ex131-ex140) - lives in `archive/` (not built or run; rules in
+`archive/README.md`). Almost every algorithm implements both its math and a single base interface
 (`IController`) in one class; the only deliberate split is the stateless `DiscreteLQR` +
 `LQRAdapter`. Cross-cutting behaviour (anti-windup, delay, gain scheduling, dead-time, multi-loop
 supervision) is added by **composition wrappers that are themselves `IController`s**, so they
@@ -36,7 +39,7 @@ test), not a quick edit `[Ref: CONTRIBUTING.md#adding-a-new-controller]`.
 # TEST_CASE name scan, 3 compile, 4 bindings+smoke, 5 run all .exe, 6 run all python examples,
 # 7 python case studies, 8 regen status/report). Phases 1/2/2b are pure source scans that need
 # no build and mirror the CI gate; 2b is lettered so the 8-phase numbering stays stable.
-# Last green run: 183/183 .exe, 154/154 py examples, 10/10 py case studies.
+# Last green run + counts: docs/PROJECT_MASTER_STATE.md section 1 (the only place they are kept).
 conda run -n soft_robotics -- python run.py        # writes run_*.log; bug_report.txt on failure -
 #   NOTE: bug_report.txt can false-positive by matching "nan" in the PASSING Phase 2 banner;
 #   confirm against the log's "EXIT 0 - PASSED" lines before treating it as a real failure.
@@ -79,14 +82,14 @@ conda run -n soft_robotics -- python bindings/smoke_test.py
 
 **WARNING - the conventional `include/`, `src/`, `python/` directories do NOT exist here.** Map:
 
-- `lib/` - **flat** core engine; every class is `lib/ClassName.{h,cpp}` (no subpackages, ~218 files: 124 `.h` + 94 `.cpp`). `[Ref: lib/]`
+- `lib/` - **flat** core engine; one file per class **or per family** - `lib/ClassName.{h,cpp}`, or a family file such as `Optimizers.h`, `NonlinearControllers.{h,cpp}`, `ControllerWrappers.h` (no subpackages, ~200 files). `[Ref: lib/]`
   - `lib/embedded/` - header-only, no-Eigen, no-virtual MCU subset (`DiscreteIntegrator`, `FixedRateFilter`, `RingBuffer`, umbrella `EmbeddedControllers.h`). `BasicPID.h`/`BasicSMC.h` live in `lib/` itself and `EmbeddedControllers.h` reaches them via `../` - so `CTRL_BUILD_EMBEDDED_ONLY`'s install (which copies only `lib/embedded/`) is currently incomplete.
   - `lib/hal/` - hardware abstraction (`ISensor`/`IActuator`/`ITimer`/`IScheduler`, Sim*/Safe*, FreeRTOS/Zephyr schedulers).
   - `lib/ControllerToolbox.h` - umbrella include; `lib/Features.h` - runtime feature registry (`ctrl.features()`).
 - `bindings/` - the **C++<->Python boundary** (NOT `python/`): one flat `pybind11` module `ctrl_toolbox`. Entry `bindings/module.cpp`; dispatch to `plantmodel/controllers/estimation/advanced/analysis_bindings.cpp`. `[Ref: bindings/module.cpp:18]`
-- `examples/` - 131 single-file C++ demos `exNN_*.cpp` (print PASS/FAIL); `examples/python/` (157 scripts); `examples/embedded/`.
-- `tests/` - Catch2 suites + legacy hand-rolled + per-study regressions (21 `.cpp`, **560 `TEST_CASE()`**; `test_catch2_advanced.cpp` alone is 424). `[Ref: tests/CMakeLists.txt]`
-- `case-study/<Study>/` - C++ (`*_sim` exe, run by `run.py` **Phase 5**) or Python-only (`sim/main.py`, **Phase 7**). 33 dirs -> **31 tracked**, 22 complete (12 C++ + 10 Python). Two dirs are excluded from `tools/case_study_tracker.py` by design: `case-study/common/` (shared code, not a study) and `Boiler Control MATLAB` (MATLAB-native: `matlab/` + `config/` + `logs/`, no `sim/`; run by hand via `run_all.m`, **not** by `run.py`). The tracker is **scoped to C++/Python only** - don't "fix" it to classify MATLAB studies.
+- `examples/` - ~140 single-file C++ demos `exNN_*.cpp` (print PASS/FAIL); `examples/python/` (~150 scripts); `examples/embedded/`.
+- `tests/` - Catch2 suites + legacy hand-rolled + per-study regressions (~570 `TEST_CASE()`, most of them in `test_catch2_advanced.cpp`). `[Ref: tests/CMakeLists.txt]`
+- `case-study/<Study>/` - C++ (`*_sim` exe, run by `run.py` **Phase 5**) or Python-only (`sim/main.py`, **Phase 7**). Live per-study status: `docs/case_study_status.md` (auto-generated). `case-study/common/` (shared code, not a study) is excluded from `tools/case_study_tracker.py` by design. The tracker is **scoped to C++/Python only** - don't "fix" it to classify MATLAB studies (the one MATLAB-native study is archived: `archive/case-study/Boiler Control MATLAB/`).
 - `tools/` - post-hoc analysis pipeline only (metrics, compare_controllers, monte_carlo, fault_sweep, wcet_report, generate_report, case_study_tracker - never hand-edit `docs/case_study_status.md`).
 - `ros2/`, `docs/`, `cheatsheet/`, `scripts/`, `benchmark/`, `data/`, `cmake/` (minimal - just a config template).
 

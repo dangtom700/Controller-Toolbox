@@ -16,7 +16,7 @@
  * This is a **heuristic** classifier, not a rigorous structured-residual FDI observer bank - a
  * genuinely ambiguous fault can still misclassify; see the design spec for the full rationale.
  *
- * @see docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md
  */
 
 namespace ctrl

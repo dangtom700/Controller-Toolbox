@@ -382,42 +382,113 @@ double ADRCConvCtrl::compute(const Vector2d& state, double v_ref, double /*V_in*
 void ADRCConvCtrl::reset() { adrc_.reset(); }
 
 // ===========================================================================
-// 11. MPC  (Np=30 Nc=5 on buck linearised SS)
+// 11. MPC  (Np=30 Nc=5; buck model in buck mode, boost small-signal model in boost)
+//
+// Before Part 76 one buck-only model served both modes. With the step-response Phi
+// (MPC-PHI, Part 76) that cost boost-mode tracking: boost is non-minimum phase
+// (RHP zero) and the buck model cannot describe it. The boost MPC predicts with
+// the averaged boost model linearised about the steady state for (v_ref, V_in):
+//   D0 = 1 - V_in/v_ref,  V0 = v_ref,  I0 = V0 / (R (1 - D0))
+//   L di/dt = -(1-D0) v + V0 d,   C dv/dt = (1-D0) i - v/R - I0 d   (deviations)
 // ===========================================================================
 ctrl::StateSpace MPCConvCtrl::buildBuckSS(const PlantParams& p)
 {
     return makeBuckSS(p);
 }
 
-MPCConvCtrl::MPCConvCtrl(const PlantParams& p)
+static ctrl::StateSpace makeBoostSS(const PlantParams& p, double D0, double I0, double V0)
 {
-    ctrl::StateSpace ss = buildBuckSS(p);
+    const double a = 1.0 - D0;
+    MatrixXd Ac(2,2);
+    Ac << 0.0,      -a / p.L,
+          a / p.C,  -1.0 / (p.R * p.C);
+    MatrixXd Bc(2,1);
+    Bc << V0 / p.L,
+          -I0 / p.C;
+    MatrixXd Cc(1,2); Cc << 0.0, 1.0;
+    MatrixXd Dc(1,1); Dc << 0.0;
+    return ctrl::c2d(ctrl::StateSpace(Ac, Bc, Cc, Dc, 0.0), p.Ts, ctrl::C2dMethod::ZOH);
+}
 
+// Move weights. The boost model has a larger input gain (V0/L, I0/C) than the
+// buck one (V_in/L), so it needs more move suppression: 2e5 sits at the s02
+// IAE optimum while keeping duty saturation below the pre-MPC-PHI design
+// (swept 1e4..3e6; above ~3e5 IAE rises sharply).
+static constexpr double kBuckRhoU  = 1.0e4;
+static constexpr double kBoostRhoU = 2.0e5;
+
+static ctrl::MPCParams convMPCParams(double uMin, double uMax, double rho_u)
+{
     ctrl::MPCParams mp;
     mp.Np       = 30;
     mp.Nc       = 5;
     mp.rho_y    = 10.0;   // output tracking weight
-    mp.rho_u    = 1.0e4;  // move suppression (smooth duty-cycle changes)
-    mp.uMin     = D_MIN;
-    mp.uMax     = D_MAX;
+    mp.rho_u    = rho_u;  // move suppression (smooth duty-cycle changes)
+    mp.uMin     = uMin;
+    mp.uMax     = uMax;
     mp.duMin    = -0.3;
     mp.duMax    =  0.3;
     mp.qpMaxIter = 100;
-
-    mpc_ = std::make_unique<ctrl::DiscreteMPC>(ss, mp);
+    return mp;
 }
 
-double MPCConvCtrl::compute(const Vector2d& state, double v_ref, double /*V_in*/)
+MPCConvCtrl::MPCConvCtrl(const PlantParams& p)
+    : p_(p)
+    , hyst_(p.hysteresis)
+    , mpc_buck_(std::make_unique<ctrl::DiscreteMPC>(buildBuckSS(p), convMPCParams(D_MIN, D_MAX, kBuckRhoU)))
+{}
+
+bool MPCConvCtrl::ensureBoostModel(double v_ref, double V_in)
 {
-    Eigen::VectorXd x(2);
-    x << state(0), state(1);
-    Eigen::VectorXd r(1);
-    r << v_ref;
-    Eigen::VectorXd u = mpc_->computeRef(x, r);
-    return clampD(u(0));
+    if (mpc_boost_ && v_ref == boost_vref_ && V_in == boost_vin_) return false;
+    boost_vref_ = v_ref;
+    boost_vin_  = V_in;
+    boost_D0_   = dSS(v_ref, V_in, ConvMode::BOOST);
+    boost_V0_   = std::max(v_ref, V_in + 0.01);
+    boost_I0_   = boost_V0_ / (p_.R * (1.0 - boost_D0_));
+    mpc_boost_  = std::make_unique<ctrl::DiscreteMPC>(
+        makeBoostSS(p_, boost_D0_, boost_I0_, boost_V0_),
+        convMPCParams(D_MIN - boost_D0_, D_MAX - boost_D0_, kBoostRhoU));
+    return true;
 }
 
-void MPCConvCtrl::reset() { mpc_->reset(); }
+double MPCConvCtrl::compute(const Vector2d& state, double v_ref, double V_in)
+{
+    const ConvMode prev_mode = mode_;
+    updateMode(v_ref, V_in, hyst_);
+
+    Eigen::VectorXd x(2), r(1), u_applied(1);
+    double d;
+    if (mode_ == ConvMode::BUCK) {
+        if (prev_mode != mode_) { u_applied << d_prev_; mpc_buck_->setLastApplied(u_applied); }
+        x << state(0), state(1);
+        r << v_ref;
+        d = clampD(mpc_buck_->computeRef(x, r)(0));
+        u_applied << d;
+        mpc_buck_->setLastApplied(u_applied);
+    } else {
+        // A new operating point (or mode entry) starts the boost MPC from the duty
+        // actually applied, in its deviation coordinates, so its moves stay bumpless.
+        const bool rebuilt = ensureBoostModel(v_ref, V_in);
+        if (rebuilt || prev_mode != mode_) { u_applied << d_prev_ - boost_D0_; mpc_boost_->setLastApplied(u_applied); }
+        x << state(0) - boost_I0_, state(1) - boost_V0_;
+        r << v_ref - boost_V0_;
+        d = clampD(boost_D0_ + mpc_boost_->computeRef(x, r)(0));
+        u_applied << d - boost_D0_;
+        mpc_boost_->setLastApplied(u_applied);
+    }
+    d_prev_ = d;
+    return d;
+}
+
+void MPCConvCtrl::reset()
+{
+    mpc_buck_->reset();
+    mpc_boost_.reset();
+    boost_vref_ = boost_vin_ = -1.0;
+    mode_   = ConvMode::BUCK;
+    d_prev_ = 0.0;
+}
 
 // ===========================================================================
 // 12. LQR  (DiscreteLQR on buck model + steady-state feed-forward)

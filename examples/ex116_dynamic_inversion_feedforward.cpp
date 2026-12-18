@@ -8,7 +8,7 @@
  * u_ff[k] = G^-1(z) * r[k], so that G(z) * u_ff(z) == r(z) exactly (perfect feedforward
  * inversion, zero tracking error from the feedforward path alone, given an exact model).
  *
- * @see docs/superpowers/specs/2026-06-26-small-extensions-batch-design.md, item 1.
+ * @see archive/docs/superpowers/specs/2026-06-26-small-extensions-batch-design.md, item 1.
  */
 
 #include "ControllerToolbox.h"

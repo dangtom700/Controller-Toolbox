@@ -1,4 +1,5 @@
 #include "ScenarioMPC.h"
+#include "Numerics.h"
 #include <stdexcept>
 #include <algorithm>
 #include <cmath>
@@ -60,37 +61,10 @@ void ScenarioMPC::buildCondensedMatrices()
     const int Np = p_.Np;
     const int Nu = p_.Nu;
 
-    F_.resize(Np * pp_, n_);
-    Phi_.resize(Np * pp_, Nu * m_);
-    Phi_.setZero();
-
-    // Precompute C * A^k * B for k = 0..Np-1
-    Eigen::MatrixXd Ak(n_, n_);
-    Ak.setIdentity();
-    std::vector<Eigen::MatrixXd> CAkB(Np);
-    for (int k = 0; k < Np; ++k) {
-        CAkB[k] = sys_.C * Ak * sys_.B;
-        Ak      = sys_.A * Ak;
-    }
-
-    // F: row block i = C * A^(i+1) * x
-    Eigen::MatrixXd Aipow = sys_.A;
-    for (int i = 0; i < Np; ++i) {
-        F_.block(i * pp_, 0, pp_, n_) = sys_.C * Aipow;
-        Aipow = sys_.A * Aipow;
-    }
-
-    // Phi: standard hold-last condensed input matrix
-    for (int j = 0; j < Nu; ++j) {
-        const bool is_last = (j == Nu - 1);
-        for (int i = j; i < Np; ++i)
-            Phi_.block(i * pp_, j * m_, pp_, m_) += CAkB[i - j];
-
-        if (is_last) {
-            for (int t = Nu; t < Np; ++t)
-                for (int i = t; i < Np; ++i)
-                    Phi_.block(i * pp_, j * m_, pp_, m_) += CAkB[i - t];
-        }
+    {
+        auto pred = numerics::predictionHoldLast(sys_.A, sys_.B, sys_.C, Np, Nu);
+        F_   = std::move(pred.F);
+        Phi_ = std::move(pred.Phi);
     }
 
     // Build Q_blk and R_blk for cost

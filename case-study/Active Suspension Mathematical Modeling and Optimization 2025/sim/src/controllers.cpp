@@ -233,20 +233,37 @@ void LQGSuspCtrl::reset()
 // Numerical scaling: F_max = 2000 N, model output in meters.
 // ===========================================================================
 
-ctrl::StateSpace MPCSuspCtrl::buildBodySS(const PlantParams& p)
+// Prediction model: the full 4-state quarter car plus the measured road height z_r as a fifth,
+// held state (dz_r = 0), ZOH-discretized together. compute() is handed z_r every step, so the
+// MPC predicts the tyre force the road exerts instead of treating it as unmodelled. A
+// state-feedback MPC without that disturbance model is not offset-free: under a constant road
+// height it settles at a permanent z_s offset (redone 2026-12-16 after MPC-PHI; see README).
+ctrl::StateSpace MPCSuspCtrl::buildModel(const PlantParams& p)
 {
-    return makeBodySS(p);
+    MatrixXd Ac = MatrixXd::Zero(5, 5);
+    Ac << 0,             1,             0,                       0,             0,
+          -p.k_s/p.m_s,  -p.c_s/p.m_s,  p.k_s/p.m_s,             p.c_s/p.m_s,   0,
+          0,             0,             0,                       1,             0,
+          p.k_s/p.m_u,   p.c_s/p.m_u,   -(p.k_s + p.k_t)/p.m_u,  -p.c_s/p.m_u,  p.k_t/p.m_u,
+          0,             0,             0,                       0,             0;
+    MatrixXd Bc(5, 1); Bc << 0.0, 1.0/p.m_s, 0.0, -1.0/p.m_u, 0.0;
+    MatrixXd Cc = MatrixXd::Zero(1, 5); Cc(0, 0) = 1.0;
+    MatrixXd Dc(1, 1); Dc << 0.0;
+    ctrl::StateSpace ss_c(Ac, Bc, Cc, Dc, 0.0);
+    return ctrl::c2d(ss_c, p.Ts, ctrl::C2dMethod::ZOH);
 }
 
 MPCSuspCtrl::MPCSuspCtrl(const PlantParams& p)
 {
-    ctrl::StateSpace sys = buildBodySS(p);
+    ctrl::StateSpace sys = buildModel(p);
 
+    // Np = 60 (0.3 s) sits mid-way in the region where constant-road and bump scenarios both
+    // settle with no saturation for rho_u in [1e-7, 1e-5]; Np = 20 (0.1 s) is too short.
     ctrl::MPCParams mp;
-    mp.Np    = 20;
+    mp.Np    = 60;
     mp.Nc    = 5;
     mp.rho_y = 1.0;         // output (z_s) tracking weight [1/m^2 * scale]
-    mp.rho_u = 1e-7;        // input (F_act) move weight [1/N^2 * scale]
+    mp.rho_u = 1e-6;        // input (F_act) move weight [1/N^2 * scale]
     mp.uMin  = -p.F_max;
     mp.uMax  =  p.F_max;
     mp.duMin = -p.F_max;
@@ -256,13 +273,13 @@ MPCSuspCtrl::MPCSuspCtrl(const PlantParams& p)
     mpc_ = std::make_unique<ctrl::DiscreteMPC>(sys, mp);
 }
 
-double MPCSuspCtrl::compute(const Vector4d& state, double /*z_r*/)
+double MPCSuspCtrl::compute(const Vector4d& state, double z_r)
 {
-    VectorXd x2(2); x2 << state(0), state(1);  // [z_s, dz_s]
+    VectorXd x5(5); x5 << state, z_r;           // [z_s, dz_s, z_u, dz_u, z_r]
     VectorXd r(1);  r(0) = 0.0;
 
-    mpc_->setState(x2);
-    VectorXd u = mpc_->computeRef(x2, r);
+    mpc_->setState(x5);
+    VectorXd u = mpc_->computeRef(x5, r);
     return std::clamp(u(0), -F_ACT_MAX, F_ACT_MAX);
 }
 

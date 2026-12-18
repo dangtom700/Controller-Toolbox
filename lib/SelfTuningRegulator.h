@@ -35,7 +35,7 @@
  * @see Astrom & Wittenmark, "Adaptive Control", 2nd ed. (1995), Ch. 3 (minimum variance) and
  *      Ch. 7 (pole placement self-tuners).
  * @see RecursiveLeastSquares.h - the online ARX identifier this class wraps.
- * @see docs/superpowers/specs/2026-06-25-adaptive-identification-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-adaptive-identification-design.md
  *
  * @warning **Deadbeat (or near-deadbeat) `desired_poles`/minimum-variance targets are fragile
  * during the online-identification transient.** Both control laws divide by an identified

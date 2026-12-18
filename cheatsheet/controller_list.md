@@ -28,7 +28,7 @@
 ---
 
 ### 3. Model Predictive Control (MPC) Family
-- **Linear MPC** (Quadratic programming based) - **implemented: `DiscreteMPC`** (condensed QP, box constraints)
+- **Linear MPC** (Quadratic programming based) - **implemented: `DiscreteMPC`** (condensed QP, box constraints, optional reference preview)
 - **Dynamic Matrix Control (DMC)**
 - **Model Algorithmic Control (MAC)**
 - **Generalized Predictive Control (GPC)** - **implemented: `GeneralizedPredictiveController`** (CARIMA + RLS adaptive)

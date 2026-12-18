@@ -1,25 +1,10 @@
 #include "LFTSystem.h"
 #include "GapMetric.h"
+#include "Numerics.h"
 #include <cmath>
 #include <stdexcept>
 
 namespace ctrl {
-
-namespace {
-
-std::vector<double> logFreqGrid(double Ts, int N, double omega_min)
-{
-    if (N < 2) N = 2;
-    const double omega_max = 3.14159265358979323846 / Ts;
-    const double log_min   = std::log(omega_min);
-    const double log_max   = std::log(omega_max);
-    std::vector<double> grid(N);
-    for (int i = 0; i < N; ++i)
-        grid[i] = std::exp(log_min + (log_max - log_min) * i / (N - 1));
-    return grid;
-}
-
-} // namespace
 
 LFTSystem::LFTSystem(const StateSpace &M0, const UncertaintyStructure &struc,
                       const LFTChannelMap &map)
@@ -94,7 +79,7 @@ PeakMuResult LFTSystem::peakMu(int freq_points, double omega_min) const
 {
     if (freq_points < 2) freq_points = 2;
 
-    const auto grid    = logFreqGrid(M0_.Ts, freq_points, omega_min);
+    const auto grid    = numerics::logFreqGrid(M0_.Ts, freq_points, omega_min);
     const auto M_freq   = closedLoopFreqResponse(grid);
     const auto curve    = computeMu(M_freq, struc_, false);
 

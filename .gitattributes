@@ -1,1 +1,4 @@
 *.yml  text eol=lf
+# cmd.exe misparses LF-only batch files (chops leading chars, e.g. setlocal -> tlocal).
+*.bat text eol=crlf
+*.cmd text eol=crlf

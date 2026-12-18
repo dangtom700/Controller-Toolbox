@@ -244,7 +244,7 @@ protected:
 
 /**
  * @brief Particle filter variant selector (Phase 3 Roadmap Phase 2 EF3).
- * @see docs/superpowers/specs/2026-06-25-estimation-extensions-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-estimation-extensions-design.md
  */
 enum class PFVariant
 {

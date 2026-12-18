@@ -4,7 +4,7 @@ A discrete-time C++20 control library with PID, LQR, LQG, MPC, GPC, ADRC, SMC, H
 
 ~125 controller and estimation implementations, nine tuning families, frequency- and time-domain analysis, corrector-pattern composition (Cascade / Additive / Observer+SF / Supervisory), a lock-free parameter buffer for RT updates, flat-C code generation for step-based controllers, an analysis pipeline (Monte Carlo, fault injection, ANOVA, WCET, mu-analysis, HTML reports), and a hardware abstraction layer for simulation.
 
-Full pybind11 Python bindings expose every class to NumPy-aware Python scripts. 126 C++ and 149 Python example scripts cover every controller, tuning method, identification approach, corrector pattern, and algorithm extension. Twenty-two end-to-end physics case studies (twelve C++: boiler-turbine, tug boat, solar cooling, porous-plate humidification, active suspension 2-DOF, buck-boost converter, solar cooker, solar OTEC, hydraulic SMISMO, 6-DOF Stewart platform, bouyancy-driven airship, differential-drive robot tracking; ten Python-only: drill string, wind-wave platform, electro-hydraulic force servo, aerial firefighting bag drop, battery thermal management, surface ship manoeuvring, active suspension 40-state 6x6 EV, aircraft engine thermal management, PCM thermal energy storage, satellite launch vehicle) exercise the full controller stack on nonlinear plants, plus one MATLAB-native study (Boiler Control MATLAB) built on the R2026a toolboxes.
+Full pybind11 Python bindings expose every class to NumPy-aware Python scripts. 140+ C++ and 150+ Python example scripts cover every controller, tuning method, identification approach, corrector pattern, and algorithm extension. Twenty-two end-to-end physics case studies (twelve C++: boiler-turbine, tug boat, solar cooling, porous-plate humidification, active suspension 2-DOF, buck-boost converter, solar cooker, solar OTEC, hydraulic SMISMO, 6-DOF Stewart platform, bouyancy-driven airship, differential-drive robot tracking; ten Python-only: drill string, wind-wave platform, electro-hydraulic force servo, aerial firefighting bag drop, battery thermal management, surface ship manoeuvring, active suspension 40-state 6x6 EV, aircraft engine thermal management, PCM thermal energy storage, satellite launch vehicle) exercise the full controller stack on nonlinear plants, plus one MATLAB-native study (Boiler Control MATLAB) built on the R2026a toolboxes.
 
 Current status, verified counts, and open work: [docs/PROJECT_MASTER_STATE.md](docs/PROJECT_MASTER_STATE.md). Live case-study status: [docs/case_study_status.md](docs/case_study_status.md) (auto-generated).
 
@@ -83,7 +83,7 @@ for (int k = 0; k < 500; ++k) {
 | [docs/handoff.md](docs/handoff.md) | Onboarding tribal knowledge -- current, verified; read before trusting any status doc |
 | [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) | Full API reference, class-by-class breakdown, usage workflows |
 | [docs/deployment.md](docs/deployment.md) | Parameter constraints, RT/RTOS integration, troubleshooting recipes |
-| [docs/archived/test_update.md](docs/archived/test_update.md) | Test suite history, regression coverage, sign-convention notes |
+| [archive/docs/test_update.md](archive/docs/test_update.md) | Test suite history, regression coverage, sign-convention notes |
 | [docs/control_strategies_deep_dive.md](docs/control_strategies_deep_dive.md) | Taxonomy of strategy families, plant model interference, decision framework, proposed extensions |
 | [cheatsheet/](cheatsheet/) | Tuning methods, controller categories, system identification notes |
 | [case-study/](case-study/) | Twenty-two complete physics studies (12 C++ + 10 Python-only) + 1 MATLAB-native + 9 stubs -- see "Case Studies" below; auto-tracked status in [docs/case_study_status.md](docs/case_study_status.md) |
@@ -96,9 +96,9 @@ for (int k = 0; k < 500; ++k) {
 |-- lib/             # Library sources -> target: controller_toolbox (119 .h + 89 .cpp, ~125 modules)
 |-- lib/embedded/    # Header-only embedded subset (BasicPID, BasicSMC, DiscreteIntegrator, ...)
 |-- examples/        # 126 single-file C++ demos
-|-- examples/python/ # 149 Python companion scripts and binding demos
-|-- case-study/      # 21 complete physics studies (11 C++ + 10 Python-only)
-|                    #   + Boiler Control MATLAB (MATLAB-native) + 10 spec-only/placeholder stubs
+|-- examples/python/ # 150+ Python companion scripts and binding demos
+|-- case-study/      # 22 complete physics studies (12 C++ + 10 Python-only)
+|-- archive/         # Retired material (shipped plans, unstarted studies) - not built or run
 |-- tests/           # CTest-driven unit + integration tests (Catch2 v3)
 |-- bindings/        # pybind11 binding source files + smoke_test.py
 |-- ros2/            # ROS 2 package: ctrl_toolbox_ros2 (ControllerNode<T> lifecycle adapter)
@@ -155,32 +155,23 @@ links are auto-tracked in [docs/case_study_status.md](docs/case_study_status.md)
 | [Satellite Launch Vehicle Systems](case-study/Satellite%20Launch%20Vehicle%20Systems/) | Pitch-plane rigid-body SLV, aerodynamically unstable + time-varying | 12 | 5 -> 60 |
 | [Aircraft Engine Thermal Management](case-study/Aircraft%20Engine%20Thermal%20Management/) | 3-state FTMS intermediate circulation loop [TT, m1, m2], effectiveness-NTU heat exchangers, 60s lumped transport delay, RK4 Ts=0.5s | 12 | 5 -> 60 |
 
-**MATLAB-native study (run by hand, not by `run.py`):**
-
-| Study | Plant | Controllers | Scenarios x Runs |
-|---|---|---|---|
-| [Boiler Control MATLAB](case-study/Boiler%20Control%20MATLAB/) | Nonlinear Bell-Astrom boiler-turbine, MATLAB twin of the C++ study | 27 | 8 -> 216 |
-
-Built directly on the R2026a toolbox stack (`quadprog` MPC/GPC/NMPC, `mixsyn` H-infinity,
-`n4sid` subspace-ID LQG, EKF/UKF, gain scheduling) rather than on `lib/` -- see
-[MATLAB/HANDOFF.md](MATLAB/HANDOFF.md) Section 0 for the decision record. It is fully self-contained
-(its own `config/`, `matlab/`, `logs/`) and never writes into the C++ study's `logs/`. Run with
-`matlab -batch "addpath('case-study/Boiler Control MATLAB/matlab'); run_all()"`. It is tracked by
-hand: `tools/case_study_tracker.py` is scoped to the C++ and Python studies that `run.py` drives,
-and skips MATLAB-native studies by design.
+**MATLAB track (archived 2026-12-17):** the MATLAB-native twin of the boiler study (27
+controllers x 8 scenarios on the R2026a toolbox stack) and the `MATLAB/` package now live in
+[archive/case-study/Boiler Control MATLAB/](archive/case-study/Boiler%20Control%20MATLAB/) and
+[archive/MATLAB/](archive/MATLAB/HANDOFF.md). They are not maintained, but stay runnable by hand:
+`matlab -batch "addpath('archive/case-study/Boiler Control MATLAB/matlab'); run_all()"`.
 
 Controllers span the full stack: PID, LQR, LQG, MPC, GPC-RLS, SMC, ADRC, Fuzzy-PID,
 Smith Predictor, MRAC, H-infinity, TubeMPC, ScenarioMPC, NonlinearMPC, Feedback
 Linearisation, EKF-LQR, MHE-LQR, SubspaceID-LQG, L1Adaptive, ILC, NeuralPID,
 DynaMBRL, CEM-MPC, Koopman-MPC, ESN, CBF safety filtering, ASMC, and gain-scheduled
 (manual, LPV, and automated gap-metric) variants, depending on the plant.
-Several spec-only stubs (README/PDF only, no real `sim/` content) remain as outstanding
-work -- see [docs/case_study_status.md](docs/case_study_status.md) for the live list and
-`CLAUDE.md`'s "Spec-only / placeholder stubs" section for per-study notes. A few directories
-scaffolded by `tools/new_case_study.py` still contain only placeholder dynamics and a single
-`OpenLoop` controller; `tools/case_study_tracker.py` reports these as "Open placeholder"
-(distinct from "On-going", which means real plant+controller code) -- check the study's own
-`README.md` before treating any study as complete.
+Every tracked study is complete - see [docs/case_study_status.md](docs/case_study_status.md)
+for the live list. Studies that were never implemented (spec-only stubs and
+`tools/new_case_study.py` scaffolds with placeholder dynamics) were moved to
+[archive/case-study/](archive/case-study/) on 2026-12-17. A newly scaffolded study shows as
+"Open placeholder" in `tools/case_study_tracker.py` until it has real plant and controller
+code - check the study's own `README.md` before treating it as complete.
 
 ---
 
@@ -218,14 +209,7 @@ scaffolded by `tools/new_case_study.py` still contain only placeholder dynamics 
 
 ## Project Status
 
-**Baseline (Part 63 - 2026-06-18, UNVERIFIED until next clean `run.py`):**
-C++ case studies: Boiler 216/216 . Tug 72/72 . Solar 70/70 . Humidification 75/75 .
-ActiveSuspension 90/90 (18 ctrl) . BuckBoost 60/60 . SolarCooker 60/60 . SOTEC 60/60 . SMISMO 65/65 (13 ctrl) .
-Stewart 720/720 (12 ctrl x 60 sea-state configs).
-Python-only (Phase 7): DrillString 85/85 . WindWave 80/80 . EHFS 70/70 (14 ctrl) .
-Firefighting 60/60 . BTMS 60/60 . SurfaceShip 60/60 . EV6x6 90/90 (18 ctrl) .
-AircraftEngine 60/60 (12 ctrl).
-`bug_report.txt`: 0 blocks expected after a clean run.
+**Current status lives in [docs/PROJECT_MASTER_STATE.md](docs/PROJECT_MASTER_STATE.md)** (last verified `run.py`, pass counts, active vs frozen tracks). The entries below are a historical change log through Part 63 (later Parts: [docs/cumulative_bug_report.md](docs/cumulative_bug_report.md)); their counts are point-in-time.
 
 **Part 63 (2026-06-18) - Aircraft Engine Thermal Management promoted into the official roster:**
 - `case-study/Aircraft Engine Thermal Management/` was already fully implemented (12

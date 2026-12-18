@@ -180,7 +180,7 @@ Nominal performance (MSE/ITAE on one step response) is not evidence the loop wil
 - **Disc margins / classical margins** (`SystemAnalysis`): simultaneous gain/phase tolerance, Bode/Nyquist, stability.
 - **Fault & mismatch** (`MismatchDetector`, `FaultClassifier`, `ControllerMonitor`): detect model drift and actuator degradation online.
 
-Wire these as gate 8 of the pipeline; the analysis tools also emit HTML reports (`tools/generate_report.py`, ANOVA, WCET). Design plan: [`docs/robust_implementation_plan.md`](robust_implementation_plan.md).
+Wire these as gate 8 of the pipeline; the analysis tools also emit HTML reports (`tools/generate_report.py`, ANOVA, WCET). Design plan: [`archive/docs/robust_implementation_plan.md`](../archive/docs/robust_implementation_plan.md).
 
 ## 8. Composition and Architecture
 
@@ -227,7 +227,6 @@ Moving from math to hardware introduces effects that change the *effective* dyna
 - **Lock-free RT parameter updates** (`AtomicParamBuffer`): double-buffer so a non-RT thread can retune a controller a RT thread is running.
 - **HAL** (`lib/hal/`): `ISensor`/`IActuator`/`SimPlant`/`SafeSensor` for simulation and hardware-in-the-loop.
 - **ROS 2** (`ros2/ctrl_toolbox_ros2`): `ControllerNode<T>` lifecycle node wrapping any `ctrl::IController` - topics `~/setpoint`, `~/measurement`, `~/control_output`.
-- **Networked/distributed** (`NetworkChannel`): simulate a master/slave link (latency, jitter, loss, reorder) for server/PLC controller-fusion designs.
 
 Full parameter constraints, zero-allocation/RTOS guidance, and troubleshooting recipes: [`docs/deployment.md`](deployment.md).
 
@@ -451,7 +450,6 @@ Ship the controller (Ch. 10).
 | `AtomicParamBuffer` | Lock-free double-buffer for RT parameter updates from a non-RT thread | - |
 | `lib/hal/` (`HAL.h`) | `ISensor`/`IActuator`/`SimPlant`/`SafeSensor`/`StdTimer` - simulation + HIL | - |
 | `ros2/ctrl_toolbox_ros2` | `ControllerNode<T>` lifecycle node wrapping any `ctrl::IController` | ROS 2 Humble |
-| `NetworkChannel` | Simulated master/slave link (latency, jitter, loss, reorder) for server/PLC fusion designs | - |
 
 ---
 ---
@@ -527,7 +525,7 @@ This book is the reading path; these are the authoritative sources for each area
 | End-to-end design workflow | [`cheatsheet/control_design_pipeline.md`](../cheatsheet/control_design_pipeline.md) |
 | Tuning methods + per-controller knobs | [`cheatsheet/tuning_methods.md`](../cheatsheet/tuning_methods.md), [`cheatsheet/controller-tuning-reference.md`](../cheatsheet/controller-tuning-reference.md) |
 | System identification | [`cheatsheet/system_identification.md`](../cheatsheet/system_identification.md), [`cheatsheet/advanced_model_estimation.md`](../cheatsheet/advanced_model_estimation.md) |
-| Robustness analysis plan | [`docs/robust_implementation_plan.md`](robust_implementation_plan.md) |
+| Robustness analysis plan | [`archive/docs/robust_implementation_plan.md`](../archive/docs/robust_implementation_plan.md) |
 | Deployment / RT / RTOS / embedded | [`docs/deployment.md`](deployment.md), [`cheatsheet/embedded_and_realtime.md`](../cheatsheet/embedded_and_realtime.md) |
 | Case-study status (auto-generated) | [`docs/case_study_status.md`](case_study_status.md) |
 | Adding a controller / study; sign conventions | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |

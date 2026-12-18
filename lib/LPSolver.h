@@ -35,7 +35,7 @@
  * **Not an extension of GradientProjectionQP.** That solver's only constraint handling is
  * box-clamping (`cwiseMax(lb).cwiseMin(ub)`) inside a first-order FISTA iteration -- it has no
  * general-inequality machinery and does not produce exact LP vertices. This is a from-scratch
- * two-phase simplex; see `docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md` for the
+ * two-phase simplex; see `archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md` for the
  * pre-implementation audit that corrected the roadmap's original "extends GradientProjectionQP"
  * claim.
  *

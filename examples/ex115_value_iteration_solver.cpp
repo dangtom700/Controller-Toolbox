@@ -7,7 +7,7 @@
  * linearizing controller - demonstrating a globally optimal policy on a low-dimensional (n=2)
  * nonlinear system. Pendulum parameters (ml2=1.0, mgl=9.8) match examples/ex98_passivity_based.cpp.
  *
- * @see docs/superpowers/specs/2026-06-26-value-iteration-solver-design.md
+ * @see archive/docs/superpowers/specs/2026-06-26-value-iteration-solver-design.md
  */
 
 #include "ControllerToolbox.h"

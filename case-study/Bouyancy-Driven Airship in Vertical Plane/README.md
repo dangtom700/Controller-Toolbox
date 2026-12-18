@@ -1,5 +1,7 @@
 # Bouyancy-Driven Airship in Vertical Plane
 
+> **Note (2026-12-16):** `HANDOFF_PROMPT.md`, cited below, was a local planning file that is gitignored by design (`.gitignore`: `case-study/**/HANDOFF_PROMPT.md`) and is no longer present on the working machine. Treat this README as the surviving record; re-derive anything else from the source paper.
+
 ## Reference
 
 Xiaotao Wu, Claude H. Moog, Luis Alejandro Marquez-Martinez, Yueming Hu (2013). "Full model

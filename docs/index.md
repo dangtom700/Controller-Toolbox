@@ -12,7 +12,8 @@ source of truth.
 |---|---|
 | [README.md](../README.md) | Quick start, minimal example, repo layout, controller inventory |
 | `.\setup.ps1` (Windows) / `./setup.sh` (Linux/macOS) | One-time toolchain + conda env + bindings bootstrap |
-| [docs/handoff.md](handoff.md) | Onboarding tribal knowledge - current, verified, kept in sync. Read this before trusting any "status" doc below |
+| [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md) | **Live project status** - the single dashboard: active vs frozen tracks, last verified `run.py`, counts, open items. Start here |
+| [docs/handoff.md](handoff.md) | Onboarding tribal knowledge - cross-cutting caveats, sign conventions, per-study gotchas |
 
 ## Using the library
 
@@ -37,7 +38,7 @@ source of truth.
 
 | Doc | What it's for |
 |---|---|
-| [case-study/](../case-study/) | The 18 end-to-end physics studies - start with the study's own `README.md` |
+| [case-study/](../case-study/) | The end-to-end physics studies (live count and status: `case_study_status.md` below) - start with the study's own `README.md` |
 | [docs/case_study_status.md](case_study_status.md) | Auto-generated per-study status (regenerate via `tools/case_study_tracker.py`; never hand-edit) |
 | [docs/case_study_copilot_reference.md](case_study_copilot_reference.md) | Condensed public-API map for scaffolding a new study |
 
@@ -60,21 +61,29 @@ source of truth.
 |---|---|
 | [docs/algorithm_backlog.md](algorithm_backlog.md) | Candidate algorithm list for future phases, deduped against current `lib/` contents |
 | [docs/ALGORITHM_ROADMAP_PHASE3.md](ALGORITHM_ROADMAP_PHASE3.md) | Phase-3 roadmap - 32 designs sequencing every open `algorithm_backlog.md` item by value/ROI into 5 phases |
-| [docs/superpowers/specs/](superpowers/specs/) | Approved design specs awaiting or under implementation |
-| [docs/fusion_opportunity_backlog.md](fusion_opportunity_backlog.md) | Ranked backlog of feasible controller fusions from existing `lib/` parts; **Tier B complete and A2 built** - A1/A2/B1/B2/B3/B4 shipped (`ex135`-`ex140`), only A3 remains (and it overlaps roadmap `DT3`). Includes assessed-and-rejected ideas, 15 demo-design pitfalls found building `ex131`-`ex140`, and recorded defects/limits in `clusterByGap`, `L1AdaptiveController` nesting, `LyapunovRobustness`, and the fixed `p`/`R` of `UnscentedKalmanFilter` |
-| [docs/server_plc_fusion_plan.md](server_plc_fusion_plan.md) | Server/PLC master-slave controller fusions - `NetworkChannel` + `ex131`-`ex135`, all passing and bound into Python; only Stage 4 (full `run.py` pass) open |
+| `docs/superpowers/specs/` | Where a new design spec goes before implementation (none open now; every shipped spec and plan is in [archive/docs/superpowers/](../archive/docs/superpowers/)) |
+
+## Frozen tracks (no further work - owner decision 2026-12-16; archived 2026-12-17)
+
+Code, data and plans are all in `archive/` - not built or run; reference only.
+
+| Doc | What it's for |
+|---|---|
+| [archive/docs/server_plc_fusion_plan.md](../archive/docs/server_plc_fusion_plan.md) | Server/PLC master-slave fusions - `archive/lib/NetworkChannel.h` + `archive/examples/ex131`-`ex135`, `ex140`; all stages done |
+| [archive/docs/fusion_opportunity_backlog.md](../archive/docs/fusion_opportunity_backlog.md) | Controller-fusion backlog - `ex135`-`ex140` built, A3 dropped (networked control lives on as roadmap `DT3`). Keeps the 15 demo-design pitfalls and the recorded `clusterByGap` / `L1AdaptiveController` / `LyapunovRobustness` / UKF limits |
+| [archive/MATLAB/HANDOFF.md](../archive/MATLAB/HANDOFF.md) | MATLAB track, **archived 2026-12-17** - `archive/case-study/Boiler Control MATLAB/` (27 controllers x 8 scenarios, still runnable by hand via `run_all.m`); second MATLAB study (MTL-2) dropped |
 
 ## Historical / internal records
 
 These describe a point-in-time snapshot or a now-closed-out plan, not current state. If a
-historical doc disagrees with [docs/handoff.md](handoff.md), `docs/case_study_status.md`,
+historical doc disagrees with [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md), `docs/case_study_status.md`,
 or the source itself, trust the latter.
 
 | Doc | What it's for |
 |---|---|
-| [docs/PROJECT_MASTER_STATE.md](PROJECT_MASTER_STATE.md) | Project state snapshot - flagged stale in its own header; see `handoff.md` instead |
-| [docs/ALGORITHM_ROADMAP_PHASE2.md](ALGORITHM_ROADMAP_PHASE2.md) | Phase-2 roadmap - 12/13 items shipped; kept as original design rationale |
-| [docs/robust_implementation_plan.md](robust_implementation_plan.md) | Robustness-analysis implementation plan - all 5 phases complete |
+| [archive/docs/ALGORITHM_ROADMAP_PHASE2.md](../archive/docs/ALGORITHM_ROADMAP_PHASE2.md) | Phase-2 roadmap - 12/13 items shipped, D2 (Digital Twin Lite) dropped 2026-12-16; kept as original design rationale |
+| [archive/docs/robust_implementation_plan.md](../archive/docs/robust_implementation_plan.md) | Robustness-analysis implementation plan - all 5 phases complete |
+| [archive/docs/scope_triage_report.md](../archive/docs/scope_triage_report.md) | 2026-06-26 scope triage - superseded by the status page; its Rejected/Deferred registries remain the rationale record |
 | [docs/cumulative_bug_report.md](cumulative_bug_report.md) | Long-form, Part-numbered change/bug history (Part 51+) |
-| [docs/compact_bug_report_parts_1-25.md](compact_bug_report_parts_1-25.md) / [26-50.md](compact_bug_report_parts_26-50.md) | Condensed history for earlier parts |
-| [docs/archived/](../docs/archived/) | Superseded docs kept for reference (`test_update.md`, `audit_report.md`, `roadmap_deployment_frontend.md`) |
+| [archive/docs/compact_bug_report_parts_1-25.md](../archive/docs/compact_bug_report_parts_1-25.md) / [26-50.md](../archive/docs/compact_bug_report_parts_26-50.md) | Condensed history for earlier parts |
+| [archive/](../archive/README.md) | Everything retired: the rows above marked `archive/`, the old `docs/archived/` files (`test_update.md`, `audit_report.md`, `roadmap_deployment_frontend.md`) and shipped specs/plans. Not built, run or maintained |

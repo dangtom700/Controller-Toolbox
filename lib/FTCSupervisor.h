@@ -15,7 +15,7 @@
  * which single ControllerStack entry is `active` via ControllerStack::setActive(), reusing its
  * existing Supervisory-mode bumpless transfer wholesale - no ControllerStack changes needed.
  *
- * @see docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md
  */
 
 namespace ctrl

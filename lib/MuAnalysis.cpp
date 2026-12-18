@@ -1,6 +1,7 @@
 #include "MuAnalysis.h"
 #include "SystemAnalysis.h"
 #include "GapMetric.h"
+#include "Numerics.h"
 #include <Eigen/SVD>
 #include <stdexcept>
 #include <cmath>
@@ -219,17 +220,6 @@ MuBound computeMuOneFreq(const Eigen::MatrixXcd& M, const UncertaintyStructure& 
     return result;
 }
 
-std::vector<double> logFreqGrid(double Ts, int N, double omega_min)
-{
-    const double omega_max = 3.14159265358979323846 / Ts;
-    const double log_min   = std::log(omega_min);
-    const double log_max   = std::log(omega_max);
-    std::vector<double> grid(N);
-    for (int i = 0; i < N; ++i)
-        grid[i] = std::exp(log_min + (log_max - log_min) * i / (N - 1));
-    return grid;
-}
-
 } // anonymous namespace
 
 std::vector<MuBound> computeMu(const std::vector<Eigen::MatrixXcd>& M_freq,
@@ -250,7 +240,7 @@ PeakMuResult peakMu(const StateSpace& G, const StateSpace& K,
     if (freq_points < 2) freq_points = 2;
 
     const GangOfFour g4   = SystemAnalysis::gangOfFour(G, K);
-    const auto       grid = logFreqGrid(G.Ts, freq_points, omega_min);
+    const auto       grid = numerics::logFreqGrid(G.Ts, freq_points, omega_min);
     const auto       T_resp = freqResponseGrid(g4.T, grid);
 
     std::vector<Eigen::MatrixXcd> M_freq;

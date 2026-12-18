@@ -156,7 +156,7 @@ enum class SubspaceMethod
  * requires inverting an (i*p)x(i*p) matrix whose true rank is only n_order (<< i*p whenever
  * i_horizon > n_order, the normal operating regime), which is numerically ill-conditioned
  * even with ridge regularization (verified in prototyping -- see
- * docs/superpowers/specs/2026-06-25-subspace-id-variants-design.md).
+ * archive/docs/superpowers/specs/2026-06-25-subspace-id-variants-design.md).
  *
  * Verified via a 40-trial Monte Carlo on a synthetic mismatched-output-noise system: CVA
  * reliably outperforms N4SID (~85% win rate) when output channels have very different noise

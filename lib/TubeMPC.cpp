@@ -1,4 +1,5 @@
 #include "TubeMPC.h"
+#include "Numerics.h"
 #include <stdexcept>
 #include <cmath>
 #include <algorithm>
@@ -126,55 +127,10 @@ void TubeMPC::buildCondensedMatrices()
     const int Np = p_.Np;
     const int Nu = p_.Nu;
 
-    F_.resize(Np * pp_, n_);
-    Phi_.resize(Np * pp_, Nu * m_);
-    Phi_.setZero();
-
-    // Precompute A^k * B for k=0..Np-1
-    Eigen::MatrixXd Ak(n_, n_);
-    Ak.setIdentity();
-    std::vector<Eigen::MatrixXd> CB_list(Np); // CB_list[k] = C * A^k * B
-
-    for (int k = 0; k < Np; ++k) {
-        CB_list[k] = sys_.C * Ak * sys_.B;  // pp x m
-        Ak = sys_.A * Ak;                    // A^(k+1)
-    }
-
-    // F: row block i (0-based) = C * A^(i+1) * x0  (i=0..Np-1)
-    Eigen::MatrixXd Aipow(n_, n_);
-    Aipow = sys_.A;
-    for (int i = 0; i < Np; ++i) {
-        F_.block(i * pp_, 0, pp_, n_) = sys_.C * Aipow;
-        Aipow = sys_.A * Aipow; // A^(i+2) for next iteration
-    }
-
-    // Phi: column block j (0-based) covers input at time j (or hold-last at j=Nu-1)
-    // Phi[i, j] for i >= j: CB_list[i-j-1] (since C*A^(i-j-1)*B)
-    for (int j = 0; j < Nu; ++j) {
-        const bool is_last = (j == Nu - 1);
-        for (int i = j; i < Np; ++i) {
-            // At step i, input at step j contributes C*A^(i-j-1)*B
-            // For hold-last at j=Nu-1, accumulate from j onward
-            // CB_list[k] = C * A^k * B
-            // Phi[row i, col j] = C * A^(i-j) * B  for j <= i  (0-based block indices)
-            Phi_.block(i * pp_, j * m_, pp_, m_) += CB_list[i - j];
-
-            if (is_last && i < Np - 1) {
-                // For hold-last: input v[Nu-1] is repeated at steps Nu, Nu+1, ..., Np-1.
-                // The accumulated contribution is already handled via the loop below.
-                // Nothing extra here - the hold-last accumulation is done in the inner loop.
-            }
-        }
-
-        // For hold-last at j = Nu-1: add contributions for t = Nu, ..., Np-1
-        // where v[t] = v[Nu-1]  (held), and these affect rows i >= t.
-        if (is_last) {
-            for (int t = Nu; t < Np; ++t) { // extra held steps
-                for (int i = t; i < Np; ++i) {
-                    Phi_.block(i * pp_, j * m_, pp_, m_) += CB_list[i - t];
-                }
-            }
-        }
+    {
+        auto pred = numerics::predictionHoldLast(sys_.A, sys_.B, sys_.C, Np, Nu);
+        F_   = std::move(pred.F);
+        Phi_ = std::move(pred.Phi);
     }
 
     // Build cost matrices

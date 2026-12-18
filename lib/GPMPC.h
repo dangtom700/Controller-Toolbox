@@ -19,7 +19,7 @@
  *
  * @see NonlinearMPC for the base RTI-MPC this inherits.
  * @see GPResidualModel for the GP residual/uncertainty model consumed here.
- * @see docs/superpowers/specs/2026-06-25-gp-mpc-design.md
+ * @see archive/docs/superpowers/specs/2026-06-25-gp-mpc-design.md
  */
 
 namespace ctrl {

@@ -9,7 +9,7 @@
  *
  * Known vertex optimum: (x1, x2) = (1.6, 1.2), objective = 2.8 (i.e. c'x = -2.8).
  *
- * @see docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md
+ * @see archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md
  */
 
 #include "ControllerToolbox.h"

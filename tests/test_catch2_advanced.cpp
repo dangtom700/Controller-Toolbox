@@ -22,6 +22,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include "ControllerToolbox.h"
+#include "Numerics.h"   // internal helpers (lean-lib step 2 guard tests)
 #include "IterativeLearningControl.h"
 #include "SINDy.h"
 #include "KoopmanEDMD.h"
@@ -37,9 +38,7 @@
 #include "DynaController.h"
 #include "ScenarioMPC.h"
 #include "BayesianOptimizer.h"
-#include "GeneticAlgorithm.h"
-#include "ParticleSwarmOptimizer.h"
-#include "DifferentialEvolution.h"
+#include "Optimizers.h"
 #include "ControllerRegistry.h"
 #include "ControllerMonitor.h"
 #include "HybridModel.h"
@@ -150,6 +149,38 @@ TEST_CASE("GradientProjectionQP respects active box constraint", "[qp]")
     REQUIRE_THAT(x(0), WithinAbs(-1.0, 1e-8));
 }
 
+TEST_CASE("GradientProjectionQP converges on an ill-conditioned incremental-MPC QP", "[qp]")
+{
+    // The step-response Phi of the incremental MPC model (MPC-PHI) makes H = Phi'Phi + rho_u*I
+    // badly conditioned (cond ~ 337 here, vs ~ 8 for the old pulse Phi). Plain FISTA needed
+    // ~2300 iterations on this first-step QP of bindings/smoke_test.py; with adaptive restart
+    // it needs a few hundred. Same plant: x' = [[0,1],[-1,-1.5]]x + [0;1]u, Ts = 0.1.
+    Eigen::MatrixXd Ac(2, 2), Bc(2, 1), Cc(1, 2), Dc(1, 1);
+    Ac << 0.0, 1.0, -1.0, -1.5; Bc << 0.0, 1.0; Cc << 1.0, 0.0; Dc << 0.0;
+    const ctrl::StateSpace s = ctrl::c2d(ctrl::StateSpace(Ac, Bc, Cc, Dc, 0.0), 0.1,
+                                         ctrl::C2dMethod::ZOH);
+    const int Np = 15, Nc = 4;
+    const auto pred = ctrl::numerics::predictionDeltaU(s.A, s.B, s.C, Np, Nc);
+    const Eigen::MatrixXd H = pred.Phi.transpose() * pred.Phi
+                            + 0.01 * Eigen::MatrixXd::Identity(Nc, Nc);
+    const Eigen::VectorXd g = -pred.Phi.transpose() * Eigen::VectorXd::Ones(Np); // x0 = 0, r = 1
+    Eigen::VectorXd lb(Nc), ub(Nc);
+    lb << -5.0, -10.0, -15.0, -20.0;   // DiscreteMPC's rolling box for u in [-5, 5]
+    ub <<  5.0,  10.0,  15.0,  20.0;
+
+    Eigen::LDLT<Eigen::MatrixXd> ldlt(H);
+    const double L = H.selfadjointView<Eigen::Upper>().eigenvalues().maxCoeff();
+    Eigen::VectorXd x(Nc), tmp1(Nc), tmp2(Nc), y_fista(Nc);
+    const auto res = ctrl::solveGradientProjectionQP(H, g, lb, ub, ldlt, L, 500, 1e-8,
+                                                     x, tmp1, tmp2, y_fista);
+    REQUIRE(res.converged);
+    // Reference optimum (plain FISTA run to convergence, 2286 iterations).
+    REQUIRE_THAT(x(0), WithinAbs( 5.00000, 1e-5));
+    REQUIRE_THAT(x(1), WithinAbs( 3.37961, 1e-4));
+    REQUIRE_THAT(x(2), WithinAbs(-2.13882, 1e-4));
+    REQUIRE_THAT(x(3), WithinAbs(-5.47636, 1e-4));
+}
+
 // -----------------------------------------------------------------------------
 // DiscreteMPC - closed-loop step tracking
 // -----------------------------------------------------------------------------
@@ -200,6 +231,96 @@ TEST_CASE("DiscreteMPC lastQPConverged is true for a well-conditioned problem", 
 
     REQUIRE(mpc.lastQPConverged());
     REQUIRE(mpc.lastQPIters() > 0);
+}
+
+// -----------------------------------------------------------------------------
+// DiscreteMPC reference preview - computeRefPreview()
+// -----------------------------------------------------------------------------
+
+// y[k+1] = 0.8 y[k] + 0.2 u[k]: settles in ~20 steps, so a 10-step horizon sees it.
+static ctrl::StateSpace makeFirstOrderLag()
+{
+    Eigen::MatrixXd A(1, 1), B(1, 1), C(1, 1), D(1, 1);
+    A << 0.8; B << 0.2; C << 1.0; D << 0.0;
+    return ctrl::StateSpace(A, B, C, D, 0.1);
+}
+
+static ctrl::MPCParams previewTestParams()
+{
+    ctrl::MPCParams p;
+    p.Np = 10; p.Nc = 3; p.rho_y = 1.0; p.rho_u = 0.1;
+    p.uMin = -2.0; p.uMax = 2.0; p.duMin = -1.0; p.duMax = 1.0;
+    return p;
+}
+
+TEST_CASE("DiscreteMPC computeRefPreview with a constant preview matches computeRef", "[mpc][preview]")
+{
+    const auto plant = makeFirstOrderLag();
+    const auto p     = previewTestParams();
+    ctrl::DiscreteMPC mpc_ref(plant, p), mpc_full(plant, p), mpc_one(plant, p);
+
+    Eigen::VectorXd x_ref = Eigen::VectorXd::Zero(1), x_full = x_ref, x_one = x_ref;
+    for (int k = 0; k < 40; ++k)
+    {
+        const double r_k = (k < 10) ? 0.0 : 1.0;
+        Eigen::VectorXd r(1);              r << r_k;
+        Eigen::MatrixXd full(p.Np, 1);     full.setConstant(r_k);   // every horizon row = r[k]
+        Eigen::MatrixXd one(1, 1);         one << r_k;              // one row, held to Np
+
+        const Eigen::VectorXd u_ref  = mpc_ref.computeRef(x_ref, r);
+        const Eigen::VectorXd u_full = mpc_full.computeRefPreview(x_full, full);
+        const Eigen::VectorXd u_one  = mpc_one.computeRefPreview(x_one, one);
+        INFO("k = " << k);
+        REQUIRE(u_full(0) == u_ref(0));    // bit-identical: same stacked reference
+        REQUIRE(u_one(0)  == u_ref(0));
+
+        ctrl::ssStep(plant, x_ref,  u_ref);
+        ctrl::ssStep(plant, x_full, u_full);
+        ctrl::ssStep(plant, x_one,  u_one);
+    }
+}
+
+TEST_CASE("DiscreteMPC computeRefPreview anticipates a scheduled reference step", "[mpc][preview]")
+{
+    const auto plant  = makeFirstOrderLag();
+    const auto p      = previewTestParams();
+    const int  k_step = 20;
+    auto r_at = [&](int k) { return (k < k_step) ? 0.0 : 1.0; };
+
+    ctrl::DiscreteMPC mpc_plain(plant, p), mpc_prev(plant, p);
+    Eigen::VectorXd x_plain = Eigen::VectorXd::Zero(1), x_prev = x_plain;
+    double ise_plain = 0.0, ise_prev = 0.0, u_plain_early = 0.0, u_prev_early = 0.0;
+
+    for (int k = 0; k < 60; ++k)
+    {
+        ise_plain += std::pow(r_at(k) - x_plain(0), 2);
+        ise_prev  += std::pow(r_at(k) - x_prev(0),  2);
+
+        Eigen::VectorXd r(1); r << r_at(k);
+        Eigen::MatrixXd preview(p.Np, 1);
+        for (int i = 0; i < p.Np; ++i) preview(i, 0) = r_at(k + 1 + i);   // row i = r[k+1+i]
+
+        const Eigen::VectorXd u_plain = mpc_plain.computeRef(x_plain, r);
+        const Eigen::VectorXd u_prev  = mpc_prev.computeRefPreview(x_prev, preview);
+        if (k == k_step - 3) { u_plain_early = u_plain(0); u_prev_early = u_prev(0); }
+
+        ctrl::ssStep(plant, x_plain, u_plain);
+        ctrl::ssStep(plant, x_prev,  u_prev);
+    }
+
+    INFO("u[k_step-3]: plain " << u_plain_early << "  preview " << u_prev_early
+         << "   ISE: plain " << ise_plain << "  preview " << ise_prev);
+    REQUIRE(u_plain_early == 0.0);     // without preview nothing is known before the step
+    REQUIRE(u_prev_early > 0.01);      // with preview the MPC starts moving early
+    REQUIRE(ise_prev < ise_plain);     // and lowers its own tracking objective
+}
+
+TEST_CASE("DiscreteMPC computeRefPreview rejects a preview with the wrong shape", "[mpc][preview]")
+{
+    ctrl::DiscreteMPC mpc(makeFirstOrderLag(), previewTestParams());
+    const Eigen::VectorXd x = Eigen::VectorXd::Zero(1);
+    REQUIRE_THROWS_AS(mpc.computeRefPreview(x, Eigen::MatrixXd::Zero(5, 2)), std::invalid_argument);
+    REQUIRE_THROWS_AS(mpc.computeRefPreview(x, Eigen::MatrixXd::Zero(0, 1)), std::invalid_argument);
 }
 
 // -----------------------------------------------------------------------------
@@ -11333,301 +11454,165 @@ TEST_CASE("Fusion controllers self-register in the feature registry", "[registry
     REQUIRE(ctrl::ControllerRegistry::has("two_dof_controller"));
     REQUIRE(ctrl::ControllerRegistry::has("learning_feedforward"));
     REQUIRE(ctrl::ControllerRegistry::has("fuzzy_smc"));
-    REQUIRE(ctrl::ControllerRegistry::has("network_channel"));
 }
 
-// ============================================================================
-// NetworkChannel - simulated master/slave link (docs/server_plc_fusion_plan.md)
-// ============================================================================
+// =============================================================================
+// numerics::predictionDeltaU / predictionHoldLast - oracle tests (lean-lib step 2)
+// Checked against direct simulation of x+ = A x + B u, y = C x on a non-symmetric
+// 2-state / 2-input / 2-output plant, independent of the code these helpers replaced.
+// =============================================================================
 
 namespace {
-
-/// Drive a channel over `n` ticks of `Ts`, sending the tick index as the payload.
-/// Returns the sequence of (t, value) pairs actually delivered.
-std::vector<std::pair<double, double>>
-driveChannel(ctrl::NetworkChannel<double> &ch, int n, double Ts)
+struct PredPlant { Eigen::MatrixXd A, B, C; Eigen::VectorXd x0; };
+PredPlant makePredPlant()
 {
-    std::vector<std::pair<double, double>> trace;
-    double rx = 0.0;
-    for (int k = 0; k < n; ++k) {
-        const double t = k * Ts;
-        ch.send(static_cast<double>(k), t);
-        if (ch.tryReceive(rx, t)) trace.emplace_back(t, rx);
+    PredPlant s;
+    s.A.resize(2, 2); s.A << 0.9, 0.2, -0.1, 0.8;
+    s.B.resize(2, 2); s.B << 0.5, -0.3, 1.0, 0.4;
+    s.C.resize(2, 2); s.C << 1.0, 0.3, -0.2, 0.7;
+    s.x0.resize(2);   s.x0 << 0.7, -0.4;
+    return s;
+}
+} // namespace
+
+TEST_CASE("predictionDeltaU matches direct simulation of cumulative input increments",
+          "[numerics][mpc_prediction]")
+{
+    // Incremental form documented by DiscreteMPC and LPMPC: u_t = u_prev + sum_{j<=min(t,Nc-1)} dU_j
+    // (each move persists; after Nc the input is held). Regression for MPC-PHI, where Phi held
+    // one-step pulse responses C*A^(i-j)*B instead of step responses.
+    const auto s = makePredPlant();
+    const int Np = 7, Nc = 3, m = 2, p = 2;
+    const auto P = ctrl::numerics::predictionDeltaU(s.A, s.B, s.C, Np, Nc);
+    REQUIRE(P.F.rows() == Np * p);  REQUIRE(P.F.cols() == 2);
+    REQUIRE(P.Phi.rows() == Np * p); REQUIRE(P.Phi.cols() == Nc * m);
+    REQUIRE(P.Gu.rows() == Np * p);  REQUIRE(P.Gu.cols() == m);
+
+    Eigen::VectorXd u_prev(m); u_prev << 0.25, -0.1;
+    Eigen::VectorXd dU(Nc * m); dU << 0.3, 0.1, -0.5, 0.2, 0.2, -0.4;
+    const Eigen::VectorXd Yhat = P.F * s.x0 + P.Gu * u_prev + P.Phi * dU;
+
+    Eigen::VectorXd x = s.x0;
+    for (int t = 0; t < Np; ++t) {
+        Eigen::VectorXd u = u_prev;
+        for (int j = 0; j <= std::min(t, Nc - 1); ++j) u += dU.segment(j * m, m);
+        x = s.A * x + s.B * u;
+        const Eigen::VectorXd y = s.C * x;
+        for (int r = 0; r < p; ++r)
+            REQUIRE_THAT(Yhat(t * p + r), WithinAbs(y(r), 1e-12));
     }
-    return trace;
 }
 
-}  // namespace
-
-TEST_CASE("NetworkChannel: identical seeds give identical delivery traces", "[network]")
+TEST_CASE("DiscreteMPC first move matches the incremental model's least-squares optimum",
+          "[mpc][mpc_prediction]")
 {
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.02; p.jitter_sigma = 0.008; p.loss_prob = 0.15; p.seed = 1234u;
+    // x+ = 0.9x + 0.1u, y = x (DC gain 1). Nc = 1, no move penalty, unit step from rest:
+    // the single move dU persists, y_i = S_i*dU with S_i = 1 - 0.9^(i+1), so the optimum is
+    // dU = sum(S_i)/sum(S_i^2) ~= 1.13 for Np = 50. Pulse semantics (MPC-PHI) gave ~19.
+    Eigen::MatrixXd A(1, 1), B(1, 1), C(1, 1), D(1, 1);
+    A << 0.9; B << 0.1; C << 1.0; D << 0.0;
+    ctrl::StateSpace plant(A, B, C, D, 0.1);
+    ctrl::MPCParams p;
+    p.Np = 50; p.Nc = 1; p.rho_y = 1.0; p.rho_u = 1e-9;
+    p.uMin = -100.0; p.uMax = 100.0; p.duMin = -100.0; p.duMax = 100.0;
+    ctrl::DiscreteMPC mpc(plant, p);
 
-    ctrl::NetworkChannel<double> a(p), b(p);
-    const auto ta = driveChannel(a, 200, 0.01);
-    const auto tb = driveChannel(b, 200, 0.01);
+    double num = 0.0, den = 0.0, Si = 0.0, ak = 1.0;
+    for (int i = 0; i < p.Np; ++i) { ak *= 0.9; Si = 1.0 - ak; num += Si; den += Si * Si; }
 
-    REQUIRE(ta.size() == tb.size());
-    REQUIRE(!ta.empty());
-    for (size_t i = 0; i < ta.size(); ++i) {
-        REQUIRE_THAT(ta[i].first,  WithinAbs(tb[i].first,  1e-12));
-        REQUIRE_THAT(ta[i].second, WithinAbs(tb[i].second, 1e-12));
-    }
-    REQUIRE(a.delivered() == b.delivered());
-    REQUIRE(a.dropped()   == b.dropped());
-
-    // A different seed must actually change something, or the RNG is not being used.
-    ctrl::NetworkChannelParams q = p;
-    q.seed = 99u;
-    ctrl::NetworkChannel<double> c(q);
-    const auto tc = driveChannel(c, 200, 0.01);
-    REQUIRE(tc.size() != ta.size());   // 15% loss over 200 packets: collision is implausible
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(1), r(1);
+    r << 1.0;
+    mpc.setState(x);
+    const Eigen::VectorXd u = mpc.computeRef(x, r);
+    REQUIRE(mpc.lastQPConverged());
+    REQUIRE_THAT(u(0), WithinAbs(num / den, 1e-4));
 }
 
-TEST_CASE("NetworkChannel: zero jitter reproduces the mean latency exactly", "[network]")
+TEST_CASE("DiscreteMPC default QP budget converges on the smoke-test plant",
+          "[mpc][mpc_prediction]")
 {
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.05; p.jitter_sigma = 0.0; p.loss_prob = 0.0;
+    // bindings/smoke_test.py section 8: the incremental Hessian (cond ~ 337) needs ~243
+    // restarted-FISTA iterations, so the default qpMaxIter must leave headroom above that.
+    Eigen::MatrixXd Ac(2, 2), Bc(2, 1), Cc(1, 2), Dc(1, 1);
+    Ac << 0.0, 1.0, -1.0, -1.5; Bc << 0.0, 1.0; Cc << 1.0, 0.0; Dc << 0.0;
+    const ctrl::StateSpace plant = ctrl::c2d(ctrl::StateSpace(Ac, Bc, Cc, Dc, 0.0), 0.1,
+                                             ctrl::C2dMethod::ZOH);
+    ctrl::MPCParams p;                       // qpMaxIter / qpTol left at their defaults
+    p.Np = 15; p.Nc = 4; p.rho_y = 1.0; p.rho_u = 0.01; p.uMin = -5.0; p.uMax = 5.0;
+    ctrl::DiscreteMPC mpc(plant, p);
 
-    ctrl::NetworkChannel<double> ch(p);
-    double rx = 0.0;
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(2), r(1);
+    r << 1.0;
+    const Eigen::VectorXd u = mpc.computeRef(x, r);
+    REQUIRE(mpc.lastQPConverged());
+    REQUIRE(mpc.isHealthy());
+    REQUIRE_THAT(u(0), WithinAbs(5.0, 1e-6));
+}
+
+TEST_CASE("LPMPC first move reflects persistent increments", "[lp_mpc][mpc_prediction]")
+{
+    // Same plant as above, L1 tracking cost, no move penalty. With persistent moves the
+    // optimum sits near 1/S_median ~= 1.07; pulse semantics (MPC-PHI) drove it to the bound.
+    Eigen::MatrixXd A(1, 1), B(1, 1), C(1, 1), D(1, 1);
+    A << 0.9; B << 0.1; C << 1.0; D << 0.0;
+    ctrl::StateSpace plant(A, B, C, D, 0.1);
+    ctrl::LPMPCParams p;
+    p.Np = 50; p.Nc = 1; p.rho_y = 1.0; p.rho_u = 0.0;
+    p.uMin = -100.0; p.uMax = 100.0; p.duMin = -50.0; p.duMax = 50.0;
+    ctrl::LPMPC mpc(plant, p);
+
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(1);
+    const double u = mpc.computeRef(x, 1.0);
+    REQUIRE(u > 1.0);
+    REQUIRE(u < 1.2);
+}
+
+TEST_CASE("LPMPC every LP solve stays Optimal on a slow second-order tracking run",
+          "[lp_mpc][mpc_prediction]")
+{
+    // ex119's scenario. With step-response Phi, one solve (k=158) ended Phase 1 at a 1.6e-6
+    // rounding residual and was misreported Infeasible: the epigraph slacks' 1e9 sentinel upper
+    // bounds (clamped to 1e6 inside LPSolver) inflate the tableau scale. Data-sized slack bounds
+    // keep every solve Optimal.
     const double Ts = 0.01;
-    for (int k = 0; k < 100; ++k) {
-        const double t = k * Ts;
-        ch.send(static_cast<double>(k), t);
-        if (ch.tryReceive(rx, t)) {
-            REQUIRE_THAT(ch.lastLatency(), WithinAbs(0.05, 1e-9));
-        }
+    ctrl::TransferFunction tf({0.0, 4.9625e-5, 4.9125e-5}, {1.0, -1.98511, 0.98522}, Ts);
+    ctrl::StateSpace plant = ctrl::tf2ss(tf);
+    ctrl::LPMPCParams p;
+    p.Np = 15; p.Nc = 5; p.rho_y = 1.0; p.rho_u = 0.001;
+    p.uMin = -5.0; p.uMax = 5.0; p.duMin = -1.0; p.duMax = 1.0;
+    ctrl::LPMPC mpc(plant, p);
+
+    Eigen::VectorXd x = Eigen::VectorXd::Zero(plant.stateSize());
+    double y = 0.0;
+    int failed = 0;
+    for (int k = 0; k < 1500; ++k) {
+        const double u = mpc.compute(1.0 - y);
+        if (!mpc.lastLPConverged()) ++failed;
+        Eigen::VectorXd uv(1); uv << u;
+        y = ctrl::ssStep(plant, x, uv)(0);
     }
-    REQUIRE(ch.delivered() > 0);
+    REQUIRE(failed == 0);
+    REQUIRE_THAT(y, WithinAbs(1.0, 0.02));
 }
 
-TEST_CASE("NetworkChannel: latency is never negative under heavy jitter", "[network]")
+TEST_CASE("predictionHoldLast matches direct simulation with the last input held",
+          "[numerics][mpc_prediction]")
 {
-    // jitter_sigma >> latency_mean forces the Gaussian negative often; the truncation at 0
-    // is what preserves causality (no packet delivered before it was sent).
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.001; p.jitter_sigma = 0.05; p.seed = 5u;
+    const auto s = makePredPlant();
+    const int Np = 7, Nu = 3, m = 2, p = 2;
+    const auto P = ctrl::numerics::predictionHoldLast(s.A, s.B, s.C, Np, Nu);
+    REQUIRE(P.F.rows() == Np * p);   REQUIRE(P.Phi.cols() == Nu * m);
+    REQUIRE(P.Gu.size() == 0);
 
-    ctrl::NetworkChannel<double> ch(p);
-    double rx = 0.0;
-    for (int k = 0; k < 500; ++k) {
-        const double t = k * 0.001;
-        ch.send(static_cast<double>(k), t);
-        if (ch.tryReceive(rx, t)) REQUIRE(ch.lastLatency() >= 0.0);
+    Eigen::VectorXd U(Nu * m); U << 0.3, 0.1, -0.5, 0.2, 0.2, -0.4;
+    const Eigen::VectorXd Yhat = P.F * s.x0 + P.Phi * U;
+
+    Eigen::VectorXd x = s.x0;
+    for (int t = 0; t < Np; ++t) {
+        const int j = std::min(t, Nu - 1);           // hold-last: u_t = U_{min(t, Nu-1)}
+        x = s.A * x + s.B * U.segment(j * m, m);
+        const Eigen::VectorXd y = s.C * x;
+        for (int r = 0; r < p; ++r)
+            REQUIRE_THAT(Yhat(t * p + r), WithinAbs(y(r), 1e-12));
     }
-    REQUIRE(ch.delivered() > 0);
-}
-
-TEST_CASE("NetworkChannel: packet accounting is conserved", "[network]")
-{
-    // sent == delivered + dropped + superseded + inFlight, for every configuration.
-    struct Cfg { double loss; double jitter; bool reorder; };
-    const Cfg cfgs[] = {{0.0, 0.000, false}, {0.3, 0.010, false},
-                        {0.0, 0.020, true},  {0.5, 0.030, true}};
-
-    for (const auto &c : cfgs) {
-        ctrl::NetworkChannelParams p;
-        p.latency_mean = 0.01; p.jitter_sigma = c.jitter;
-        p.loss_prob = c.loss;  p.allow_reorder = c.reorder; p.seed = 77u;
-
-        ctrl::NetworkChannel<double> ch(p);
-        driveChannel(ch, 300, 0.005);
-
-        INFO("loss=" << c.loss << " jitter=" << c.jitter << " reorder=" << c.reorder);
-        REQUIRE(ch.sent() == ch.delivered() + ch.dropped() + ch.superseded()
-                             + static_cast<unsigned>(ch.inFlight()));
-    }
-}
-
-TEST_CASE("NetworkChannel: in-order mode delivers strictly increasing sequence numbers",
-          "[network]")
-{
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.01; p.jitter_sigma = 0.02;   // jitter large enough to reorder if allowed
-    p.allow_reorder = false; p.seed = 31u;
-
-    ctrl::NetworkChannel<double> ch(p);
-    double rx = 0.0;
-    uint32_t prev = 0;
-    int deliveries = 0;
-    for (int k = 0; k < 400; ++k) {
-        const double t = k * 0.002;
-        ch.send(static_cast<double>(k), t);
-        if (ch.tryReceive(rx, t)) {
-            REQUIRE(ch.lastSequence() > prev);      // strictly increasing
-            prev = ch.lastSequence();
-            ++deliveries;
-        }
-    }
-    REQUIRE(deliveries > 0);
-}
-
-TEST_CASE("NetworkChannel: latest-wins keeps the newest packet of a release batch", "[network]")
-{
-    // Three packets sent back-to-back with zero latency all become due at once. Only the
-    // newest is returned; the older two are counted as superseded, not delivered.
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.0; p.jitter_sigma = 0.0; p.loss_prob = 0.0;
-
-    ctrl::NetworkChannel<double> ch(p);
-    ch.send(10.0, 0.0);
-    ch.send(20.0, 0.0);
-    ch.send(30.0, 0.0);
-
-    double rx = -1.0;
-    REQUIRE(ch.tryReceive(rx, 0.0));
-    REQUIRE_THAT(rx, WithinAbs(30.0, 1e-12));   // newest, not oldest
-    REQUIRE(ch.delivered()  == 1);
-    REQUIRE(ch.superseded() == 2);
-    REQUIRE(ch.inFlight()   == 0);
-    REQUIRE_FALSE(ch.tryReceive(rx, 0.0));      // queue now empty
-}
-
-TEST_CASE("NetworkChannel: starvation returns false and leaves the output untouched",
-          "[network]")
-{
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.1; p.jitter_sigma = 0.0;
-
-    ctrl::NetworkChannel<double> ch(p);
-    ch.send(42.0, 0.0);
-
-    double rx = -7.0;
-    REQUIRE_FALSE(ch.tryReceive(rx, 0.05));     // not due yet
-    REQUIRE_THAT(rx, WithinAbs(-7.0, 1e-12));   // caller's hold value is preserved
-    REQUIRE(ch.tryReceive(rx, 0.10));           // due now
-    REQUIRE_THAT(rx, WithinAbs(42.0, 1e-12));
-}
-
-TEST_CASE("NetworkChannel: ring overflow drops the oldest and never corrupts", "[network]")
-{
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 1e6;    // nothing is ever due, so the ring fills and stays full
-    p.jitter_sigma = 0.0;
-
-    ctrl::NetworkChannel<double, 8> ch(p);
-    for (int k = 0; k < 100; ++k) ch.send(static_cast<double>(k), 0.0);
-
-    REQUIRE(ch.sent()     == 100);
-    REQUIRE(ch.inFlight() == 8);           // capacity respected
-    REQUIRE(ch.dropped()  == 92);          // the 92 oldest were evicted
-
-    // The 8 survivors must be the NEWEST 8 (92..99); latest-wins returns 99.
-    double rx = 0.0;
-    REQUIRE(ch.tryReceive(rx, 2e6));
-    REQUIRE_THAT(rx, WithinAbs(99.0, 1e-12));
-}
-
-TEST_CASE("NetworkChannel: non-finite payload or time is rejected, never delivered", "[network]")
-{
-    const double nan_v = std::numeric_limits<double>::quiet_NaN();
-    const double inf_v = std::numeric_limits<double>::infinity();
-
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.0; p.jitter_sigma = 0.0;
-    ctrl::NetworkChannel<double> ch(p);
-
-    ch.send(nan_v, 0.0);      // poisoned payload
-    ch.send(inf_v, 0.0);      // poisoned payload
-    ch.send(1.0,   nan_v);    // poisoned clock
-    REQUIRE(ch.sent()     == 3);
-    REQUIRE(ch.dropped()  == 3);
-    REQUIRE(ch.inFlight() == 0);
-
-    double rx = -1.0;
-    REQUIRE_FALSE(ch.tryReceive(rx, 0.0));
-    REQUIRE_THAT(rx, WithinAbs(-1.0, 1e-12));
-    REQUIRE_FALSE(ch.tryReceive(rx, nan_v));   // non-finite query time is rejected too
-
-    ch.send(5.0, 0.0);                          // channel still usable afterwards
-    REQUIRE(ch.tryReceive(rx, 0.0));
-    REQUIRE_THAT(rx, WithinAbs(5.0, 1e-12));
-}
-
-TEST_CASE("NetworkChannel: parameters are sanitised and loss extremes behave", "[network]")
-{
-    SECTION("negative and non-finite parameters are clamped") {
-        ctrl::NetworkChannelParams bad;
-        bad.latency_mean = -1.0;
-        bad.jitter_sigma = -2.0;
-        bad.loss_prob    = -0.5;
-        ctrl::NetworkChannel<double> ch(bad);
-        REQUIRE_THAT(ch.params().latency_mean, WithinAbs(0.0, 1e-12));
-        REQUIRE_THAT(ch.params().jitter_sigma, WithinAbs(0.0, 1e-12));
-        REQUIRE_THAT(ch.params().loss_prob,    WithinAbs(0.0, 1e-12));
-    }
-    SECTION("loss_prob >= 1 drops everything") {
-        ctrl::NetworkChannelParams p;
-        p.loss_prob = 5.0;                       // clamped to 1.0
-        ctrl::NetworkChannel<double> ch(p);
-        REQUIRE_THAT(ch.params().loss_prob, WithinAbs(1.0, 1e-12));
-        driveChannel(ch, 50, 0.01);
-        REQUIRE(ch.delivered() == 0);
-        REQUIRE(ch.dropped()   == 50);
-    }
-}
-
-TEST_CASE("NetworkChannel: reset() restores a pristine, identically-seeded channel", "[network]")
-{
-    ctrl::NetworkChannelParams p;
-    p.latency_mean = 0.01; p.jitter_sigma = 0.005; p.loss_prob = 0.2; p.seed = 808u;
-
-    ctrl::NetworkChannel<double> ch(p);
-    const auto first = driveChannel(ch, 150, 0.004);
-    REQUIRE(ch.sent() > 0);
-
-    ch.reset();
-    REQUIRE(ch.sent()       == 0);
-    REQUIRE(ch.delivered()  == 0);
-    REQUIRE(ch.dropped()    == 0);
-    REQUIRE(ch.superseded() == 0);
-    REQUIRE(ch.inFlight()   == 0);
-    REQUIRE(ch.lastSequence() == 0);
-
-    const auto second = driveChannel(ch, 150, 0.004);   // must replay identically
-    REQUIRE(second.size() == first.size());
-    for (size_t i = 0; i < first.size(); ++i)
-        REQUIRE_THAT(second[i].second, WithinAbs(first[i].second, 1e-12));
-}
-
-TEST_CASE("NetworkChannel: a lossy link degrades closed-loop tracking measurably", "[network]")
-{
-    // End-to-end sanity: the same PID over a perfect link versus a lossy, jittery one.
-    // This is the paired-comparison pattern the ex131-ex134 demos are built on.
-    auto runLoop = [](const ctrl::NetworkChannelParams &p) {
-        ctrl::PIDParams q; q.Kp = 1.2; q.Ki = 2.0; q.Kd = 0.0; q.uMin = -5.0; q.uMax = 5.0;
-        ctrl::DiscretePID pid(q, 0.01);
-        ctrl::NetworkChannel<double> up(p), down(p);
-
-        double x = 0.0, y_hold = 0.0, u_hold = 0.0, iae = 0.0;
-        const double Ts = 0.01, ref = 1.0;
-        for (int k = 0; k < 800; ++k) {
-            const double t = k * Ts;
-            up.send(x, t);
-            double v = 0.0;
-            if (up.tryReceive(v, t)) y_hold = v;
-            down.send(pid.compute(ref - y_hold), t);
-            if (down.tryReceive(v, t)) u_hold = v;
-            x += Ts * (-0.5 * x + u_hold);          // first-order plant
-            iae += std::abs(ref - x) * Ts;
-        }
-        return iae;
-    };
-
-    ctrl::NetworkChannelParams perfect;
-    perfect.latency_mean = 0.0; perfect.jitter_sigma = 0.0; perfect.loss_prob = 0.0;
-
-    ctrl::NetworkChannelParams lossy;
-    lossy.latency_mean = 0.04; lossy.jitter_sigma = 0.015; lossy.loss_prob = 0.25;
-    lossy.seed = 2026u;
-
-    const double iae_perfect = runLoop(perfect);
-    const double iae_lossy   = runLoop(lossy);
-
-    INFO("IAE perfect = " << iae_perfect << ", IAE lossy = " << iae_lossy);
-    REQUIRE(std::isfinite(iae_perfect));
-    REQUIRE(std::isfinite(iae_lossy));
-    REQUIRE(iae_lossy > iae_perfect);   // the link must actually cost something
 }

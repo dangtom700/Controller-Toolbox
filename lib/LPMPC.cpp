@@ -1,4 +1,5 @@
 #include "LPMPC.h"
+#include "Numerics.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -36,30 +37,15 @@ LPMPC::LPMPC(const StateSpace &plant, const LPMPCParams &params)
 // ---------------------------------------------------------------------------
 void LPMPC::buildCondensedMatrices()
 {
-    const int n  = plant_.stateSize();
     const int Np = p_.Np;
     const int Nc = p_.Nc;
 
-    // Powers of A: Apow[k] = A^k
-    std::vector<Eigen::MatrixXd> Apow(static_cast<size_t>(Np) + 1);
-    Apow[0] = Eigen::MatrixXd::Identity(n, n);
-    for (int k = 1; k <= Np; ++k)
-        Apow[static_cast<size_t>(k)] = plant_.A * Apow[static_cast<size_t>(k - 1)];
-
-    F_.resize(Np, n);
-    for (int i = 0; i < Np; ++i)
-        F_.row(i) = plant_.C * Apow[static_cast<size_t>(i + 1)];
-
-    Phi_.resize(Np, Nc);
-    Phi_.setZero();
-    for (int i = 0; i < Np; ++i)
-        for (int j = 0; j <= std::min(i, Nc - 1); ++j)
-            Phi_(i, j) = (plant_.C * Apow[static_cast<size_t>(i - j)] * plant_.B)(0, 0);
-
-    Gu_.resize(Np);
-    Gu_(0) = (plant_.C * plant_.B)(0, 0);
-    for (int i = 1; i < Np; ++i)
-        Gu_(i) = Gu_(i - 1) + (plant_.C * Apow[static_cast<size_t>(i)] * plant_.B)(0, 0);
+    {
+        auto pred = numerics::predictionDeltaU(plant_.A, plant_.B, plant_.C, Np, Nc);
+        F_   = std::move(pred.F);
+        Phi_ = std::move(pred.Phi);
+        Gu_  = pred.Gu.col(0);
+    }
 
     // LP variable layout: [DeltaU (Nc); t_y (Np); t_u (Nc)].
     const int colDU = 0, colTy = Nc, colTu = Nc + Np;
@@ -88,7 +74,8 @@ void LPMPC::buildCondensedMatrices()
     ub_.segment(colTy, Np) = Eigen::VectorXd::Constant(Np, 1e9);
     lb_.segment(colTu, Nc) = Eigen::VectorXd::Zero(Nc);
     ub_.segment(colTu, Nc) = Eigen::VectorXd::Constant(Nc, 1e9);
-    // lb_/ub_.head(Nc) (DeltaU) is overwritten every computeRef() call.
+    // lb_/ub_.head(Nc) (DeltaU) and the slack upper bounds are overwritten every computeRef().
+    duAbsMax_ = Eigen::VectorXd::Zero(Nc);
 }
 
 double LPMPC::compute(double error)
@@ -120,6 +107,21 @@ double LPMPC::computeRef(const Eigen::VectorXd &x, double r_ref)
         cumMin += lo;
         cumMax += ub_(j);
     }
+
+    // Data-sized upper bounds for the epigraph slacks (never active at the optimum): for any
+    // DeltaU in its box, |e_i| <= |rhs1_i| + sum_j |Phi_ij| * max(|lb_j|, |ub_j|) and
+    // |DeltaU_j| <= max(|lb_j|, |ub_j|). A 1e9 sentinel here (clamped to 1e6 inside LPSolver)
+    // inflates the tableau scale enough that Phase-1 rounding residuals can exceed the
+    // feasibility floor and misreport a feasible LP as Infeasible (ex119, k=158).
+    const int colTy = Nc, colTu = Nc + Np;
+    for (int j = 0; j < Nc; ++j)
+        duAbsMax_(j) = std::max(std::abs(lb_(j)), std::abs(ub_(j)));
+    for (int i = 0; i < Np; ++i) {
+        const double bound = std::abs(rhs1(i)) + Phi_.row(i).cwiseAbs().dot(duAbsMax_);
+        ub_(colTy + i) = std::min(2.0 * bound + 1.0, 1e9);
+    }
+    for (int j = 0; j < Nc; ++j)
+        ub_(colTu + j) = std::min(2.0 * duAbsMax_(j) + 1.0, 1e9);
 
     LPProblem problem;
     problem.c       = c_;

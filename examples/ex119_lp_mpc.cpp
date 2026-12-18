@@ -6,7 +6,7 @@
  * directly comparable to that file's PID closed loop. LPMPC casts L1 tracking + L1 move-
  * suppression as an LP each step (LPSolver two-phase simplex) instead of DiscreteMPC's L2/QP.
  *
- * @see docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md
+ * @see archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md
  */
 
 #include "ControllerToolbox.h"
@@ -32,7 +32,7 @@ int main()
     // gradient. This plant's per-step sensitivity is tiny (Ts=0.01s, slow 2nd-order lag), so
     // rho_u must be kept well below that threshold or the optimizer correctly (not a bug) stays
     // at DeltaU=0 forever. See LPMPC.h's class docs and
-    // docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md.
+    // archive/docs/superpowers/specs/2026-06-27-lp-solver-lp-mpc-design.md.
     params.rho_u = 0.001;
     params.uMin = -5.0;
     params.uMax = 5.0;

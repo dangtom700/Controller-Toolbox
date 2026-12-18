@@ -27,6 +27,7 @@ import math
 import os
 import random
 import time
+import zlib
 
 from bag_drop_plant import BagDropPlant
 from planners import IterativeRefinementDrop, AdaptiveRLSDrop
@@ -86,7 +87,9 @@ def run_simulation(plant_params: dict,
         y_off = fi.inject_actuator(0.0, y_off)
 
     # --- Monte Carlo evaluation -------------------------------------------
-    rng = random.Random(scenario.get('rng_seed', 0) + hash(ctrl_name) % 997)
+    # zlib.crc32, not hash(): str hashes are salted per process (PYTHONHASHSEED), which made
+    # every run draw different winds and the study's numbers impossible to reproduce.
+    rng = random.Random(scenario.get('rng_seed', 0) + zlib.crc32(ctrl_name.encode()) % 997)
     impacts   = []   # list of (x_i, y_i, t_i, wx_i, wy_i)
     traj_plant = BagDropPlant(plant_params)
 

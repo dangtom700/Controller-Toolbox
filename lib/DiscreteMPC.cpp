@@ -1,8 +1,10 @@
 #include "DiscreteMPC.h"
 #include "GradientProjectionQP.h"
+#include "Numerics.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <stdexcept>
 
 namespace ctrl
 {
@@ -32,35 +34,10 @@ namespace ctrl
     // ---------------------------------------------------------------------------
     void DiscreteMPC::buildPredictionMatrices()
     {
-        const int n  = plant_.stateSize();
-        const int m  = plant_.inputSize();
-        const int p  = plant_.outputSize();
-        const int Np = p_.Np;
-        const int Nc = p_.Nc;
-
-        // Powers of A: Apow[k] = A^k
-        std::vector<Eigen::MatrixXd> Apow(Np + 1);
-        Apow[0] = Eigen::MatrixXd::Identity(n, n);
-        for (int k = 1; k <= Np; ++k)
-            Apow[k] = plant_.A * Apow[k - 1];
-
-        // F: (Np.p) * n
-        F_.resize(Np * p, n);
-        for (int i = 0; i < Np; ++i)
-            F_.block(i * p, 0, p, n) = plant_.C * Apow[i + 1];
-
-        // Phi: (Np.p) * (Nc.m)
-        Phi_.resize(Np * p, Nc * m);
-        Phi_.setZero();
-        for (int i = 0; i < Np; ++i)
-            for (int j = 0; j <= std::min(i, Nc - 1); ++j)
-                Phi_.block(i * p, j * m, p, m) = plant_.C * Apow[i - j] * plant_.B;
-
-        // Gu: (Np.p) * m  - cumulative step response for u_prev offset
-        Gu_.resize(Np * p, m);
-        Gu_.block(0, 0, p, m) = plant_.C * plant_.B;
-        for (int i = 1; i < Np; ++i)
-            Gu_.block(i * p, 0, p, m) = Gu_.block((i - 1) * p, 0, p, m) + plant_.C * Apow[i] * plant_.B;
+        auto pred = numerics::predictionDeltaU(plant_.A, plant_.B, plant_.C, p_.Np, p_.Nc);
+        F_   = std::move(pred.F);
+        Phi_ = std::move(pred.Phi);
+        Gu_  = std::move(pred.Gu);
     }
 
     // ---------------------------------------------------------------------------
@@ -139,14 +116,37 @@ namespace ctrl
     Eigen::VectorXd DiscreteMPC::computeRef(const Eigen::VectorXd &x,
                                             const Eigen::VectorXd &r_ref)
     {
-        const int p  = plant_.outputSize();
-        const int m  = plant_.inputSize();
-        const int Np = p_.Np;
-        const int Nc = p_.Nc;
+        const int p = plant_.outputSize();
 
-        // Stack reference for all prediction steps
-        for (int i = 0; i < Np; ++i)
+        // Stack reference for all prediction steps (r[k] held over the horizon)
+        for (int i = 0; i < p_.Np; ++i)
             R_stack_.segment(i * p, p) = r_ref;
+
+        return solveStackedReference(x);
+    }
+
+    // Reference preview: row i of r_preview is r[k+1+i]; the last row is held when the
+    // preview is shorter than Np. Only the stacking differs from computeRef().
+    Eigen::VectorXd DiscreteMPC::computeRefPreview(const Eigen::VectorXd &x,
+                                                   const Eigen::MatrixXd &r_preview)
+    {
+        const int p = plant_.outputSize();
+        if (r_preview.rows() < 1 || r_preview.cols() != p)
+            throw std::invalid_argument(
+                "DiscreteMPC::computeRefPreview: r_preview must have >= 1 row and one column "
+                "per output (p)");
+
+        const Eigen::Index last = r_preview.rows() - 1;
+        for (int i = 0; i < p_.Np; ++i)
+            R_stack_.segment(i * p, p) = r_preview.row(std::min<Eigen::Index>(i, last)).transpose();
+
+        return solveStackedReference(x);
+    }
+
+    Eigen::VectorXd DiscreteMPC::solveStackedReference(const Eigen::VectorXd &x)
+    {
+        const int m  = plant_.inputSize();
+        const int Nc = p_.Nc;
 
         // Gradient at DeltaU = 0: g = Phi'.Qy.(F.x + Gu.u_prev - R)
         pred_err_.noalias() = F_ * x + Gu_ * u_prev_ - R_stack_;
@@ -196,7 +196,7 @@ namespace ctrl
 
         // Non-convergence is queryable via lastQPConverged() / isHealthy().
         // The clog print is debug-only: it produces ~50 k lines per boiler run at
-        // default qpMaxIter=200 and corrupts stdout.  Use lastQPConverged() in
+        // default qpMaxIter (then 200) and corrupts stdout.  Use lastQPConverged() in
         // application code to detect and handle non-convergence.
 #ifndef NDEBUG
         if (!last_qp_converged_)
