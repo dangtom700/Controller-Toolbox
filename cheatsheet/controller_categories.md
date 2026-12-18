@@ -226,6 +226,6 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `SubspaceID.h/.cpp` | N4SID subspace identification; `suggestOrder` | util |
 | `GradientProjectionQP.h` | Shared projected-gradient QP solver (MPC / GPC / MHE / TubeMPC backend) | util |
 | `ControllerTuner.h/.cpp` | Relay auto-tune, FOPDT step-response, Bryson LQR weights, MPC horizon | util |
-| `TunerSuite.h/.cpp` | Unified tuner dispatcher (8 strategies, soft warnings) | util |
+| `ControllerTuner.h/.cpp` | Unified tuner dispatcher (8 strategies, soft warnings) | util |
 | `ControllerStack.h/.cpp` | Supervisory, Additive, Weighted stacks - cascade, bumpless transfer | util |
 | `PlantModel.h/.cpp` | `TransferFunction`, `StateSpace`, `DAESystem`, `tf2ss`, `c2d` (ZOH/Tustin), `dae_c2d`, `ssStep` | util |

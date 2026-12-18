@@ -302,7 +302,7 @@ cmake --build build --target docs
 | [GradientProjectionQP.h](../lib/GradientProjectionQP.h) | Projected gradient QP solver (shared by MPC, GPC, MHE) |
 | [ControllerStack.h](../lib/ControllerStack.h) | Supervisory / Additive / Weighted composition |
 | [ControllerTuner.h](../lib/ControllerTuner.h) | Per-family tuners (Relay, FOPDT, Bryson, MPC, ...) |
-| [TunerSuite.h](../lib/TunerSuite.h) | Unified runtime-dispatched tuner with soft warnings |
+| [ControllerTuner.h](../lib/ControllerTuner.h) | Unified runtime-dispatched tuner with soft warnings |
 | [ControllerTraits.h](../lib/ControllerTraits.h) | Compile-time traits for tuner <-> controller compatibility |
 | [MetricsAnalyzer.h](../lib/MetricsAnalyzer.h) | Time-domain step-response metrics |
 | [SystemAnalysis.h](../lib/SystemAnalysis.h) | Poles, margins, H-infinity norm, Lyapunov |
@@ -966,7 +966,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 #### `ZieglerNicholsTuner`, `CohenCoonTuner`, `LoopShapingTuner`, `KalmanWeightTuner`
 Standalone heuristics; each exposes `tuneImpl(...)` (unchecked) and `tuneFor<C>(...)` (template wrapper enforcing compile-time `ControllerTraits<C>` compatibility - produces actionable error messages for incompatible types).
 
-#### `TunerSuite` ([TunerSuite.h](../lib/TunerSuite.h))
+#### `TunerSuite` ([ControllerTuner.h](../lib/ControllerTuner.h))
 - **Purpose:** Unified front-end dispatching to the eight tuning families with **runtime soft-warnings** (IDEAL -> no warning; SOFT -> diagnostic + `result.warned == true`; FALLBACK -> default params + `success == false`).
 - **Methods:** `relayZN`, `imcPID`, `cohenCoon`, `bryson`, `kalmanNoise`, `mpcHorizon`, `loopShaping`, `optimise` (Nelder-Mead ISE/ITAE black-box).
 - **Helpers:** `makeISECost`, `makeITAECost` - factory for cost functions used by `optimise`.

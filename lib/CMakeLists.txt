@@ -32,7 +32,6 @@ set(CTRL_CORE_SOURCES
     DiscreteLQG.cpp
     ControllerTuner.cpp
     ControllerStack.cpp
-    TunerSuite.cpp
     MetricsAnalyzer.cpp
     SystemAnalysis.cpp
     hal/SimPlant.cpp

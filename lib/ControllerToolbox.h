@@ -67,10 +67,8 @@
 #include "KalmanFilter.h"     ///< Kalman filter - optimal linear state estimator.
 #include "DiscreteLQG.h"      ///< LQG - LQR + Kalman (output-feedback optimal).
 #include "ControllerTraits.h" ///< Compile-time controller \leftrightarrow tuner compatibility metadata.
-#include "ControllerTuner.h"  ///< RelayAutoTuner, StepResponseTuner, LQRWeightTuner, MPCHorizonTuner,
-                              ///<   ZieglerNicholsTuner, CohenCoonTuner, LoopShapingTuner, KalmanWeightTuner.
+#include "ControllerTuner.h"       ///< RelayAutoTuner, StepResponseTuner, LQR/MPC/Kalman weight tuners, ZN/Cohen-Coon/loop-shaping (compile-time tuneFor<C>) + TunerSuite (runtime CtrlKind facade) - one family file, both APIs kept.
 #include "ControllerStack.h"  ///< Supervisory / Additive / Weighted controller stacks.
-#include "TunerSuite.h"       ///< All tuning methods (runtime soft-warning dispatch, Nelder-Mead).
 #include "MetricsAnalyzer.h"  ///< Time-domain step-response metric extraction.
 #include "SystemAnalysis.h"   ///< Frequency-domain and stability analysis.
 // #include "hal/HAL.h"          ///< ISensor, IActuator, SimPlant, SimSensor, SimActuator, SafeSensor, StdTimer.
