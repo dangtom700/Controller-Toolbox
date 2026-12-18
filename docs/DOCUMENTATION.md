@@ -869,11 +869,11 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
 - **Methods:** `n4sid(y, u, n, i)` -> `StateSpace`; `suggestOrder(y, u, maxOrder)` -> recommended model order from singular value elbow detection.
 - **Inputs:** `y` (p x N output data matrix), `u` (m x N input data matrix), `n` (model order), `i` (block-row factor, typically n <= i <= 2n).
 
-#### `FreqDomainIdentifier` ([FreqDomainIdentifier.h](../lib/FreqDomainIdentifier.h))
+#### `FreqDomainIdentifier` ([FrequencyDomainFit.h](../lib/FrequencyDomainFit.h))
 - **Purpose:** Frequency-domain SISO identification via Levy's method (1959) - fits a discrete `TransferFunction` directly to complex frequency-response samples (the inverse of `SystemAnalysis::getFrequencyResponse`). This is the classical single-shot fit behind MATLAB `invfreqz`.
 - **Method:** `static fitLevy(freqs, response, num_order, den_order, Ts) -> FreqDomainFitResult { tf, rmse, full_rank }`.
 - **Inputs:** `freqs` [rad/s] and complex `response` `H(e^{j.omega.Ts})` (same length); numerator/denominator orders; `Ts`. Throws if lengths differ or the system is underdetermined (`freqs.size() < num_order + 1 + den_order`).
-- **Note:** Levy's fit carries a known high-frequency bias; for SK-iteration / real-pole magnitude fitting see [VectorFitting.h](../lib/VectorFitting.h).
+- **Note:** Levy's fit carries a known high-frequency bias; for SK-iteration / real-pole magnitude fitting see [FrequencyDomainFit.h](../lib/FrequencyDomainFit.h).
 
 #### `GainScheduledController` ([GainScheduledController.h](../lib/GainScheduledController.h)) *Part 20+23*
 - **Purpose:** IController wrapper that interpolates between a sorted list of (p, IController) schedule points.

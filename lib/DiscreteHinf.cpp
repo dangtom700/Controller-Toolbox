@@ -1,5 +1,5 @@
 #include "DiscreteHinf.h"
-#include "VectorFitting.h"
+#include "FrequencyDomainFit.h"
 #include <Eigen/Dense>
 #include <Eigen/Eigenvalues>
 #include <cmath>

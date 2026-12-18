@@ -488,7 +488,7 @@ to a parametric structure (ARX/state-space) - standard first step in a classical
 not a from-scratch effort."
 
 ```cpp
-// Final home (FreqDomainIdentifier.h vs VectorFitting.h) is a brainstorming-time decision,
+// Final home (FrequencyDomainFit.h vs FrequencyDomainFit.h) is a brainstorming-time decision,
 // not fixed here.
 struct SKFitResult {
     TransferFunction model;
@@ -501,7 +501,7 @@ SKFitResult fitSK(const std::vector<double>& omega,
                    int n_poles, double Ts, int max_iter = 20, double tol = 1e-4);
 ```
 
-**Reused components:** `fitLevy`'s linear-system-build step (`FreqDomainIdentifier.h`), wrapped
+**Reused components:** `fitLevy`'s linear-system-build step (`FrequencyDomainFit.h`), wrapped
 in an outer SK reweighting loop; `VectorFitting`'s existing SK convergence-check pattern.
 
 **Effort estimate:** ~150 lines (outer iteration loop wrapping existing `fitLevy` machinery +
@@ -1121,7 +1121,7 @@ VectorFitComplexResult fitComplex(const std::vector<double>& omega,
                                    double Ts, const VectorFitComplexParams& params = {});
 ```
 
-**Reused components:** `VectorFitting.h`'s existing SK-iteration convergence-check pattern and
+**Reused components:** `FrequencyDomainFit.h`'s existing SK-iteration convergence-check pattern and
 pole-relocation outer-loop structure; the conjugate-pair bookkeeping itself is new (poles/
 residues must come in conjugate pairs for a real-valued time-domain model) - the "own design
 pass" the backlog calls for.

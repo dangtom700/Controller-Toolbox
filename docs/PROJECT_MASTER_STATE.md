@@ -113,7 +113,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | NC4 | CLF Synthesis / Lyapunov Redesign | `CLFController` | NonlinearControllers.h | **yes** |
 | SI5 | Hammerstein-Wiener ID | `HammersteinWienerIdentifier` | HammersteinWienerIdentifier.h | no |
 | SI2 | Correlation-Based ID | `CorrelationID` | CorrelationID.h | no |
-| FD1 | Generalized SK Iteration | `SKFit` | SKFit.h | no |
+| FD1 | Generalized SK Iteration | `SKFit` | FrequencyDomainFit.h | no |
 | MO2 | Nelder-Mead Simplex | `NelderMead` | Optimizers.h | no (optimiser) |
 | OC1 | Self-Tuning Regulator (merged) | `SelfTuningRegulator` | SelfTuningRegulator.h | **yes** |
 | SI1 | Maximum Likelihood / MAP ID | `MLEIdentifier` | MLEIdentifier.h | no |
@@ -126,7 +126,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | ML2 | NN-Adaptive Control | `NNAdaptiveController` | AdaptiveControllers.h | no |
 | SI3 | MOESP / CVA Subspace Variants | (extends `SubspaceID`) | SubspaceID.h | no |
 | SI4 | NARMAX | `NARMAXIdentifier` | NARMAXIdentifier.h | no |
-| FD2 | Complex-Conjugate-Pole Vector Fitting | `ComplexVectorFit` | ComplexVectorFit.h | no |
+| FD2 | Complex-Conjugate-Pole Vector Fitting | `ComplexVectorFit` | FrequencyDomainFit.h | no |
 | NC3 | Nonlinear Internal Model Control | `NonlinearIMC` | NonlinearControllers.h | **yes** |
 | ML3 | GP-MPC | `GPMPC` | GaussianProcessModels.h | no |
 | OC2 | Dynamic Programming / Value Iteration | `ValueIterationSolver` | ValueIterationSolver.h | no |
@@ -155,7 +155,7 @@ a build-time emitter, not a runtime object).
 | `FractionalOrderPID` | FractionalOrderPID.h | **`IController`**; also declares `FractionalDifferintegrator` |
 | `EventTriggeredWrapper` | ControllerWrappers.h | **`IController`** composition wrapper (nests like the others) |
 | `DiscreteH2` | DiscreteH2.h | **`IController`**; was working-tree-only at Part 66, now committed |
-| `FreqDomainIdentifier` | FreqDomainIdentifier.h | v2 addition |
+| `FreqDomainIdentifier` | FrequencyDomainFit.h | v2 addition |
 | `LyapunovRobustness`, `WorstCaseSearch` | LyapunovRobustness.h, WorstCaseSearch.h | Robustness analysis, free functions |
 
 **Binding coverage:** every new runtime class above was verified bound into `ctrl_toolbox`

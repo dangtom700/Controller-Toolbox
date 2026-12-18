@@ -65,14 +65,11 @@ set(CTRL_CORE_SOURCES
     GreyBoxEstimator.cpp
     HybridMPC.cpp
     HybridModel.cpp
-    VectorFitting.cpp
+    FrequencyDomainFit.cpp
     RobustnessAnalysis.cpp
     MuAnalysis.cpp
-    FreqDomainIdentifier.cpp
     SignalConditioning.cpp
     CorrelationID.cpp
-    SKFit.cpp
-    ComplexVectorFit.cpp
     LFTSystem.cpp
     HammersteinWienerIdentifier.cpp
     SelfTuningRegulator.cpp

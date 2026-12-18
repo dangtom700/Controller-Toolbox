@@ -120,7 +120,7 @@
 #include "GreyBoxEstimator.h"           ///< GreyBoxEstimator - nonlinear param estimation via Levenberg-Marquardt for user-supplied ODE f(x,u,p) (E1).
 #include "HybridModel.h"           ///< HybridModel (physics + learned residual, RK4) + HybridModelTrainer (Ridge / GP / ESN residual fitting) - one family file.
 #include "HybridMPC.h"                 ///< HybridMPC - NonlinearMPC variant using HybridModel; online ridge-regression data update every N steps (H2).
-#include "VectorFitting.h"             ///< VectorFitting - SK iterative rational magnitude fitting; used by DiscreteHinf::solveMuSyn (T3 full DK-iteration).
+#include "FrequencyDomainFit.h"    ///< FreqDomainIdentifier (Levy LS) + SKFit (Sanathanan-Koerner) + VectorFitting (real-pole magnitude fit) + ComplexVectorFit (complex-pair vector fitting) - one family file.
 #include "BasicPID.h"                  ///< BasicPID<Scalar> - header-only template PID for embedded/float targets; no virtual dispatch, no Eigen (M4).
 #include "BasicSMC.h"                  ///< BasicSMC<Scalar> - header-only template SMC for embedded/float targets; no virtual dispatch, no Eigen (M4).
 #include "RobustnessAnalysis.h"        ///< RobustnessAnalysis - Monte-Carlo closed-loop robustness: spawn perturbed plants, aggregate stability/margin/sensitivity stats (Robustness Phase 1).
@@ -128,11 +128,8 @@
 #include "LFTSystem.h"                 ///< LFTSystem - general multi-block LFT/Delta channel-gather for mu-analysis (Phase 3 RC1).
 #include "WorstCaseSearch.h"           ///< WorstCaseSearch - CMA-ES worst-case parameter search over plant uncertainty (Robustness Phase 4).
 #include "LyapunovRobustness.h"        ///< LyapunovRobustness - common quadratic Lyapunov function for polytopic uncertainty (Robustness Phase 5).
-#include "FreqDomainIdentifier.h"      ///< FreqDomainIdentifier - Levy's method frequency-domain system identification (Phase 4 Iteration 2).
 #include "SignalConditioning.h"       ///< NotchFilter (biquad notch, Bristow-Johnson cookbook) + PhaseLockedLoop (SOGI-PLL phase/frequency estimator); no IController base.
 #include "CorrelationID.h"            ///< CorrelationID - cross-correlation impulse-response identification (Phase 3 SI2).
-#include "SKFit.h"                    ///< SKFit - Sanathanan-Koerner-reweighted complex-response fitting (Phase 3 FD1).
-#include "ComplexVectorFit.h"        ///< ComplexVectorFit - complex-conjugate-pole Vector Fitting (Phase 3 FD2).
 #include "ValueIterationSolver.h"    ///< ValueIterationSolver - grid-based dynamic programming / value iteration (Phase 4 OC2).
 #include "LPSolver.h"                ///< LPSolver - two-phase simplex for bounded-variable LPs (Phase 3 OC4).
 #include "LPMPC.h"                   ///< LPMPC - SISO L1-cost linear MPC solved via LPSolver per step (Phase 3 OC4).

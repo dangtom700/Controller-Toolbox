@@ -220,7 +220,7 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `LinearisationHelper.h/.cpp` | Numerical Jacobians (jacobianX/U) + `lineariseAtPoint` (ZOH) | util |
 | `BalancedTruncation.h/.cpp` | Model order reduction; Hinf error bound; `suggestOrder` | util |
 | `ZeroPhaseTrackingFilter.h/.cpp` | ZPETC prefilter + `transmissionZeros` via generalised eigenvalue | util |
-| `VectorFitting.h/.cpp` | Rational approximation of frequency-response data (used by `DiscreteHinf`) | util |
+| `FrequencyDomainFit.h/.cpp` | Rational approximation of frequency-response data (used by `DiscreteHinf`) | util |
 | `ProcessModelIdentifier.h/.cpp` | FOPDT step-response identification (graphical + golden-section) | util |
 | `ProcessModelIdentifier.h/.cpp` | SOPDT identification + Rivera 1986 IMC-PID tuning | util |
 | `SubspaceID.h/.cpp` | N4SID subspace identification; `suggestOrder` | util |
