@@ -35,8 +35,9 @@ jobs:
 
       - name: Build Doxygen docs
         run: doxygen Doxyfile
-        # WARN_AS_ERROR = YES in Doxyfile makes the job fail on undocumented
-        # symbols or mismatched @param tags, catching doc regressions early.
+        # Fails only if doxygen itself errors. The Doxyfile sets WARNINGS = YES
+        # but WARN_IF_UNDOCUMENTED = NO, WARN_IF_DOC_ERROR = NO and no
+        # WARN_AS_ERROR, so doc warnings appear in the log and are not enforced.
 
       - name: Upload docs artifact (PR preview)
         uses: actions/upload-artifact@v4
