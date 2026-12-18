@@ -59,8 +59,7 @@ set(CTRL_CORE_SOURCES
     CBFSafetyFilter.cpp
     GaussianProcess.cpp
     EchoStateNetwork.cpp
-    NeuralPID.cpp
-    NeuralNetworkController.cpp
+    NeuralControllers.cpp
     NNAdaptiveController.cpp
     NARMAXIdentifier.cpp
     CEMController.cpp

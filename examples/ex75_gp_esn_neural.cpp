@@ -11,7 +11,7 @@
 #include "ControllerToolbox.h"
 #include "GaussianProcess.h"
 #include "EchoStateNetwork.h"
-#include "NeuralPID.h"
+#include "NeuralControllers.h"
 #include "CEMController.h"
 #include <cmath>
 #include <cstdio>

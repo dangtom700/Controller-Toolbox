@@ -203,7 +203,7 @@ key **Tier 2**, **Tier 3**, **Tier 4**, **Tier 5**, and **Tier 6** controllers:
 | `FuzzyLogic.h/.cpp` | Mamdani/TS inference engine; `FuzzyPD`, `FuzzyPID`, `FuzzySupervisor` | 4 |
 | `GaussianProcess.h/.cpp` | SE kernel GP; Cholesky inference; fixed-budget eviction | 4 |
 | `EchoStateNetwork.h/.cpp` | Reservoir computing; spectral-radius-scaled W_res; ridge readout | 4 |
-| `NeuralPID.h/.cpp` | 3->nh->3 network; softplus gains; online backprop | 4 |
+| `NeuralControllers.h/.cpp` | 3->nh->3 network; softplus gains; online backprop | 4 |
 | `SIRParticleFilter.h/.cpp` | Sequential Importance Resampling particle filter (Kitagawa 1996) | 4 |
 | `GPResidualModel.h/.cpp` | GP model-plant mismatch correction; `predictWithUncertainty()` (E3) | 4 |
 | `BayesianOptimizer.h` | GP surrogate + UCB/EI acquisition; header-only | 4 |

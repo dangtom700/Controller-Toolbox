@@ -1,5 +1,5 @@
 #pragma once
-#include "NeuralNetworkController.h"
+#include "NeuralControllers.h"
 #include "Features.h"
 #include <Eigen/Dense>
 
@@ -31,7 +31,7 @@
  *  compute() takes the plant output y (not the error), matching MRACController. The last
  *  layer of the supplied network must be Linear with a single output.
  *
- * @see MRACController.h (sigma-modification convention), NeuralNetworkController.h (ML1 core).
+ * @see MRACController.h (sigma-modification convention), NeuralControllers.h (ML1 core).
  * @see docs/ALGORITHM_ROADMAP_PHASE3.md (ML2)
  */
 

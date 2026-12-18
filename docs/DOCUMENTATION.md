@@ -1125,7 +1125,7 @@ All algorithms below are in `lib/`, included by [ControllerToolbox.h](../lib/Con
 - **Methods:** `train(U, Y, washout)` fits `W_out`; `step(u)` -> `y_hat`. Returns a `StateFunc` for use in predictive controllers.
 - **Key param:** `spectral_radius` - must be `< 1` for echo state property (typically 0.9).
 
-#### `NeuralPID` ([NeuralPID.h](../lib/NeuralPID.h)) *Part 31*
+#### `NeuralPID` ([NeuralControllers.h](../lib/NeuralControllers.h)) *Part 31*
 - **Purpose:** Online neural PID - 3-layer network `[e, ė, \inte] -> [Kp, Ki, Kd]` adapts weights each step via backprop through the linearised plant Jacobian.
 - **Params (`NeuralPIDParams`):** `n_hidden`, `lr`, `Ts`, `plant_gain`, `max_weight_norm`, `uMin/uMax`, `Kp0/Ki0/Kd0`. **Note:** `Ts` IS a field of `NeuralPIDParams` (unlike `PIDParams` where Ts is a constructor arg).
 - **Constructor:** `NeuralPID(params)` - single-arg, no separate Ts.

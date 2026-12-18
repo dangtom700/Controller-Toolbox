@@ -33,7 +33,7 @@
 #include "GreyBoxEstimator.h"
 #include "RecursiveGreyBoxEstimator.h"
 #include "EchoStateNetwork.h"
-#include "NeuralPID.h"
+#include "NeuralControllers.h"
 #include "CEMController.h"
 #include "DynaController.h"
 #include "ScenarioMPC.h"

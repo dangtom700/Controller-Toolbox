@@ -229,7 +229,7 @@ code - check the study's own `README.md` before treating it as complete.
   configs built at runtime, calibrated against the source paper's 3 actual (Hs,T)/(Hs,
   amplitude) data points, with workspace-margin scaling to keep every trajectory within
   the paper's Table 1 limits. 12 controllers x 60 configs = 720 runs.
-- Fixed a `lib/NeuralPID.cpp` overflow bug (naive softplus instead of the existing
+- Fixed a `lib/NeuralControllers.cpp` overflow bug (naive softplus instead of the existing
   numerically-stable helper) surfaced by this case study's larger gain seeds.
 
 **Part 60 (2026-06-16) - DIST-3 ROS 2 wrapper + CI/CD overhaul + cross-platform run.py:**

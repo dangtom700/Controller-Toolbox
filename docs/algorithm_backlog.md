@@ -84,7 +84,7 @@ see [2026-06-25-adaptive-identification-design.md](../archive/docs/superpowers/s
 [2026-06-25-optimization-extensions-design.md](../archive/docs/superpowers/specs/2026-06-25-optimization-extensions-design.md),
 and [2026-06-25-ftc-reconfiguration-design.md](../archive/docs/superpowers/specs/2026-06-25-ftc-reconfiguration-design.md).
 
-| Direct NN controller architectures | `lib/NeuralNetworkController.h`/`.cpp` (generic feedforward forward-pass core, arbitrary depth/activation, offline-weight import) - Phase 3 ML1, `examples/ex108_neural_network_controller.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
+| Direct NN controller architectures | `lib/NeuralControllers.h`/`.cpp` (generic feedforward forward-pass core, arbitrary depth/activation, offline-weight import) - Phase 3 ML1, `examples/ex108_neural_network_controller.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | Full neural-network adaptive control | `lib/NNAdaptiveController.h`/`.cpp` (inherits ML1; online output-layer adaptation via Lyapunov + sigma-modification, mirroring `MRACController`) - Phase 3 ML2, `examples/ex109_nn_adaptive_control.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | Nonlinear Internal Model Control | `lib/NonlinearControllers.h`/`.cpp` (nonlinear analogue of `SmithPredictor`'s model-in-the-loop structure; parallel one-step model + inverse + mismatch feedback) - Phase 3 NC3, `examples/ex110_nonlinear_imc.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
 | NARMAX | `lib/NARMAXIdentifier.h`/`.cpp` (polynomial NARMAX via Orthogonal Forward Regression / Error Reduction Ratio term selection, Extended Least Squares for noise terms) - Phase 3 SI4, `examples/ex111_narmax.cpp`. See `docs/cumulative_bug_report.md` Part 69. |
@@ -176,7 +176,7 @@ the "Already done" table above (`lib/HinfFilter.h`, `lib/SetMembershipEstimator.
 ## Machine Learning Integration
 
 Direct neural-network controller architectures and GP-MPC are **done** - see the "Already
-done" table above (`lib/NeuralNetworkController.h`, `lib/GPMPC.h`). What's left:
+done" table above (`lib/NeuralControllers.h`, `lib/GPMPC.h`). What's left:
 
 | Item | Notes |
 |---|---|

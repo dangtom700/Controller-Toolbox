@@ -235,7 +235,7 @@ the requested Douglas-matrix coverage.
    - **Library bug fix:** `ctrl::NeuralPID::forward()` used a naive `log1p(exp(x))` for
      softplus instead of the numerically-stable two-branch `softplus()` static helper
      already defined in the same class - large `Kp0`/`Ki0` seeds (needed here to match the
-     other controllers' gain scale) overflowed to `inf`/`NaN`. Fixed in `lib/NeuralPID.cpp`
+     other controllers' gain scale) overflowed to `inf`/`NaN`. Fixed in `lib/NeuralControllers.cpp`
      (one-line change, zero behavioral impact on existing small-`Kp0` usages elsewhere in
      the repo).
 - **ADRC omega_o constraint:** With Ts = 5 ms, require `omega_o * Ts < 0.5` -> `omega_o < 100 rad/s`. Use omega_o = 60, omega_c = 20.

@@ -122,7 +122,7 @@ Phases 1-3 are **complete**; Phase 4 is **partial** (OC2, OC4, DT1 done).
 | MO1 | Multi-Objective (Pareto) Optimisation | `NSGA2` | NSGA2.h | no (optimiser) |
 | MO3 | Nonlinear Constrained Tuning | (free fns) | ConstrainedTuning.h | no |
 | DT4 | Fault-Tolerant Reconfiguration | `FTCSupervisor`, `FaultClassifier` | FTCSupervisor.h, FaultClassifier.h | **yes** (supervisor) |
-| ML1 | NN Controller Core | `NeuralNetworkController` | NeuralNetworkController.h | **yes** |
+| ML1 | NN Controller Core | `NeuralNetworkController` | NeuralControllers.h | **yes** |
 | ML2 | NN-Adaptive Control | `NNAdaptiveController` | NNAdaptiveController.h | no |
 | SI3 | MOESP / CVA Subspace Variants | (extends `SubspaceID`) | SubspaceID.h | no |
 | SI4 | NARMAX | `NARMAXIdentifier` | NARMAXIdentifier.h | no |
@@ -259,7 +259,7 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | `CBFSafetyFilter` | CBFSafetyFilter.h | 1D analytical QP safety wrapper |
 | `GaussianProcess` | GaussianProcess.h | SE kernel + Cholesky; fixed-budget FIFO eviction |
 | `EchoStateNetwork` | EchoStateNetwork.h | `reset()` preserves `W_out_` / `fitted_` |
-| `NeuralPID` | NeuralPID.h | 3->n_h->3 online backprop; softplus gains; numerically-stable two-branch softplus (Part 61 fix) |
+| `NeuralPID` | NeuralControllers.h | 3->n_h->3 online backprop; softplus gains; numerically-stable two-branch softplus (Part 61 fix) |
 | `CEMController` | CEMController.h | Elite-sample stochastic MPC; `computeRef(x, y_ref)` |
 | `DynaController` | DynaController.h | Sutton Dyna MBRL; `modelRollout(e0, u_seq)` |
 | `ScenarioMPC` | ScenarioMPC.h | N_s-scenario noise-averaged QP; H constant per episode |

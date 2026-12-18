@@ -167,7 +167,7 @@ u2 = alpha*u2base + (1 - alpha)*u2Stab + u2SMC
 `MF::Type::Gaussian`, `DefuzzMethod::WeightedAverage` - **but rule weights are fixed at
 `addRule()` and there is no mutator**, so the paper's online gradient-with-momentum update of
 `w_ij` cannot be expressed through it. `ctrl::NNAdaptiveController` was also checked: its feature
-map offers no Gaussian/RBF activation ([lib/NeuralNetworkController.h:38](../../lib/NeuralNetworkController.h#L38)).
+map offers no Gaussian/RBF activation ([lib/NeuralControllers.h:53](../../lib/NeuralControllers.h#L53)).
 The adaptive grid is therefore implemented in-study (~50 lines), and `ctrl::FuzzySystem` powers
 the fixed-weight `FuzzyTSK` roster entry instead. `lib/` is not modified by this study.
 
