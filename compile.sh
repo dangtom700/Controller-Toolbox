@@ -210,16 +210,6 @@ TARGETS=(
     ex128_two_dof_controller
     ex129_learning_feedforward
     ex130_fuzzy_smc
-    ex131_plc_jitter_mpc
-    ex132_plc_dual_rate_cascade
-    ex133_plc_event_triggered_estimation
-    ex134_plc_bumpless_redundancy
-    ex135_plc_adaptive_retuning
-    ex136_autoscheduling_pipeline
-    ex137_repetitive_feedforward_stack
-    ex138_safety_supervised_adaptation
-    ex139_robustness_driven_selection
-    ex140_plc_sensor_voting
     test_autoscheduling
     test_stability_margins
     example_pid_feedback

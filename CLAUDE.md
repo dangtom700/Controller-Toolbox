@@ -18,9 +18,9 @@ classes, ~50 of them `IController` subclasses) exposed through one flat `pybind1
 exercised by ~140 C++ + ~150 Python examples and ~30 tracked case studies. **Exact counts, the last
 verified `run.py`, and which tracks are active vs frozen live only in
 [`docs/PROJECT_MASTER_STATE.md`](docs/PROJECT_MASTER_STATE.md)** - do not restate them here (they
-drifted three times). Frozen track (code kept, no new work): server/PLC fusion demos
-(`NetworkChannel`, ex131-ex140). Retired material - shipped plans, never-implemented studies, the
-MATLAB track - lives in `archive/` (not built or run; rules in `archive/README.md`). Almost every algorithm implements both its math and a single base interface
+drifted three times). Retired material - shipped plans, never-implemented studies, the MATLAB track and the server/PLC
+fusion demos (`NetworkChannel`, C++ ex131-ex140) - lives in `archive/` (not built or run; rules in
+`archive/README.md`). Almost every algorithm implements both its math and a single base interface
 (`IController`) in one class; the only deliberate split is the stateless `DiscreteLQR` +
 `LQRAdapter`. Cross-cutting behaviour (anti-windup, delay, gain scheduling, dead-time, multi-loop
 supervision) is added by **composition wrappers that are themselves `IController`s**, so they

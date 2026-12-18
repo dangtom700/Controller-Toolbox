@@ -23,11 +23,11 @@
 | **Packaging** | Part 74 done: `find_package`, `add_subdirectory`, `pip install .` all verified out-of-tree | Fix `CTRL_BUILD_EMBEDDED_ONLY` install (`EmbeddedControllers.h` reaches `../BasicPID.h`, `../BasicSMC.h`) | [`DOCUMENTATION.md` s.2.3](DOCUMENTATION.md) |
 | **Docs** | Guidebook rewritten 2026-10-05; status docs consolidated onto this page 2026-12-16 | Keep this page current (Section 9) | [`index.md`](index.md), [`controller_design_guidebook.md`](controller_design_guidebook.md) |
 
-### 0.2 Frozen tracks (owner decision 2026-12-16 - code kept, no further work)
+### 0.2 Frozen tracks (owner decision 2026-12-16; both archived 2026-12-17 - not built or run)
 
 | Track | What stays runnable | Dropped open items | Reference |
 |---|---|---|---|
-| **Server/PLC fusion demos** | `lib/NetworkChannel.h` (bound, 12 `[network]` tests) + `ex131`-`ex140`, all built and run by `run.py` | Fusion backlog `A3` (distributed MPC) - networked control lives on only as roadmap `DT3` | [`../archive/docs/server_plc_fusion_plan.md`](../archive/docs/server_plc_fusion_plan.md), [`../archive/docs/fusion_opportunity_backlog.md`](../archive/docs/fusion_opportunity_backlog.md) |
+| **Server/PLC fusion demos** | **Archived 2026-12-17** (owner decision): `archive/lib/NetworkChannel.h` (Python binding and smoke section removed; its 12 `[network]` tests in `archive/tests/test_network_channel.cpp`) + `archive/examples/ex131`-`ex140` (10 build targets removed) | Fusion backlog `A3` (distributed MPC) - networked control lives on only as roadmap `DT3` | [`../archive/docs/server_plc_fusion_plan.md`](../archive/docs/server_plc_fusion_plan.md), [`../archive/docs/fusion_opportunity_backlog.md`](../archive/docs/fusion_opportunity_backlog.md) |
 | **MATLAB-native studies** | **Archived 2026-12-17** (owner decision): `archive/case-study/Boiler Control MATLAB/` + `archive/MATLAB/` - not maintained, still runnable by hand via `run_all.m` (their relative paths survive the move) | `MTL-2` (second MATLAB study). `MATLAB/+ctrl/` was already frozen 2026-07-12 | [`archive/MATLAB/HANDOFF.md`](../archive/MATLAB/HANDOFF.md) |
 
 Also dropped 2026-12-16: `D2` Digital Twin Lite (last open Phase-2 item).
@@ -164,7 +164,7 @@ a build-time emitter, not a runtime object).
 | `TwoDOFController` | TwoDOFController.h | **`IController`**; feedforward + feedback (Part 73) |
 | `LearningFeedforwardController` | LearningFeedforwardController.h | **`IController`**; owns an `ILCController` (Part 73) |
 | `FuzzySlidingModeController` | FuzzySlidingModeController.h | **`IController`** (Part 73) |
-| `NetworkChannel<T, Capacity>` | NetworkChannel.h | Header-only simulated latency/jitter/loss/reorder; **frozen track** (0.2) |
+| ~~`NetworkChannel<T, Capacity>`~~ | `archive/lib/NetworkChannel.h` | Header-only simulated latency/jitter/loss/reorder; **archived 2026-12-17** (0.2) |
 
 Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fixed the empty
 `pip` wheel, and replaced `M_PI` with `std::numbers::pi` in `PhaseLockedLoop.h`.

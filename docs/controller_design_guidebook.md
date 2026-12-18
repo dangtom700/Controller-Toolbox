@@ -227,7 +227,6 @@ Moving from math to hardware introduces effects that change the *effective* dyna
 - **Lock-free RT parameter updates** (`AtomicParamBuffer`): double-buffer so a non-RT thread can retune a controller a RT thread is running.
 - **HAL** (`lib/hal/`): `ISensor`/`IActuator`/`SimPlant`/`SafeSensor` for simulation and hardware-in-the-loop.
 - **ROS 2** (`ros2/ctrl_toolbox_ros2`): `ControllerNode<T>` lifecycle node wrapping any `ctrl::IController` - topics `~/setpoint`, `~/measurement`, `~/control_output`.
-- **Networked/distributed** (`NetworkChannel`): simulate a master/slave link (latency, jitter, loss, reorder) for server/PLC controller-fusion designs.
 
 Full parameter constraints, zero-allocation/RTOS guidance, and troubleshooting recipes: [`docs/deployment.md`](deployment.md).
 
@@ -451,7 +450,6 @@ Ship the controller (Ch. 10).
 | `AtomicParamBuffer` | Lock-free double-buffer for RT parameter updates from a non-RT thread | - |
 | `lib/hal/` (`HAL.h`) | `ISensor`/`IActuator`/`SimPlant`/`SafeSensor`/`StdTimer` - simulation + HIL | - |
 | `ros2/ctrl_toolbox_ros2` | `ControllerNode<T>` lifecycle node wrapping any `ctrl::IController` | ROS 2 Humble |
-| `NetworkChannel` | Simulated master/slave link (latency, jitter, loss, reorder) for server/PLC fusion designs | - |
 
 ---
 ---

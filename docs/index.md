@@ -63,13 +63,13 @@ source of truth.
 | [docs/ALGORITHM_ROADMAP_PHASE3.md](ALGORITHM_ROADMAP_PHASE3.md) | Phase-3 roadmap - 32 designs sequencing every open `algorithm_backlog.md` item by value/ROI into 5 phases |
 | `docs/superpowers/specs/` | Where a new design spec goes before implementation (none open now; every shipped spec and plan is in [archive/docs/superpowers/](../archive/docs/superpowers/)) |
 
-## Frozen tracks (no further work - owner decision 2026-12-16)
+## Frozen tracks (no further work - owner decision 2026-12-16; archived 2026-12-17)
 
-Code and data stay in the repo and keep running; the plans below are reference only.
+Code, data and plans are all in `archive/` - not built or run; reference only.
 
 | Doc | What it's for |
 |---|---|
-| [archive/docs/server_plc_fusion_plan.md](../archive/docs/server_plc_fusion_plan.md) | Server/PLC master-slave fusions - `lib/NetworkChannel.h` + `ex131`-`ex135`, `ex140`; all stages done |
+| [archive/docs/server_plc_fusion_plan.md](../archive/docs/server_plc_fusion_plan.md) | Server/PLC master-slave fusions - `archive/lib/NetworkChannel.h` + `archive/examples/ex131`-`ex135`, `ex140`; all stages done |
 | [archive/docs/fusion_opportunity_backlog.md](../archive/docs/fusion_opportunity_backlog.md) | Controller-fusion backlog - `ex135`-`ex140` built, A3 dropped (networked control lives on as roadmap `DT3`). Keeps the 15 demo-design pitfalls and the recorded `clusterByGap` / `L1AdaptiveController` / `LyapunovRobustness` / UKF limits |
 | [archive/MATLAB/HANDOFF.md](../archive/MATLAB/HANDOFF.md) | MATLAB track, **archived 2026-12-17** - `archive/case-study/Boiler Control MATLAB/` (27 controllers x 8 scenarios, still runnable by hand via `run_all.m`); second MATLAB study (MTL-2) dropped |
 
