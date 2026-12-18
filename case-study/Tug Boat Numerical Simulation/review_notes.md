@@ -91,7 +91,7 @@ $|r| \ll r_\mathrm{char}$ (low-speed station-keeping). It will degrade for:
 
 **Mitigation options:**
 - Schedule multiple linearization points around the trajectory (gain scheduling)
-- Replace the linear KF with an Extended Kalman Filter (`ExtendedKalmanFilter.h` is
+- Replace the linear KF with an Extended Kalman Filter (`NonlinearKalmanFilters.h` is
   available in the Toolbox) using the nonlinear RK4 dynamics as the prediction model
 - Accept the linearization error as a known limitation and document it in the validation
   report for large-heading-change scenarios
@@ -180,7 +180,7 @@ comparison. They are candidates for a v2 extension:
 |-------|------|------------------------|
 | `DiscreteLQR.h` | LQR | Requires discrete Riccati solve; less instructive than MPC for this task |
 | `DiscreteLQG.h` | LQG | KF + LQR combined; superseded by the separate KF-PID comparison |
-| `ExtendedKalmanFilter.h` | EKF-PID | Nonlinear KF; valuable for transit scenarios, deferred until S5 is added |
+| `NonlinearKalmanFilters.h` | EKF-PID | Nonlinear KF; valuable for transit scenarios, deferred until S5 is added |
 | `DiscreteADRC.h` | ADRC | Active Disturbance Rejection; strong alternative to SMC for validation |
 | `GeneralizedPredictiveControl.h` | GPC | Closely related to MPC; would require separate $N_2$ horizon tuning |
 

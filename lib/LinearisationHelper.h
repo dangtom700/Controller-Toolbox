@@ -35,7 +35,7 @@
  * @endcode
  *
  * @note The type aliases ctrl::StateFunc and ctrl::MeasFunc declared here are
- *   identical to those declared in ExtendedKalmanFilter.h. Both declarations refer
+ *   identical to those declared in NonlinearKalmanFilters.h. Both declarations refer
  *   to the same underlying std::function instantiation, so including both headers
  *   in the same translation unit is safe.
  */

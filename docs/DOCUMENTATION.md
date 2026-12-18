@@ -291,8 +291,8 @@ cmake --build build --target docs
 | [DiscreteHinf.h](../lib/DiscreteHinf.h) | H-infinity (gamma iteration, mixed sensitivity) + mu-synthesis DK-iteration |
 | [FuzzyLogic.h](../lib/FuzzyLogic.h) | Mamdani/TS inference engine, `FuzzyPD`, `FuzzyPID`, `FuzzySupervisor` |
 | [KalmanFilter.h](../lib/KalmanFilter.h) | Standalone linear Kalman filter (predict / update / step) |
-| [ExtendedKalmanFilter.h](../lib/ExtendedKalmanFilter.h) | EKF with user-supplied Jacobians or numerical differentiation |
-| [UnscentedKalmanFilter.h](../lib/UnscentedKalmanFilter.h) | UKF with scaled sigma-point parametrisation (alpha, beta, kappa) |
+| [NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h) | EKF with user-supplied Jacobians or numerical differentiation |
+| [NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h) | UKF with scaled sigma-point parametrisation (alpha, beta, kappa) |
 | [MovingHorizonEstimator.h](../lib/MovingHorizonEstimator.h) | MHE via condensed QP; box constraints on process noise |
 | [ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h) | FOPDT step-response identification (graphical + golden-section) |
 | [ProcessModelIdentifier.h](../lib/ProcessModelIdentifier.h) | SOPDT step-response identification + Rivera 1986 IMC-PID tuning |
@@ -775,13 +775,13 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
   - `step(y, u_prev, u_current)` -- plain-reference overload; explicit current input for `D != 0` plants. Preferred from Python bindings (the default overload uses `std::optional<std::reference_wrapper<...>>` which pybind11 cannot auto-convert).
 - **Floor:** `R_noise` has an automatic floor of `1e-12` per diagonal element to avoid division by zero.
 
-#### `ExtendedKalmanFilter` ([ExtendedKalmanFilter.h](../lib/ExtendedKalmanFilter.h))
+#### `ExtendedKalmanFilter` ([NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h))
 - **Purpose:** EKF for nonlinear state estimation. Linearises the dynamics and measurement functions around the current estimate at each step.
 - **Constructor:** `(n, p, f, h, Fjac, Hjac, Q, R, Ts)` -- `n` states, `p` outputs, nonlinear functions `f(x,u)` and `h(x,u)`, Jacobian functions `Fjac(x,u)` and `Hjac(x,u)` (or pass `nullptr` for numerical differentiation with scaled epsilon).
 - **Methods:** `predict(u)`, `update(y, u)`, `step(y, u_prev)`, `state()`, `covariance()`, `setState(x)`, `reset()`.
 - **Numerical Jacobian:** When `Fjac = nullptr`, finite differences use `eps = max(1e-5 * |x_i|, 1e-8)` per element to handle heterogeneous state magnitudes (see [test_catch2_pilot.cpp] P12-17 fix).
 
-#### `UnscentedKalmanFilter` ([UnscentedKalmanFilter.h](../lib/UnscentedKalmanFilter.h))
+#### `UnscentedKalmanFilter` ([NonlinearKalmanFilters.h](../lib/NonlinearKalmanFilters.h))
 - **Purpose:** UKF using the unscented transform (2n+1 sigma points) for higher-order nonlinear estimation accuracy without Jacobians.
 - **Constructor:** `(n, p, f, h, Q, R, Ts, MatrixXd(), alpha, beta, kappa)`.
 - **Methods:** `predict(u)`, `update(y, u)`, `state()`, `covariance()`, `setState(x)`, `reset()`.
@@ -842,7 +842,7 @@ All factories return `ctrl::MF = std::function<double(double)>` capturing parame
   - `jacobianU(f, x0, u0, eps=1e-4)` -> MatrixXd df/du (m evaluations).
   - `lineariseAtPoint(f, x0, u0, Ts)` -> discrete StateSpace (ZOH, C=I, D=0).
   - `lineariseAtPoint(f, h, x0, u0, Ts)` -> discrete StateSpace with custom output h(x,u).
-- **Note:** The `StateFunc`/`MeasFunc` type aliases are identical to those in `ExtendedKalmanFilter.h` -- safe to include both (C++ redeclaration of identical alias is valid).
+- **Note:** The `StateFunc`/`MeasFunc` type aliases are identical to those in `NonlinearKalmanFilters.h` -- safe to include both (C++ redeclaration of identical alias is valid).
 - **Typical use:** Compute A, B at operating point -> `c2d(ZOH)` -> `DiscreteLQR` design -> apply gain to nonlinear plant.
 
 #### `BalancedTruncation` ([BalancedTruncation.h](../lib/BalancedTruncation.h))

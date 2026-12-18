@@ -483,7 +483,7 @@ measurement drives the estimate.
 Fix: increase `R_noise`; the floor of 1e-12 prevents exact zero but does not prevent small values.
 
 **Cause 3 - Plant non-linearity:** True dynamics are not captured by the linear model.
-Fix: use `ExtendedKalmanFilter` (EKF) or `UnscentedKalmanFilter` (UKF) from `lib/ExtendedKalmanFilter.h` / `lib/UnscentedKalmanFilter.h`. Both are included in this toolbox.
+Fix: use `ExtendedKalmanFilter` (EKF) or `UnscentedKalmanFilter` (UKF) from `lib/NonlinearKalmanFilters.h` / `lib/NonlinearKalmanFilters.h`. Both are included in this toolbox.
 
 **Reset policy:**
 ```cpp

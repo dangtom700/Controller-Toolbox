@@ -147,8 +147,7 @@
 // or define CTRL_DISABLE_* (legacy) to suppress them.
 
 #if defined(CTRL_HAS_ADVANCED_KALMAN) || (!defined(CTRL_DISABLE_ADVANCED_KALMAN))
-#include "ExtendedKalmanFilter.h"          ///< EKF - nonlinear state estimation (analytical/numerical Jacobians).
-#include "UnscentedKalmanFilter.h"         ///< UKF - sigma-point nonlinear estimation (no Jacobians).
+#include "NonlinearKalmanFilters.h" ///< ExtendedKalmanFilter (analytical/numerical Jacobians, DAE projection) + UnscentedKalmanFilter (sigma-point, no Jacobians) - one family file.
 #include "RecursiveGreyBoxEstimator.h"     ///< RecursiveGreyBoxEstimator - online param tracking via augmented-state UKF (E2).
 #endif
 

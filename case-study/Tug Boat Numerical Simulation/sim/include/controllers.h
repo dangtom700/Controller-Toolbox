@@ -15,7 +15,7 @@
 #include "DiscreteLQG.h"
 #include "ControllerTuner.h"
 #include "TubeMPC.h"
-#include "ExtendedKalmanFilter.h"
+#include "NonlinearKalmanFilters.h"
 #include "AdaptiveControllers.h"
 #include "NonlinearMPC.h"
 #include "AutoGainScheduler.h"

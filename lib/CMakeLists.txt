@@ -94,8 +94,7 @@ set(CTRL_CORE_SOURCES
 # --- Optional sources --------------------------------------------------------
 if(CTRL_ENABLE_ADVANCED_KALMAN)
     list(APPEND CTRL_CORE_SOURCES
-        ExtendedKalmanFilter.cpp
-        UnscentedKalmanFilter.cpp
+        NonlinearKalmanFilters.cpp
         RecursiveGreyBoxEstimator.cpp
     )
 endif()

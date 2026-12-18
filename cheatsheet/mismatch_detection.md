@@ -221,7 +221,7 @@ sys_d = ctrl.dae_c2d(dae, Ts)
 After the UKF/EKF update step, the state estimate may violate the algebraic constraints. `setAlgebraicConstraint` adds a Newton projection step that maps $\hat{x}$ back onto the constraint manifold and applies the covariance correction $P = J_\text{proj} P J_\text{proj}^\top$.
 
 ```cpp
-#include "ExtendedKalmanFilter.h"
+#include "NonlinearKalmanFilters.h"
 
 ekf.setAlgebraicConstraint(
     g_alg,   // std::function<VectorXd(VectorXd)> returning G(x)

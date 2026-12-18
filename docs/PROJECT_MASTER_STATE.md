@@ -222,8 +222,8 @@ Part 74 added no classes: it fixed `find_package`, added `CTRL_BUILD_TESTS`, fix
 | Class | Header | Notes |
 |-------|--------|-------|
 | `KalmanFilter` | KalmanFilter.h | `covariance()` = post-update P |
-| `ExtendedKalmanFilter` | ExtendedKalmanFilter.h | analytical/numerical Jacobians |
-| `UnscentedKalmanFilter` | UnscentedKalmanFilter.h | alpha = sqrt((n+kappa)/n) |
+| `ExtendedKalmanFilter` | NonlinearKalmanFilters.h | analytical/numerical Jacobians |
+| `UnscentedKalmanFilter` | NonlinearKalmanFilters.h | alpha = sqrt((n+kappa)/n) |
 | `MovingHorizonEstimator` | MovingHorizonEstimator.h | box constraints on w + x_0 (Part 34) |
 | `ParticleFilter` | ParticleFilter.h | SIR; RMSE 4-10 is normal |
 
