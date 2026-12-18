@@ -64,7 +64,7 @@ inverting the `Q_hp` map) and supply only the tracking correction on top.
 |---|---|---|
 | 1 | OpenLoop | fixed nominal compressor speed - no storage management |
 | 2 | PID | integral action finds the load hold-point automatically |
-| 3 | **MPC (proposed)** | **constrained 12-h-horizon expert** - the paper's headline method |
+| 3 | **MPC (proposed)** | **constrained 12-h-horizon expert** - the paper's headline method; tracks the known SoC schedule with reference preview (`compute_ref_preview`), the only controller given the future schedule |
 | 4 | NeuralPID | stands in for the paper's imitation-learning policy (BC / GAIL) |
 | 5 | GainScheduled | PID gains scheduled on outdoor temperature |
 | 6 | LQR | 1-state optimal feedback + load feedforward |
