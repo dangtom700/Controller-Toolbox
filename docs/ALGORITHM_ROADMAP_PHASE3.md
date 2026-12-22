@@ -62,9 +62,6 @@ sketches here are directional (to scope effort and reuse), not committed APIs.
 | OC3 | Dual Control | 5 | Open |
 | ML4 | RL-Based Control (merged) | 5 | Open |
 
-*Note:* Currently open features will be paused to complete implementing features that are
-labeled as "Out of Scope" in the past iterations. In short, pay off the technical debt
-before proceeding any further milestones
 ---
 
 ## Motivation

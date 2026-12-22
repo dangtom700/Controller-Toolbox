@@ -440,20 +440,30 @@ The feedback controller only needs to reject disturbances and compensate model e
 
 **Simplifies:** Feedback controller bandwidth can be reduced (robustness), since the inversion handles the nominal reference tracking.
 
-**C++ sketch:**
+**C++ (biproper, minimum-phase G):**
 ```cpp
-// G(z) = B(z) / A(z), B minimum phase
-// G_inv(z) = A(z) / B(z)  ->  difference equation for u_ff given r
-// Implement as a TransferFunction with num=A coeffs, den=B coeffs
-ctrl::TransferFunction G_inv(A_coeffs, B_coeffs, Ts);
-// Use ssStep(ctrl::tf2ss(G_inv), x_inv, r_vec) each sample
+// G(z) = B(z) / A(z)  ->  G^-1(z) = A(z) / B(z), re-normalised to a monic denominator
+ctrl::TransferFunction Ginv = ctrl::invertTransferFunction(G);  // throws if num[0] ~ 0
+ctrl::FeedforwardController ff(ctrl::tf2ss(Ginv));
+double u_ff = ff.compute(r);   // reference in, not error
 ```
 
-**Toolbox mapping:**
-- `FeedforwardController` with static gain covers the DC case.
-- Dynamic inversion is not yet wrapped as a dedicated class.
+**Toolbox mapping** (no dedicated wrapper class - the pieces compose; decided 2026-06-26):
 
-**Status:** [EXISTS partial] - static feedforward in `FeedforwardController`. Dynamic inversion [PLANNED] as a `StateSpace`-based wrapper - the last open tech-debt item, see `docs/PROJECT_MASTER_STATE.md`.
+| Plant | Path | Tracking from the feedforward alone | Example |
+|---|---|---|---|
+| Biproper (`num[0] != 0`), all zeros inside the unit circle | `invertTransferFunction` -> `tf2ss` -> `FeedforwardController` | Exact: `y[k] == r[k]` every step | `ex116_dynamic_inversion_feedforward.cpp`, `python/ex133_dynamic_inversion_feedforward.py` |
+| Strictly proper (discrete relative degree `d >= 1`; every ZOH-discretised strictly proper plant) | `designZPETC(plant).filter` -> `FeedforwardController` | Exact but delayed: `y[k] == r[k-d]` | `ex59_zpetc.cpp`, `python/ex75_zpetc.py` |
+| Non-minimum-phase zeros | `designZPETC` (stable inverse of the minimum-phase factor only) | Unit DC gain; amplitude error away from DC (`ZPETCResult::dcAmplitudeError`) | same |
+
+Combine with feedback through `ControllerStack` Additive mode or `TwoDOFController`.
+
+**Known limitation:** no look-ahead inversion. Removing the `d`-sample lag needs the future
+reference `r[k+d]`, and no feedforward class takes it (only `DiscreteMPC::computeRefPreview`
+does). This is a possible future feature, not open debt.
+
+**Status:** [EXISTS] - `invertTransferFunction` + `FeedforwardController` (exact inversion) and
+`designZPETC` (delayed and non-minimum-phase plants). DEBT-DI closed 2026-12-21 (Part 79).
 
 ---
 
@@ -711,7 +721,7 @@ where B^+ contains minimum-phase zeros and B^- contains non-minimum-phase zeros.
 
 **Do NOT use:** Closed-loop systems where the reference is not known in advance (reactive systems), non-minimum-phase plants (flexible structures with non-collocated sensors/actuators), or plants with zeros that drift due to temperature variation.
 
-**Toolbox status:** [EXISTS partial] - static feedforward in `FeedforwardController`. Dynamic inversion via `StateSpace` wrapper is [PLANNED].
+**Toolbox status:** [EXISTS] - `invertTransferFunction` -> `tf2ss` -> `FeedforwardController` for minimum-phase plants; `designZPETC` for delayed and non-minimum-phase plants (see B7 for the mapping table and the look-ahead limitation).
 
 ---
 

@@ -1945,3 +1945,34 @@ builds a `cp314` module that the conda Python 3.12 cannot import. Pass
 
 Pre-existing, not changed: in the snapshot loop (plant delay 6) `AdaptiveSmithPredictor`
 estimates 11 steps - closed-loop cross-correlation bias; candidate follow-up.
+
+## Part 79 - DEBT-DI closed on paper; roadmap pause lifted - 2026-12-21
+
+Goal (owner): pay off DEBT-DI, the last tech-debt item gating the roadmap pause
+(`ALGORITHM_ROADMAP_PHASE3.md`). Spec:
+`archive/docs/superpowers/specs/2026-12-21-debt-di-close-design.md`. Docs only - no `lib/`,
+binding, example or test change.
+
+1. **Finding:** the capability had shipped on 2026-06-26 (small-extensions batch, item 1, which
+   decided "No new class"): `invertTransferFunction` -> `tf2ss` -> `FeedforwardController` gives
+   exact inversion of a biproper minimum-phase plant (`ex116`, `python/ex133`). `designZPETC`
+   (in `lib/` since before Part 56; `ex59`, `python/ex75`) already covers strictly proper plants
+   (exact tracking delayed by the discrete relative degree `d`: `G * G_ff = z^-d`) and NMP zeros
+   (unit DC gain, amplitude error away from DC). The batch's planned re-tag of
+   `control_strategies_deep_dive.md` was never made, and the 2026-12-16 tag sweep then read the
+   stale `[PLANNED]` as open work.
+2. **Owner decision (Option A):** close on paper. Rejected: (B) an `IController` wrapper choosing
+   exact/ZPETC inversion with a look-ahead call for `r[k+d]` - new capability, not debt;
+   (C) nonlinear dynamic inversion - overlaps `FeedbackLinearisationController` and roadmap `NC5`.
+3. **Changes:** deep-dive B7 rewritten (real three-line C++ path, plant-case mapping table,
+   look-ahead limitation, status `[EXISTS]`) and its second status line re-tagged;
+   `PROJECT_MASTER_STATE.md` sections 0, 6, 7, 8 updated (DEBT-DI and ALG-P4/P5 un-paused;
+   stale "LEAN-2 not yet merged" and "merge `chore/lean-2`" entries corrected - it is `6332e96`);
+   pause note deleted from `ALGORITHM_ROADMAP_PHASE3.md`.
+4. **Verification:** `run.py` source-scan phases only (1 ASCII, 2 NaN guard, 2b Catch2 names);
+   no build needed for a docs-only change.
+
+Pre-existing, not changed: `lib/ZeroPhaseTrackingFilter.h` says NMP plants get "NO phase lag"
+and calls the design "zero phase error". The implementation omits Tomizuka's `B-(z^-1)` factor,
+so the composite `B-(z)/B-(1) * z^-d` carries phase from the NMP zeros (and the `d`-sample
+delay). Candidate doc-accuracy follow-up.
